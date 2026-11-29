@@ -792,13 +792,13 @@
 
             <div class="stat-card">
                 <div class="stat-card-title">
-                    <span>Upcoming Birthdays (7d)</span>
+                    <span>Upcoming Birthdays &amp; Anniv (30d)</span>
                     <i class="fa-solid fa-cake-candles" style="color: #f59e0b;"></i>
                 </div>
                 <div class="stat-card-val" id="statBirthdays">0</div>
                 <div class="stat-card-sub" style="color: #f59e0b;">
                     <i class="fa-solid fa-bullhorn"></i>
-                    <span>High-AOV group bookings</span>
+                    <span>High-value celebration visits</span>
                 </div>
             </div>
 
@@ -849,7 +849,13 @@
                 <div class="panel-head">
                     <div>
                         <h2><i class="fa-solid fa-id-card-clip" style="color: var(--gold-primary);"></i> VIP Guest Database Vault</h2>
-                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Verified guest names, WhatsApp numbers, and birthdays captured from your dining tables.</p>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Verified guest names, WhatsApp numbers, birthdays &amp; anniversaries captured from your tables.</p>
+                    </div>
+                    <div style="display: flex; gap: 8px; flex-wrap: wrap; align-items: center;">
+                        <button type="button" class="btn-outline vip-filter-btn active" data-vfilter="all" onclick="setVipFilter('all')" style="border-color: var(--gold-primary); color: var(--gold-primary);">All Guests</button>
+                        <button type="button" class="btn-outline vip-filter-btn" data-vfilter="upcoming" onclick="setVipFilter('upcoming')">🎂 Upcoming (30d)</button>
+                        <button type="button" class="btn-outline vip-filter-btn" data-vfilter="repeat" onclick="setVipFilter('repeat')">🔁 Repeat Visitors</button>
+                        <input type="text" id="vipSearchInput" oninput="renderVIPTable(realVIPList)" placeholder="Search name / phone..." style="background:#080c14; border:1px solid var(--border-subtle); color:#fff; border-radius:8px; padding:7px 12px; font-size:0.82rem; min-width:170px;">
                     </div>
                 </div>
 
@@ -868,9 +874,9 @@
                             <tr>
                                 <th>Diner Name</th>
                                 <th>WhatsApp Number</th>
-                                <th>Date of Birth</th>
+                                <th>Birthday &amp; Anniversary</th>
                                 <th>Captured On</th>
-                                <th>Privilege Status</th>
+                                <th>Visit Status</th>
                             </tr>
                         </thead>
                         <tbody id="vipTableBody"></tbody>
@@ -1867,30 +1873,133 @@
             }
         }
 
+        let activeVipFilter = 'all';
+
+        function setVipFilter(mode) {
+            activeVipFilter = mode || 'all';
+            document.querySelectorAll('.vip-filter-btn').forEach(btn => {
+                const isActive = btn.getAttribute('data-vfilter') === activeVipFilter;
+                btn.style.borderColor = isActive ? 'var(--gold-primary)' : '';
+                btn.style.color = isActive ? 'var(--gold-primary)' : '';
+            });
+            renderVIPTable(realVIPList);
+        }
+
+        function daysUntilMonthDay(day, monthIdx) {
+            if (!day || monthIdx < 0 || monthIdx > 11) return null;
+            const now = new Date();
+            const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+            let target = new Date(now.getFullYear(), monthIdx, day);
+            if (target < today) target = new Date(now.getFullYear() + 1, monthIdx, day);
+            return Math.round((target - today) / 86400000);
+        }
+
+        function getCelebrationMeta(dobStr) {
+            if (!dobStr || dobStr === 'Not provided') return { soonestDays: null, label: '' };
+            const months = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
+            const parts = String(dobStr).split('·').map(s => s.trim());
+            let best = null;
+
+            parts.forEach(part => {
+                const isAnniv = /^anniv:/i.test(part);
+                const clean = part.replace(/^anniv:/i, '').trim();
+                let d = null, m = -1;
+
+                // Format DD/MM/YYYY or DD/MM
+                const slash = clean.match(/^(\d{1,2})\/(\d{1,2})(?:\/\d{2,4})?$/);
+                if (slash) {
+                    d = parseInt(slash[1], 10);
+                    m = parseInt(slash[2], 10) - 1;
+                } else {
+                    // Format "14 Feb"
+                    const word = clean.match(/^(\d{1,2})\s+([A-Za-z]{3,})$/);
+                    if (word) {
+                        d = parseInt(word[1], 10);
+                        m = months[word[2].slice(0, 3).toLowerCase()] ?? -1;
+                    } else {
+                        // Format month only e.g. "Feb"
+                        const mOnly = clean.match(/^([A-Za-z]{3,})$/);
+                        if (mOnly && months[mOnly[1].slice(0, 3).toLowerCase()] !== undefined) {
+                            const mIdx = months[mOnly[1].slice(0, 3).toLowerCase()];
+                            const now = new Date();
+                            if (now.getMonth() === mIdx) {
+                                best = best || { soonestDays: 0, label: isAnniv ? '💍 This Month' : '🎂 This Month' };
+                            }
+                            return;
+                        }
+                    }
+                }
+
+                const diff = daysUntilMonthDay(d, m);
+                if (diff !== null && diff <= 30) {
+                    if (!best || diff < best.soonestDays) {
+                        const icon = isAnniv ? '💍' : '🎂';
+                        const tag = diff === 0 ? `${icon} Today!` : `${icon} In ${diff}d`;
+                        best = { soonestDays: diff, label: tag };
+                    }
+                }
+            });
+
+            return best || { soonestDays: null, label: '' };
+        }
+
         function renderVIPTable(list) {
             const emptyState = document.getElementById('vipEmptyState');
             const tableWrap = document.getElementById('vipTableWrap');
             const tbody = document.getElementById('vipTableBody');
 
-            document.getElementById('statVipTotal').textContent = list.length;
-            document.getElementById('vipCount').textContent = list.length;
+            const enriched = (list || []).map(item => ({
+                ...item,
+                cel: getCelebrationMeta(item.dob)
+            }));
 
-            if (!list || list.length === 0) {
+            const upcomingCount = enriched.filter(i => i.cel.soonestDays !== null && i.cel.soonestDays <= 30).length;
+            document.getElementById('statVipTotal').textContent = enriched.length;
+            document.getElementById('vipCount').textContent = enriched.length;
+            const bdayStatEl = document.getElementById('statBirthdays');
+            if (bdayStatEl) bdayStatEl.textContent = upcomingCount;
+
+            if (enriched.length === 0) {
                 emptyState.style.display = 'block';
                 tableWrap.style.display = 'none';
                 return;
+            }
+
+            const q = (document.getElementById('vipSearchInput')?.value || '').trim().toLowerCase();
+            let filtered = enriched;
+            if (activeVipFilter === 'upcoming') {
+                filtered = filtered
+                    .filter(i => i.cel.soonestDays !== null && i.cel.soonestDays <= 30)
+                    .sort((a, b) => a.cel.soonestDays - b.cel.soonestDays);
+            } else if (activeVipFilter === 'repeat') {
+                filtered = filtered.filter(i => i.isRepeat);
+            }
+            if (q) {
+                filtered = filtered.filter(i =>
+                    (i.name || '').toLowerCase().includes(q) ||
+                    (i.phone || '').toLowerCase().includes(q) ||
+                    (i.dob || '').toLowerCase().includes(q)
+                );
             }
 
             emptyState.style.display = 'none';
             tableWrap.style.display = 'block';
             tbody.innerHTML = '';
 
-            list.forEach(item => {
+            if (filtered.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center; color:var(--text-muted); padding:26px;">No guests match this filter yet.</td></tr>`;
+                return;
+            }
+
+            filtered.forEach(item => {
+                const celPill = item.cel.label
+                    ? `<span style="margin-left:6px; font-size:0.72rem; font-weight:700; color:#fbbf24; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); padding:2px 7px; border-radius:99px;">${item.cel.label}</span>`
+                    : '';
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td><div style="font-weight: 700; color: #fff;"><i class="fa-solid fa-user-circle" style="color: var(--gold-primary); margin-right: 6px;"></i>${item.name}</div></td>
                     <td><a href="https://wa.me/${item.phone.replace(/[^0-9]/g, '')}" target="_blank" style="color: #38bdf8; text-decoration: none; font-family: var(--font-mono); font-size: 0.85rem;"><i class="fa-brands fa-whatsapp" style="color: #25d366; margin-right: 4px;"></i>${item.phone}</a></td>
-                    <td><span style="font-family: var(--font-mono); font-size: 0.85rem;">${item.dob}</span></td>
+                    <td><span style="font-family: var(--font-mono); font-size: 0.85rem;">${item.dob}</span>${celPill}</td>
                     <td><span style="font-size: 0.8rem; color: var(--text-muted);">${item.date}</span></td>
                     <td><span style="font-weight: 700; color: ${item.isRepeat ? '#f59e0b' : '#10b981'};">${item.status}</span></td>
                 `;
