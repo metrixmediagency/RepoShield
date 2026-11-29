@@ -226,7 +226,7 @@ To transform METRIX into a production-grade B2B SaaS platform that supports both
 ### B. Tier 1 — Final Production Capture & Tabletop Rules (LOCKED)
 - **VIP Club Offer & Overrides:** Default copy is **Option 1**: *"Claim Free Birthday & VIP Perks 🎁"* / *"Get complimentary birthday treats & secret chef offers"* (safe high-converting lure without obligating free food on the spot). Owners/Admin can customize `vipOffer` & `vipSub` via `dashboard.html` / `admin.html` (`supabase_config.js`).
 - **Low-Friction Smart Capture Form:** Auto-selects `🇮🇳 +91` in India (`🇦🇪 +971` in Dubai) with full A–Z country list below; strict Indian (`^[6-9]\d{9}$`) & anti-junk validator; optional 2-tap **Birthday (Day + Month)** + expandable optional **`💍 + Add Anniversary Date` (Day + Month)**; optional discovery source.
-- **Repeat Guest Detection & Anti-Screenshot Pass:** Same-phone `localStorage` memory greets returning diners (`Welcome Back, <Name>! ✓`), while live Supabase WhatsApp matching detects cross-device repeats (`Visit #2+`) and deduplicates `dashboard.html` VIP rows (`🆕 NEW VIP` vs `🔁 REPEAT · X Visits`). Success screen prints a **Live Verified Pass** (`Business · Table · Name` + ticking seconds clock).
+- **Repeat Guest Detection, Clean Data Views & Anti-Screenshot Pass:** Same-phone `localStorage` memory greets returning diners (`Welcome Back, <Name>! ✓`), while live Supabase WhatsApp matching detects cross-device repeats (`Visit #2+`), deduplicates `dashboard.html` VIP rows (`🆕 NEW VIP` vs `🔁 REPEAT · X Visits`), calculates live `Upcoming Birthdays & Anniv (30d)` (`#statBirthdays`), and provides VIP Vault view filters/search (`All`, `Upcoming 30d`, `Repeat`) in Tier 1 (strictly view-only; zero bulk CSV export). Success screen prints a **Live Verified Pass** (`Business · Table · Name` + ticking seconds clock).
 - **Clean Table Service & Escalation:** Contains strictly service tiles (`Water Refill`, `Call Waiter`, `Request Bill`, `Special Note`) plus `Call Manager` and `Complaint` (no `Food Delay` / `Food Issue` / `Wrong Item` clutter).
 - **Wi-Fi & Feature Toggles:** Includes `Free Wi-Fi` alongside `Browse Menu` (`menu.html`), defaulting to **VIP-Gated Wi-Fi Lock** (`wifiGate: true`) to prevent non-customers outside from reading the password. All 8 tabletop features toggle ON/OFF per venue in cloud config.
 
@@ -248,6 +248,13 @@ Zero per-client SIM cards needed: **one central METRIX sender number** serves al
    - Optional overrides: `WHATSAPP_TEMPLATE_SERVICE`, `WHATSAPP_TEMPLATE_SHIELD`, `WHATSAPP_TEMPLATE_LANG` (defaults `metrix_table_alert` / `en`), or set `WHATSAPP_USE_TEXT=true` only while testing inside an open 24h Meta test session.
    - *(Optional security hardening: `SUPABASE_SERVICE_ROLE_KEY` if RLS restricts anonymous reads later.)*
 5. **Redeploy & Test:** Redeploy once in Vercel, ensure each venue’s `#cfgWhatsapp` in `dashboard.html` is saved (supports up to 3 comma-separated staff numbers, e.g., Manager + Counter), and click **`Test WA`** right beside the WhatsApp field in `dashboard.html`.
+
+### D. Planned Passive Revenue Layer: METRIX Ad Coins (`Cross-Tier Dashboard Wallet`)
+- **Non-Marketplace Rule (Anti-Zomato Principle):** Never cross-advertise competing restaurants to another venue's customers. Ad Coins strictly allow each venue to message **its own captured VIPs only**.
+- **Placement:** Passive self-serve top-up wallet directly inside `dashboard.html` across all tiers (build right after initial Tier 1 client onboarding traction).
+- **Coin Pricing (`1 Coin = ₹1`):**
+  - WhatsApp Marketing Ad = **2 Coins (`₹2.00`) per guest** (covers Meta Marketing ~₹0.80–₹0.92 INR fee + ~2% Razorpay fee ➔ `~₹1.05–₹1.10` / ~50%+ pure margin).
+  - Companion App Push / Close-By Geo Ad = **1 Coin per 5 pushes (`₹0.20`)** (`~98%` margin once App launches).
 
 
 

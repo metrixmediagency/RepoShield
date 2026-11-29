@@ -79,9 +79,26 @@
 
 ---
 
+## 💰 PASSIVE REVENUE LAYER — METRIX AD COINS (Cross-Tier Dashboard Wallet)
+**Status: ⏳ PLANNED UPGRADE (Build once initial Tier 1 client base is active)**
+
+* **Core Design Principle (Strict Single-Cafe Sovereignty — Zero Zomato Marketplace):** Ad Coins sit **passively inside `dashboard.html` for all paying clients** (not locked behind a specific tier). Venues can ONLY target **their own captured guests**—never cross-selling diners to competing restaurants.
+* **Pricing & Meta Marketing Margin Math:**
+  * **1 Coin = ₹1**.
+  * **WhatsApp Marketing Ad (`2 Coins = ₹2.00` per message):** Covers Meta India's official Marketing rate (`~₹0.80–₹0.92` incl. GST) + ~2% Razorpay fee (`~₹0.04`), yielding **`~₹1.05–₹1.10` pure passive profit per message (`~50%+` conservative net margin)**. *(Note: Meta's ~₹0.12–₹0.14 rate applies strictly to Utility table calls, NOT promotional discounts.)*
+  * **Companion App Push / Geo Alert *(Once App launches)* (`1 Coin per 5 pushes = ₹0.20`):** Zero Meta message cost (`~98%` pure margin).
+* **Unit Economics Benchmarks (Assuming ~500 Captured VIPs/Cafe):**
+  * **Per 1 Cafe (`1 Blast to 500 guests = 1,000 Coins`):** Venue pays `₹1,000` ➔ `~₹520–₹555` pure profit per blast (Weekly Friday offer = `~₹2,100/mo` extra profit on top of `₹3,500` SaaS).
+  * **At 500 Paying Cafes (`₹17,50,000/mo` Base Tier 1 MRR / `₹2.10 Cr/yr`):**
+    * *Conservative (30% send 1 blast/mo):* `₹18.25 L/mo` (**₹2.19 Cr/yr**)
+    * *Realistic Active (avg 2 blasts/mo):* `₹22.50 L/mo` (**₹2.70 Cr/yr**)
+    * *Festival / Weekly Active (avg 4 blasts/mo):* `₹27.50 L/mo` (**₹3.30 Cr/yr**)
+
+---
+
 ## 🗺️ Updated Execution Sequence
 
-1. **Tier 1 (Capture & Floor Operations):** ✅ **DONE & LOCKED** *(Meta WhatsApp SIM tokens can be pasted in Vercel anytime)*.
-2. **Tier 2 Web + App-Ready Cloud Backend (`⏳ NEXT`):** Build unlocked Tab 5 in `dashboard.html` (Stamp Config + Cashier Stamp, Live Birthday/Anniversary Radar, Post-Meal Review Pings, Broadcast Studio, Cafe GPS Pin) + `portal.html` Stamp Card + `/api/nearby-venues.js`.
-3. **Companion Mobile App (`METRIX Rewards`):** Build Expo React Native app wired to `/api/nearby-venues.js`, Stamp Wallet, and Push Notifications (`$25` Play / `$99/yr` Apple for live store release).
+1. **Tier 1 (Capture, Clean Dashboard View & Floor Ops):** ✅ **DONE & LOCKED** *(Live `Upcoming Birthdays & Anniv (30d)` count + VIP Vault filters now live; Meta WhatsApp SIM tokens can be pasted in Vercel anytime)*.
+2. **Tier 2 Web + App-Ready Cloud Backend + Passive Ad Coins (`⏳ NEXT — After First Tier 1 Clients`):** Build Digital Stamp Card (`portal.html` + `dashboard.html`), Passive Ad Coin Razorpay Wallet, Post-Meal Review Pings, Cafe GPS Pin + `/api/nearby-venues.js`.
+3. **Companion Mobile App (`METRIX Rewards`):** Build Expo React Native app wired to `/api/nearby-venues.js`, Stamp Wallet, and ₹0 Push Notifications (`$25` Play / `$99/yr` Apple for live store release).
 4. **Tier 3 (D2C Direct Ordering + Live Order Tracking):** Build interactive cart, Razorpay UPI link, Delivery Bag ROI tagging, and real-time order tracking in Web + App.
