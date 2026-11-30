@@ -1194,12 +1194,26 @@
             const st = STAGE_META[item.stage] || STAGE_META.target;
             const digits = (item.phone || '').replace(/\D/g, '');
             const waNumber = digits.length === 10 ? `91${digits}` : digits;
-            const senderName = (item.city === 'Mumbai' || loginRole === 'Mumbai') ? 'Shehzad from METRIX' : 'Sunny from METRIX';
-            const openerText = encodeURIComponent(
-                `Hi${item.contact ? ' ' + item.contact.split(/\s+/)[0] : ''}! ${senderName} here — we dropped by ${item.name} earlier and your team kindly shared your number.\n\nWe set up matte-black QR tabletop standees for cafes that capture real guest WhatsApps & birthdays (via VIP perks / locked Wi-Fi) with zero app downloads.\n\nCan I share a quick 1-minute live preview for ${item.name}?`
-            );
+            const firstName = item.contact ? ' ' + item.contact.split(/\s+/)[0] : '';
             const briefUrl = `https://metrixmedia.agency/client_brief.html?name=${encodeURIComponent(item.name)}`;
             const demoUrl = `https://metrixmedia.agency/portal.html?name=${encodeURIComponent(item.name)}&category=dining&table=Table+02&flyerAccent=%23d4af37`;
+
+            const senderTag = (item.city === 'Mumbai')
+                ? `Shehzad here from METRIX (stopped by ${item.name} earlier).`
+                : `Sunny here from METRIX (stopped by ${item.name} earlier).`;
+
+            const openerText = encodeURIComponent(
+                `Hi${firstName} — ${senderTag}\n\n` +
+                `Instead of paying monthly for marketing to chase new faces, we set up a sleek table standee that collects your walk-in guests' *WhatsApps & Birthdays* while they wait — so you can bring regulars back anytime.\n\n` +
+                `Want to see a quick sample for *${item.name}*?`
+            );
+
+            const detailsText = encodeURIComponent(
+                `Hi${firstName} — ${senderTag}\n\n` +
+                `Quick thought: marketing brings new guests into ${item.name}, *but the day you stop spending, the crowd stops* — because guests walk out without leaving their contact.\n\n` +
+                `This tabletop standee fixes that in 1 scan: while guests wait, they unlock Wi-Fi or VIP perks and you automatically keep their *WhatsApp & Birthday* to bring them back free.\n\n` +
+                `Sharing the quick visual overview right below for *${item.name}* — happy to let you test it on a few tables free if you like it.`
+            );
 
             let routeBarHtml = '';
             if (isRouteTab) {
@@ -1292,7 +1306,8 @@
 
                 <div class="lead-actions">
                     <button type="button" class="btn-outline" onclick="openLeadModal('${escapeHtml(item.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
-                    ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${openerText}" target="_blank" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.35);"><i class="fa-brands fa-whatsapp"></i> Opener WA</a>` : ''}
+                    ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> Send Details</a>` : ''}
+                    ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${openerText}" target="_blank" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.25);"><i class="fa-regular fa-comment-dots"></i> Quick Ping</a>` : ''}
                     ${digits ? `<a href="tel:${escapeHtml(item.phone)}" class="btn-outline"><i class="fa-solid fa-phone"></i> Call</a>` : ''}
                     ${item.mapsUrl ? `<a href="${escapeHtml(item.mapsUrl)}" target="_blank" class="btn-outline"><i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> Maps</a>` : ''}
                     <a href="${briefUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> 5-Pg Brief</a>
