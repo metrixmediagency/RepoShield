@@ -593,6 +593,9 @@
         </div>
 
         <div class="ops-actions">
+            <a href="/team.html" target="_blank" class="btn-outline" style="border-color: rgba(16, 185, 129, 0.45); color: #10b981;" title="Live Goa &amp; Mumbai Field Sales Tracker">
+                <i class="fa-solid fa-bullseye"></i> Field CRM
+            </a>
             <a href="/leads_tracker.html" target="_blank" class="btn-outline" style="border-color: rgba(212, 175, 55, 0.4); color: var(--gold-primary);" title="Goa Lead Engine & CRM">
                 <i class="fa-solid fa-crosshairs"></i> Goa CRM
             </a>
@@ -1485,7 +1488,12 @@
 
                 if (response.ok) {
                     const data = await response.json();
-                    masterTelemetryList = (data || []).filter(item => item.client_name !== '__METRIX_MENU_GALLERY__' && !(item.client_message || '').startsWith('[ALERT_RESOLVED:'));
+                    masterTelemetryList = (data || []).filter(item =>
+                        item.business_name !== '__METRIX_CRM__' &&
+                        item.client_name !== '__METRIX_MENU_GALLERY__' &&
+                        item.client_name !== '__METRIX_FIELD_STATE__' &&
+                        !(item.client_message || '').startsWith('[ALERT_RESOLVED:')
+                    );
                     document.getElementById('metricDinersCount').textContent = masterTelemetryList.length;
 
                     if (masterTelemetryList.length === 0) {

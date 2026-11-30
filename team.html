@@ -1,0 +1,1238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>METRIX // Live Field Sales CRM (Goa &amp; Mumbai)</title>
+    <link rel="icon" type="image/jpeg" href="metrix_logo.jpg">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="supabase_config.js"></script>
+    <style>
+        :root {
+            --bg-void: #070a0f;
+            --bg-card: #0d131f;
+            --bg-surface: #131c2e;
+            --border: rgba(212, 175, 55, 0.24);
+            --border-subtle: rgba(255, 255, 255, 0.08);
+            --gold: #d4af37;
+            --gold-light: #f3e5ab;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --green: #10b981;
+            --blue: #38bdf8;
+            --amber: #f59e0b;
+            --red: #ef4444;
+            --purple: #a855f7;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg-void);
+            color: var(--text-main);
+            min-height: 100vh;
+            padding-bottom: 84px;
+            overflow-x: hidden;
+        }
+
+        /* LOCK GATE */
+        .gate-wrap {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: radial-gradient(circle at top right, #182235, #070a0f 70%);
+        }
+        .gate-card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border);
+            border-radius: 20px;
+            padding: 32px 26px;
+            max-width: 400px;
+            width: 100%;
+            text-align: center;
+            box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+        }
+        .gate-logo {
+            width: 60px;
+            height: 60px;
+            border-radius: 14px;
+            border: 1.5px solid var(--gold);
+            object-fit: cover;
+            margin-bottom: 14px;
+        }
+        .gate-card h1 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.45rem;
+            color: var(--gold-light);
+            margin-bottom: 6px;
+        }
+        .gate-card p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-bottom: 20px;
+        }
+        .role-toggle {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            margin-bottom: 16px;
+        }
+        .role-pill {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 10px 8px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .role-pill.active {
+            border-color: var(--gold);
+            background: rgba(212,175,55,0.14);
+            color: var(--gold-light);
+        }
+        .inp {
+            width: 100%;
+            background: #080c14;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 11px 13px;
+            color: #fff;
+            font-size: 0.9rem;
+            font-family: inherit;
+        }
+        .inp:focus { outline: none; border-color: var(--gold); }
+        .btn-gold {
+            background: linear-gradient(135deg, #fce588 0%, #d4af37 55%, #aa8220 100%);
+            color: #070a0f;
+            border: none;
+            border-radius: 10px;
+            padding: 11px 16px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 0.88rem;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 7px;
+            text-decoration: none;
+        }
+        .btn-outline {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-main);
+            border-radius: 9px;
+            padding: 8px 12px;
+            font-size: 0.78rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            text-decoration: none;
+        }
+        .btn-outline:hover { border-color: var(--gold); color: var(--gold-light); }
+
+        /* MAIN APP */
+        .app-header {
+            position: sticky;
+            top: 0;
+            z-index: 40;
+            background: rgba(7, 10, 15, 0.94);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            padding: 12px 18px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .brand-left {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .brand-left img {
+            width: 34px;
+            height: 34px;
+            border-radius: 8px;
+            border: 1px solid var(--gold);
+        }
+        .brand-left h2 {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            color: var(--gold-light);
+        }
+        .sync-pill {
+            font-size: 0.7rem;
+            color: var(--green);
+            font-family: 'JetBrains Mono', monospace;
+            display: inline-flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .container {
+            max-width: 1120px;
+            margin: 0 auto;
+            padding: 18px 14px;
+        }
+
+        /* DAILY TARGET QUOTA BARS */
+        .quota-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .quota-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 14px 16px;
+        }
+        .quota-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+        }
+        .quota-city {
+            font-family: 'Outfit', sans-serif;
+            font-weight: 800;
+            font-size: 0.95rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .quota-num {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--gold-light);
+        }
+        .progress-track {
+            height: 8px;
+            background: #070a0f;
+            border-radius: 99px;
+            overflow: hidden;
+            border: 1px solid rgba(255,255,255,0.06);
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #d4af37, #10b981);
+            border-radius: 99px;
+            transition: width 0.35s ease;
+        }
+        .quota-sub {
+            margin-top: 7px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            display: flex;
+            justify-content: space-between;
+        }
+
+        /* STATS ROW */
+        .stats-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-bottom: 16px;
+        }
+        .stat-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 12px;
+            padding: 12px 14px;
+        }
+        .stat-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700; }
+        .stat-val { font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 800; margin-top: 2px; }
+
+        /* NAV TABS */
+        .tabs-row {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            padding-bottom: 6px;
+            margin-bottom: 14px;
+        }
+        .tab-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 0.82rem;
+            font-weight: 700;
+            cursor: pointer;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .tab-btn.active {
+            border-color: var(--gold);
+            background: rgba(212,175,55,0.14);
+            color: var(--gold-light);
+        }
+        .badge-cnt {
+            background: rgba(255,255,255,0.1);
+            padding: 1px 7px;
+            border-radius: 99px;
+            font-size: 0.72rem;
+        }
+
+        /* TOOLBAR FILTERS */
+        .filter-bar {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+            align-items: center;
+        }
+        .filter-chip {
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            padding: 6px 11px;
+            border-radius: 99px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .filter-chip.active {
+            border-color: var(--blue);
+            color: var(--blue);
+            background: rgba(56,189,248,0.12);
+        }
+
+        /* LEAD CARDS GRID */
+        .leads-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 12px;
+        }
+        .lead-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: 14px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .lead-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 8px;
+        }
+        .lead-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 1.05rem;
+            font-weight: 800;
+            color: #fff;
+        }
+        .lead-area {
+            font-size: 0.76rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+        .stage-pill {
+            font-size: 0.7rem;
+            font-weight: 800;
+            padding: 4px 9px;
+            border-radius: 99px;
+            white-space: nowrap;
+        }
+        .quick-stage-row {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+        }
+        .q-pill {
+            font-size: 0.68rem;
+            font-weight: 700;
+            padding: 4px 8px;
+            border-radius: 7px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-subtle);
+            color: #cbd5e1;
+            cursor: pointer;
+        }
+        .q-pill:hover { border-color: var(--gold); color: var(--gold-light); }
+        .q-pill.selected { border-color: var(--gold); background: rgba(212,175,55,0.18); color: var(--gold-light); }
+
+        .lead-meta {
+            background: rgba(0,0,0,0.28);
+            border-radius: 10px;
+            padding: 9px 11px;
+            font-size: 0.8rem;
+            color: #cbd5e1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .lead-actions {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            padding-top: 4px;
+            border-top: 1px solid var(--border-subtle);
+        }
+
+        /* MODAL */
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.78);
+            backdrop-filter: blur(6px);
+            z-index: 80;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            padding: 14px;
+        }
+        .modal-overlay.active { display: flex; }
+        .modal-card {
+            background: var(--bg-card);
+            border: 1.5px solid var(--border);
+            border-radius: 16px;
+            max-width: 480px;
+            width: 100%;
+            padding: 20px;
+            max-height: 92vh;
+            overflow-y: auto;
+        }
+        .modal-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 14px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid var(--border-subtle);
+        }
+        .f-grp { margin-bottom: 12px; }
+        .f-grp label {
+            display: block;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            margin-bottom: 5px;
+        }
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+        .toast {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #10b981;
+            color: #04130d;
+            font-weight: 800;
+            font-size: 0.84rem;
+            padding: 10px 18px;
+            border-radius: 99px;
+            z-index: 120;
+            display: none;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        @media (max-width: 640px) {
+            .stats-row { grid-template-columns: 1fr 1fr; }
+            .leads-grid { grid-template-columns: 1fr; }
+            .grid-2 { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+<!-- PASSKEY GATE -->
+<div class="gate-wrap" id="authGate">
+    <div class="gate-card">
+        <img src="metrix_logo.jpg" class="gate-logo" alt="METRIX">
+        <h1>METRIX Field Command</h1>
+        <p>Live Target &amp; Pipeline Sync (Goa &amp; Mumbai)</p>
+
+        <div class="role-toggle">
+            <button type="button" class="role-pill active" id="roleGoa" onclick="selectLoginRole('Goa')">👑 Sunny (Founder · Goa)</button>
+            <button type="button" class="role-pill" id="roleMumbai" onclick="selectLoginRole('Mumbai')">🚀 Mumbai Rep (Bro)</button>
+        </div>
+
+        <input type="password" id="teamPassInput" class="inp" placeholder="Enter Team Passkey" style="margin-bottom: 12px; text-align:center;" onkeydown="if(event.key==='Enter') unlockCRM()">
+        <button type="button" class="btn-gold" style="width: 100%; padding: 12px;" onclick="unlockCRM()">
+            <i class="fa-solid fa-unlock"></i> Open Live CRM
+        </button>
+        <div id="gateErr" style="color: #fca5a5; font-size: 0.78rem; margin-top: 10px; display: none;">Incorrect passkey.</div>
+    </div>
+</div>
+
+<!-- MAIN CRM WORKSPACE -->
+<div id="crmMain" style="display: none;">
+    <header class="app-header">
+        <div class="brand-left">
+            <img src="metrix_logo.jpg" alt="METRIX">
+            <div>
+                <h2>METRIX Field CRM <span id="activeRoleBadge" style="font-size:0.72rem; background:rgba(212,175,55,0.16); color:var(--gold-light); padding:2px 8px; border-radius:99px; margin-left:6px;">Goa HQ</span></h2>
+                <div class="sync-pill"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span> <span id="syncStatusText">Live Cloud Sync Active</span></div>
+            </div>
+        </div>
+        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="button" class="btn-outline" onclick="openAssignModal()"><i class="fa-solid fa-bullseye" style="color:var(--gold);"></i> Assign / Quotas</button>
+            <button type="button" class="btn-gold" onclick="openLeadModal()"><i class="fa-solid fa-plus"></i> Log Cafe</button>
+            <button type="button" class="btn-outline" onclick="toggleRoleView()" title="Switch Rep View"><i class="fa-solid fa-repeat"></i> Switch City</button>
+            <button type="button" class="btn-outline" onclick="logoutCRM()" style="color:#ef4444;"><i class="fa-solid fa-lock"></i></button>
+        </div>
+    </header>
+
+    <div class="container">
+        <!-- DAILY PROGRESS BARS -->
+        <div class="quota-grid">
+            <div class="quota-card">
+                <div class="quota-top">
+                    <div class="quota-city"><i class="fa-solid fa-city" style="color:#38bdf8;"></i> Mumbai Daily Target</div>
+                    <div class="quota-num" id="mumbaiProgressText">0 / 10</div>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="mumbaiProgressBar" style="width: 0%;"></div></div>
+                <div class="quota-sub">
+                    <span id="mumbaiAssignedCount">0 pending targets</span>
+                    <span id="mumbaiNumbersCount">0 owner numbers today</span>
+                </div>
+            </div>
+
+            <div class="quota-card">
+                <div class="quota-top">
+                    <div class="quota-city"><i class="fa-solid fa-umbrella-beach" style="color:#d4af37;"></i> Goa Daily Target</div>
+                    <div class="quota-num" id="goaProgressText">0 / 5</div>
+                </div>
+                <div class="progress-track"><div class="progress-fill" id="goaProgressBar" style="width: 0%;"></div></div>
+                <div class="quota-sub">
+                    <span id="goaAssignedCount">0 pending targets</span>
+                    <span id="goaNumbersCount">0 owner numbers today</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- KPI STATS -->
+        <div class="stats-row">
+            <div class="stat-box">
+                <div class="stat-lbl">Visited Today</div>
+                <div class="stat-val" id="stVisitedToday" style="color:#38bdf8;">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-lbl">Owner Nos.</div>
+                <div class="stat-val" id="stGotNumbers" style="color:#10b981;">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-lbl">Due Follow-Ups</div>
+                <div class="stat-val" id="stDueToday" style="color:#f59e0b;">0</div>
+            </div>
+            <div class="stat-box">
+                <div class="stat-lbl">Trials / Paid</div>
+                <div class="stat-val" id="stTrials" style="color:#d4af37;">0</div>
+            </div>
+        </div>
+
+        <!-- TABS -->
+        <div class="tabs-row">
+            <button type="button" class="tab-btn active" data-tab="targets" onclick="setActiveTab('targets')">
+                <i class="fa-solid fa-bullseye"></i> Today's Targets <span class="badge-cnt" id="cntTargets">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="due" onclick="setActiveTab('due')">
+                <i class="fa-solid fa-bell"></i> Follow-Ups Due <span class="badge-cnt" id="cntDue">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="all" onclick="setActiveTab('all')">
+                <i class="fa-solid fa-layer-group"></i> Full Pipeline <span class="badge-cnt" id="cntAll">0</span>
+            </button>
+            <button type="button" class="tab-btn" data-tab="report" onclick="setActiveTab('report')">
+                <i class="fa-solid fa-chart-simple"></i> Daily Report
+            </button>
+        </div>
+
+        <!-- FILTERS -->
+        <div class="filter-bar" id="filterBar">
+            <button type="button" class="filter-chip active" data-city="all" onclick="setCityFilter('all')">All Cities</button>
+            <button type="button" class="filter-chip" data-city="Mumbai" onclick="setCityFilter('Mumbai')">Mumbai</button>
+            <button type="button" class="filter-chip" data-city="Goa" onclick="setCityFilter('Goa')">Goa</button>
+            <select id="stageFilterSel" class="inp" onchange="renderCRM()" style="width: auto; padding: 6px 10px; font-size: 0.78rem;">
+                <option value="all">All Stages</option>
+                <option value="target">🎯 Target (To Visit)</option>
+                <option value="revisit">🔁 Owner Out / Revisit</option>
+                <option value="number">📞 Got Owner No.</option>
+                <option value="pitched">🗣️ Pitched In Person</option>
+                <option value="trial">🧪 7-Day Trial Active</option>
+                <option value="paid">💰 Paid Client</option>
+                <option value="dropped">❌ Not Interested</option>
+            </select>
+            <input type="text" id="crmSearch" class="inp" oninput="renderCRM()" placeholder="Search cafe, area, phone..." style="flex: 1; min-width: 170px; padding: 7px 12px; font-size: 0.82rem;">
+        </div>
+
+        <!-- CARDS LIST -->
+        <div id="leadsListWrap" class="leads-grid"></div>
+
+        <!-- REPORT PANEL -->
+        <div id="reportWrap" style="display: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;">
+            <h3 style="font-family:'Outfit',sans-serif; color:var(--gold-light); margin-bottom: 8px;">Daily Sync Report (Ready to Copy / Share)</h3>
+            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">Live rollup of today’s Mumbai &amp; Goa walk-ins, owner contacts captured, and active trials.</p>
+            <textarea id="dailyReportText" class="inp" rows="10" readonly style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; margin-bottom:12px;"></textarea>
+            <button type="button" class="btn-gold" onclick="copyDailyReport()"><i class="fa-solid fa-copy"></i> Copy Daily Report</button>
+        </div>
+    </div>
+</div>
+
+<!-- ADD / EDIT CAFE MODAL -->
+<div class="modal-overlay" id="leadModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 id="leadModalTitle" style="font-family:'Outfit',sans-serif; color:var(--gold-light);">Log Cafe / Prospect</h3>
+            <button type="button" class="btn-outline" onclick="closeModal('leadModal')" style="padding:4px 9px;">&times;</button>
+        </div>
+        <form onsubmit="event.preventDefault(); saveLeadForm();">
+            <input type="hidden" id="fId">
+            <div class="grid-2">
+                <div class="f-grp">
+                    <label>City / Team *</label>
+                    <select id="fCity" class="inp" required>
+                        <option value="Mumbai">Mumbai (Bro)</option>
+                        <option value="Goa">Goa (Sunny)</option>
+                    </select>
+                </div>
+                <div class="f-grp">
+                    <label>Area / Neighborhood *</label>
+                    <input type="text" id="fArea" class="inp" placeholder="e.g. Bandra West / Sangolda" required>
+                </div>
+            </div>
+            <div class="f-grp">
+                <label>Cafe / Restaurant Name *</label>
+                <input type="text" id="fName" class="inp" placeholder="e.g. Subko Craft Coffee" required>
+            </div>
+            <div class="grid-2">
+                <div class="f-grp">
+                    <label>Current Stage</label>
+                    <select id="fStage" class="inp">
+                        <option value="target">🎯 Assigned Target (To Visit)</option>
+                        <option value="revisit">🔁 Owner Out / Revisit</option>
+                        <option value="number">📞 Got Owner Mobile No.</option>
+                        <option value="pitched">🗣️ Pitched In Person</option>
+                        <option value="trial">🧪 7-Day Trial Active</option>
+                        <option value="paid">💰 Paid Client</option>
+                        <option value="dropped">❌ Not Interested</option>
+                    </select>
+                </div>
+                <div class="f-grp">
+                    <label>Next Follow-Up Date</label>
+                    <input type="date" id="fFollowUp" class="inp">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="f-grp">
+                    <label>Owner / Contact Name</label>
+                    <input type="text" id="fContact" class="inp" placeholder="e.g. Omkar Singh">
+                </div>
+                <div class="f-grp">
+                    <label>Direct Phone / WhatsApp</label>
+                    <input type="tel" id="fPhone" class="inp" placeholder="e.g. +91 98XXXXXXXX">
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="f-grp">
+                    <label>Best Time to Visit</label>
+                    <input type="text" id="fBestTime" class="inp" placeholder="e.g. After 6:15 PM">
+                </div>
+                <div class="f-grp">
+                    <label>Google Maps Link (Optional)</label>
+                    <input type="url" id="fMaps" class="inp" placeholder="https://maps.google.com/...">
+                </div>
+            </div>
+            <div class="f-grp">
+                <label>Notes / Outcome</label>
+                <textarea id="fNotes" class="inp" rows="2" placeholder="What happened? Owner feedback, trial reaction..."></textarea>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:space-between; margin-top:8px;">
+                <button type="button" id="btnDeleteLead" class="btn-outline" onclick="deleteCurrentLead()" style="color:#ef4444; display:none;"><i class="fa-solid fa-trash"></i> Delete</button>
+                <div style="display:flex; gap:8px; margin-left:auto;">
+                    <button type="button" class="btn-outline" onclick="closeModal('leadModal')">Cancel</button>
+                    <button type="submit" class="btn-gold" id="btnSaveLead"><i class="fa-solid fa-floppy-disk"></i> Save &amp; Sync</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- ASSIGN TARGETS & DAILY QUOTAS MODAL -->
+<div class="modal-overlay" id="assignModal">
+    <div class="modal-card">
+        <div class="modal-head">
+            <h3 style="font-family:'Outfit',sans-serif; color:var(--gold-light);">Daily Targets &amp; Bulk Assign</h3>
+            <button type="button" class="btn-outline" onclick="closeModal('assignModal')" style="padding:4px 9px;">&times;</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:14px;">
+            <div class="f-grp">
+                <label>Mumbai Daily Quota</label>
+                <input type="number" id="qMumbai" class="inp" min="1" max="100" value="10">
+            </div>
+            <div class="f-grp">
+                <label>Goa Daily Quota</label>
+                <input type="number" id="qGoa" class="inp" min="1" max="100" value="5">
+            </div>
+        </div>
+        <hr style="border:none; border-top:1px solid var(--border-subtle); margin-bottom:14px;">
+        <div class="grid-2">
+            <div class="f-grp">
+                <label>Assign To City</label>
+                <select id="bulkCity" class="inp">
+                    <option value="Mumbai">Mumbai (Bro)</option>
+                    <option value="Goa">Goa (Sunny)</option>
+                </select>
+            </div>
+            <div class="f-grp">
+                <label>Area / Locality</label>
+                <input type="text" id="bulkArea" class="inp" placeholder="e.g. Bandra West">
+            </div>
+        </div>
+        <div class="f-grp">
+            <label>Paste Cafe Names (1 Per Line)</label>
+            <textarea id="bulkNames" class="inp" rows="5" placeholder="Bohemian Brew&#10;Bandra Roasters&#10;Pali Hill Bistro"></textarea>
+        </div>
+        <button type="button" class="btn-gold" style="width:100%;" onclick="saveQuotasAndBulkAssign()">
+            <i class="fa-solid fa-paper-plane"></i> Save Quotas &amp; Push Targets Live
+        </button>
+    </div>
+</div>
+
+<div class="toast" id="toastEl">Saved!</div>
+
+<script>
+    const TEAM_PASSKEY = 'metrix2026';
+    const SUPABASE_URL = window.SUPABASE_URL || '';
+    const SUPABASE_KEY = window.SUPABASE_ANON_KEY || '';
+    let loginRole = localStorage.getItem('metrix_crm_role') || 'Goa';
+    let activeTab = 'targets';
+    let cityFilter = 'all';
+    let isModalOpen = false;
+    let pollTimer = null;
+
+    let crmState = {
+        quotas: { Mumbai: 10, Goa: 5 },
+        leads: []
+    };
+
+    const STAGE_META = {
+        target:  { label: '🎯 Today Target',    bg: 'rgba(56,189,248,0.16)',  color: '#38bdf8' },
+        revisit: { label: '🔁 Owner Out',       bg: 'rgba(245,158,11,0.16)', color: '#f59e0b' },
+        number:  { label: '📞 Got Owner No.',   bg: 'rgba(168,85,247,0.16)', color: '#c084fc' },
+        pitched: { label: '🗣️ Pitched',         bg: 'rgba(212,175,55,0.18)', color: '#f3e5ab' },
+        trial:   { label: '🧪 7-Day Trial',     bg: 'rgba(16,185,129,0.2)',  color: '#34d399' },
+        paid:    { label: '💰 Paid Client',     bg: 'rgba(16,185,129,0.32)', color: '#10b981' },
+        dropped: { label: '❌ Dropped',         bg: 'rgba(239,68,68,0.16)',  color: '#fca5a5' }
+    };
+
+    function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function addDaysISO(days) {
+        const d = new Date();
+        d.setDate(d.getDate() + days);
+        return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function escapeHtml(s) {
+        return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+    }
+
+    function showToast(msg) {
+        const el = document.getElementById('toastEl');
+        el.textContent = msg;
+        el.style.display = 'block';
+        setTimeout(() => { el.style.display = 'none'; }, 2400);
+    }
+
+    function selectLoginRole(role) {
+        loginRole = role;
+        localStorage.setItem('metrix_crm_role', role);
+        document.getElementById('roleGoa').classList.toggle('active', role === 'Goa');
+        document.getElementById('roleMumbai').classList.toggle('active', role === 'Mumbai');
+    }
+
+    function unlockCRM() {
+        const val = document.getElementById('teamPassInput').value.trim();
+        if (val !== TEAM_PASSKEY) {
+            document.getElementById('gateErr').style.display = 'block';
+            return;
+        }
+        localStorage.setItem('metrix_crm_auth', '1');
+        startCRMApp();
+    }
+
+    function logoutCRM() {
+        localStorage.removeItem('metrix_crm_auth');
+        if (pollTimer) clearInterval(pollTimer);
+        location.reload();
+    }
+
+    function toggleRoleView() {
+        loginRole = (loginRole === 'Goa') ? 'Mumbai' : 'Goa';
+        localStorage.setItem('metrix_crm_role', loginRole);
+        updateRoleHeader();
+        if (loginRole === 'Mumbai') setCityFilter('Mumbai');
+        else setCityFilter('all');
+    }
+
+    function updateRoleHeader() {
+        const badge = document.getElementById('activeRoleBadge');
+        if (badge) badge.textContent = loginRole === 'Mumbai' ? 'Mumbai Field Rep' : 'Goa HQ · Founder';
+    }
+
+    function getSeedLeads() {
+        const t = todayISO();
+        return [
+            {
+                id: 'seed_mona',
+                name: "Mona's Coffee Shop",
+                area: 'Goa',
+                city: 'Goa',
+                stage: 'pitched',
+                contact: 'Mona (Mom: Diva Aunty)',
+                phone: '',
+                bestTime: 'Out of Goa — WhatsApp only',
+                followUpDate: addDaysISO(18),
+                targetDate: '',
+                visitedDate: '2026-11-24',
+                notes: 'Clarified standalone loyalty standee + photo/5-page deck. Re-ping mid-Dec season.',
+                mapsUrl: '',
+                updatedAt: Date.now() - 300000
+            },
+            {
+                id: 'seed_ckk',
+                name: 'Coastal Konkan Kitchen',
+                area: 'Goa',
+                city: 'Goa',
+                stage: 'pitched',
+                contact: 'Shivraj & Rashmi',
+                phone: '',
+                bestTime: '4:00 PM',
+                followUpDate: addDaysISO(2),
+                targetDate: '',
+                visitedDate: '2026-11-24',
+                notes: 'Pre-launch setup phase; pitch Opening Week 5-table trial.',
+                mapsUrl: '',
+                updatedAt: Date.now() - 200000
+            },
+            {
+                id: 'seed_kerala',
+                name: 'Kerala Cafe',
+                area: 'Sangolda, Goa',
+                city: 'Goa',
+                stage: 'pitched',
+                contact: 'Omkar Singh',
+                phone: '',
+                bestTime: '3:30–4:30 PM',
+                followUpDate: addDaysISO(3),
+                targetDate: '',
+                visitedDate: '2026-11-28',
+                notes: 'Running soft-launch trial right now; sent customized Sangolda brief.',
+                mapsUrl: '',
+                updatedAt: Date.now() - 100000
+            }
+        ];
+    }
+
+    async function fetchLatestCloudState() {
+        if (!SUPABASE_URL || !SUPABASE_KEY) return null;
+        try {
+            const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback?business_name=eq.__METRIX_CRM__&client_name=eq.__METRIX_FIELD_STATE__&order=created_at.desc&limit=1`, {
+                headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+            });
+            if (!res.ok) return null;
+            const rows = await res.json();
+            if (Array.isArray(rows) && rows.length > 0 && rows[0].client_message) {
+                const parsed = JSON.parse(rows[0].client_message);
+                if (parsed && Array.isArray(parsed.leads)) return parsed;
+            }
+        } catch (e) { console.warn('CRM fetch:', e); }
+        return null;
+    }
+
+    async function mutateCloudState(mutatorFn) {
+        const statusEl = document.getElementById('syncStatusText');
+        if (statusEl) statusEl.textContent = 'Syncing...';
+
+        const remote = await fetchLatestCloudState();
+        let nextState = remote ? JSON.parse(JSON.stringify(remote)) : JSON.parse(JSON.stringify(crmState));
+        if (!nextState.quotas) nextState.quotas = { Mumbai: 10, Goa: 5 };
+        if (!Array.isArray(nextState.leads)) nextState.leads = [];
+
+        mutatorFn(nextState);
+        crmState = nextState;
+        localStorage.setItem('metrix_crm_cache', JSON.stringify(crmState));
+
+        if (SUPABASE_URL && SUPABASE_KEY) {
+            try {
+                await fetch(`${SUPABASE_URL}/rest/v1/feedback`, {
+                    method: 'POST',
+                    headers: {
+                        'apikey': SUPABASE_KEY,
+                        'Authorization': `Bearer ${SUPABASE_KEY}`,
+                        'Content-Type': 'application/json',
+                        'Prefer': 'return=minimal'
+                    },
+                    body: JSON.stringify({
+                        business_name: '__METRIX_CRM__',
+                        business_email: 'crm@metrixmedia.agency',
+                        rating: 5,
+                        client_name: '__METRIX_FIELD_STATE__',
+                        client_phone: loginRole,
+                        client_dob: todayISO(),
+                        client_message: JSON.stringify(crmState),
+                        submitted_at: new Date().toISOString()
+                    })
+                });
+            } catch (e) { console.warn('CRM save error:', e); }
+        }
+        if (statusEl) statusEl.textContent = 'Live Cloud Synced ✓';
+        renderCRM();
+    }
+
+    async function loadCRM(silent = false) {
+        if (isModalOpen && silent) return;
+        const remote = await fetchLatestCloudState();
+        if (remote) {
+            crmState = remote;
+            localStorage.setItem('metrix_crm_cache', JSON.stringify(crmState));
+        } else if (!silent) {
+            const cached = JSON.parse(localStorage.getItem('metrix_crm_cache') || 'null');
+            if (cached && Array.isArray(cached.leads)) {
+                crmState = cached;
+            } else {
+                crmState = { quotas: { Mumbai: 10, Goa: 5 }, leads: getSeedLeads() };
+                await mutateCloudState(() => {});
+                return;
+            }
+        }
+        renderCRM();
+    }
+
+    function setActiveTab(t) {
+        activeTab = t;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === t));
+        document.getElementById('filterBar').style.display = (t === 'report') ? 'none' : 'flex';
+        document.getElementById('leadsListWrap').style.display = (t === 'report') ? 'none' : 'grid';
+        document.getElementById('reportWrap').style.display = (t === 'report') ? 'block' : 'none';
+        renderCRM();
+    }
+
+    function setCityFilter(city) {
+        cityFilter = city;
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-city') === city));
+        renderCRM();
+    }
+
+    function renderCRM() {
+        const today = todayISO();
+        const leads = crmState.leads || [];
+        const quotas = crmState.quotas || { Mumbai: 10, Goa: 5 };
+
+        // City KPI progress bars
+        ['Mumbai', 'Goa'].forEach(city => {
+            const cityLeads = leads.filter(l => l.city === city);
+            const visitedToday = cityLeads.filter(l => l.visitedDate === today && l.stage !== 'target').length;
+            const pendingTargets = cityLeads.filter(l => l.stage === 'target').length;
+            const gotNoToday = cityLeads.filter(l => l.visitedDate === today && (l.phone || '').trim().length >= 8).length;
+            const q = quotas[city] || (city === 'Mumbai' ? 10 : 5);
+            const pct = Math.min(100, Math.round((visitedToday / q) * 100));
+
+            const pre = city.toLowerCase();
+            document.getElementById(`${pre}ProgressText`).textContent = `${visitedToday} / ${q}`;
+            document.getElementById(`${pre}ProgressBar`).style.width = `${pct}%`;
+            document.getElementById(`${pre}AssignedCount`).textContent = `${pendingTargets} targets waiting`;
+            document.getElementById(`${pre}NumbersCount`).textContent = `${gotNoToday} numbers today`;
+        });
+
+        // Global Counters
+        const visitedTodayAll = leads.filter(l => l.visitedDate === today && l.stage !== 'target').length;
+        const totalGotNumbers = leads.filter(l => (l.phone || '').trim().length >= 8).length;
+        const dueList = leads.filter(l => l.followUpDate && l.followUpDate <= today && l.stage !== 'paid' && l.stage !== 'dropped');
+        const trialsPaid = leads.filter(l => l.stage === 'trial' || l.stage === 'paid').length;
+        const targetsList = leads.filter(l => l.stage === 'target' || l.targetDate === today);
+
+        document.getElementById('stVisitedToday').textContent = visitedTodayAll;
+        document.getElementById('stGotNumbers').textContent = totalGotNumbers;
+        document.getElementById('stDueToday').textContent = dueList.length;
+        document.getElementById('stTrials').textContent = trialsPaid;
+
+        document.getElementById('cntTargets').textContent = targetsList.length;
+        document.getElementById('cntDue').textContent = dueList.length;
+        document.getElementById('cntAll').textContent = leads.length;
+
+        if (activeTab === 'report') {
+            const mVis = leads.filter(l => l.city === 'Mumbai' && l.visitedDate === today && l.stage !== 'target').length;
+            const mNum = leads.filter(l => l.city === 'Mumbai' && l.visitedDate === today && (l.phone || '').trim().length >= 8).length;
+            const gVis = leads.filter(l => l.city === 'Goa' && l.visitedDate === today && l.stage !== 'target').length;
+            const gNum = leads.filter(l => l.city === 'Goa' && l.visitedDate === today && (l.phone || '').trim().length >= 8).length;
+            document.getElementById('dailyReportText').value =
+                `METRIX FIELD REPORT (${today})\n` +
+                `-----------------------------\n` +
+                `MUMBAI: ${mVis}/${quotas.Mumbai || 10} Visited | ${mNum} Owner Nos. Captured Today\n` +
+                `GOA:    ${gVis}/${quotas.Goa || 5} Visited | ${gNum} Owner Nos. Captured Today\n\n` +
+                `TOTAL PIPELINE:\n` +
+                `- Due Follow-Ups Today: ${dueList.length}\n` +
+                `- Active 7-Day Trials: ${leads.filter(l => l.stage === 'trial').length}\n` +
+                `- Paid Clients: ${leads.filter(l => l.stage === 'paid').length}`;
+            return;
+        }
+
+        const qText = (document.getElementById('crmSearch')?.value || '').trim().toLowerCase();
+        const stFilter = document.getElementById('stageFilterSel')?.value || 'all';
+
+        let list = leads;
+        if (activeTab === 'targets') list = targetsList;
+        else if (activeTab === 'due') list = dueList.sort((a, b) => (a.followUpDate || '').localeCompare(b.followUpDate || ''));
+
+        if (cityFilter !== 'all') list = list.filter(l => l.city === cityFilter);
+        if (stFilter !== 'all') list = list.filter(l => l.stage === stFilter);
+        if (qText) {
+            list = list.filter(l =>
+                (l.name || '').toLowerCase().includes(qText) ||
+                (l.area || '').toLowerCase().includes(qText) ||
+                (l.contact || '').toLowerCase().includes(qText) ||
+                (l.phone || '').toLowerCase().includes(qText) ||
+                (l.notes || '').toLowerCase().includes(qText)
+            );
+        }
+
+        const wrap = document.getElementById('leadsListWrap');
+        wrap.innerHTML = '';
+
+        if (list.length === 0) {
+            wrap.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:42px 20px; background:var(--bg-card); border-radius:14px; border:1px dashed var(--border-subtle); color:var(--text-muted);">No cafes in this view yet. Tap <strong>+ Log Cafe</strong> or <strong>Assign / Quotas</strong> above.</div>`;
+            return;
+        }
+
+        list.forEach(item => {
+            const st = STAGE_META[item.stage] || STAGE_META.target;
+            const digits = (item.phone || '').replace(/\D/g, '');
+            const waNumber = digits.length === 10 ? `91${digits}` : digits;
+            const openerText = encodeURIComponent(
+                `Hi${item.contact ? ' ' + item.contact.split(/\s+/)[0] : ''}! Sunny's team here — we dropped by ${item.name} earlier and your staff kindly shared your number.\n\nWe set up matte-black QR tabletop standees for cafes that capture real guest WhatsApps & birthdays (via VIP perks / locked Wi-Fi) with zero app downloads.\n\nCan I share a quick 1-minute live preview for ${item.name}?`
+            );
+            const briefUrl = `https://metrixmedia.agency/client_brief.html?name=${encodeURIComponent(item.name)}`;
+            const demoUrl = `https://metrixmedia.agency/portal.html?name=${encodeURIComponent(item.name)}&category=dining&table=Table+02&flyerAccent=%23d4af37`;
+
+            const card = document.createElement('div');
+            card.className = 'lead-card';
+            card.innerHTML = `
+                <div class="lead-head">
+                    <div>
+                        <div class="lead-title">${escapeHtml(item.name)}</div>
+                        <div class="lead-area">${item.city === 'Mumbai' ? '🏙️' : '🌴'} ${escapeHtml(item.city)} · ${escapeHtml(item.area || 'Cafe')}</div>
+                    </div>
+                    <span class="stage-pill" style="background:${st.bg}; color:${st.color};">${st.label}</span>
+                </div>
+
+                <div class="quick-stage-row">
+                    ${['target','revisit','number','pitched','trial','paid'].map(sKey => `
+                        <button type="button" class="q-pill ${item.stage === sKey ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}','${sKey}')">${STAGE_META[sKey].label.split(' ')[0]} ${sKey === 'target' ? 'Target' : sKey === 'revisit' ? 'Out' : sKey === 'number' ? 'Got No.' : sKey === 'pitched' ? 'Pitched' : sKey === 'trial' ? 'Trial' : 'Paid'}</button>
+                    `).join('')}
+                </div>
+
+                <div class="lead-meta">
+                    <div><strong style="color:#fff;">Contact:</strong> ${escapeHtml(item.contact || 'Not set')} ${item.phone ? `· <span style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">${escapeHtml(item.phone)}</span>` : ''}</div>
+                    ${item.bestTime ? `<div><strong style="color:#fff;">Best Time:</strong> ${escapeHtml(item.bestTime)}</div>` : ''}
+                    ${item.followUpDate ? `<div><strong style="color:#f59e0b;">Follow Up:</strong> ${escapeHtml(item.followUpDate)} ${item.followUpDate <= today ? '(DUE!)' : ''}</div>` : ''}
+                    ${item.notes ? `<div style="color:#94a3b8; margin-top:2px;">"${escapeHtml(item.notes)}"</div>` : ''}
+                </div>
+
+                <div class="lead-actions">
+                    <button type="button" class="btn-outline" onclick="openLeadModal('${escapeHtml(item.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
+                    ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${openerText}" target="_blank" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.35);"><i class="fa-brands fa-whatsapp"></i> Opener WA</a>` : ''}
+                    ${digits ? `<a href="tel:${escapeHtml(item.phone)}" class="btn-outline"><i class="fa-solid fa-phone"></i> Call</a>` : ''}
+                    ${item.mapsUrl ? `<a href="${escapeHtml(item.mapsUrl)}" target="_blank" class="btn-outline"><i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> Maps</a>` : ''}
+                    <a href="${briefUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> 5-Pg Brief</a>
+                    <a href="${demoUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-mobile-screen" style="color:#38bdf8;"></i> Demo</a>
+                </div>
+            `;
+            wrap.appendChild(card);
+        });
+    }
+
+    async function quickSetStage(leadId, newStage) {
+        await mutateCloudState(state => {
+            const idx = state.leads.findIndex(l => l.id === leadId);
+            if (idx === -1) return;
+            state.leads[idx].stage = newStage;
+            if (newStage !== 'target') state.leads[idx].visitedDate = todayISO();
+            if ((newStage === 'number' || newStage === 'pitched') && !state.leads[idx].followUpDate) {
+                state.leads[idx].followUpDate = addDaysISO(2);
+            }
+            state.leads[idx].updatedAt = Date.now();
+        });
+        showToast('Stage synced live!');
+    }
+
+    function closeModal(id) {
+        isModalOpen = false;
+        document.getElementById(id).classList.remove('active');
+    }
+
+    function openLeadModal(editId = '') {
+        isModalOpen = true;
+        const delBtn = document.getElementById('btnDeleteLead');
+        if (editId) {
+            const item = crmState.leads.find(l => l.id === editId);
+            if (!item) return;
+            document.getElementById('leadModalTitle').textContent = `Edit: ${item.name}`;
+            document.getElementById('fId').value = item.id;
+            document.getElementById('fCity').value = item.city || 'Mumbai';
+            document.getElementById('fArea').value = item.area || '';
+            document.getElementById('fName').value = item.name || '';
+            document.getElementById('fStage').value = item.stage || 'target';
+            document.getElementById('fFollowUp').value = item.followUpDate || '';
+            document.getElementById('fContact').value = item.contact || '';
+            document.getElementById('fPhone').value = item.phone || '';
+            document.getElementById('fBestTime').value = item.bestTime || '';
+            document.getElementById('fMaps').value = item.mapsUrl || '';
+            document.getElementById('fNotes').value = item.notes || '';
+            delBtn.style.display = 'inline-flex';
+        } else {
+            document.getElementById('leadModalTitle').textContent = 'Log New Cafe / Target';
+            document.getElementById('fId').value = '';
+            document.getElementById('fCity').value = loginRole === 'Mumbai' ? 'Mumbai' : 'Goa';
+            document.getElementById('fArea').value = '';
+            document.getElementById('fName').value = '';
+            document.getElementById('fStage').value = loginRole === 'Mumbai' ? 'pitched' : 'target';
+            document.getElementById('fFollowUp').value = addDaysISO(2);
+            document.getElementById('fContact').value = '';
+            document.getElementById('fPhone').value = '';
+            document.getElementById('fBestTime').value = '';
+            document.getElementById('fMaps').value = '';
+            document.getElementById('fNotes').value = '';
+            delBtn.style.display = 'none';
+        }
+        document.getElementById('leadModal').classList.add('active');
+    }
+
+    async function saveLeadForm() {
+        const idVal = document.getElementById('fId').value.trim();
+        const city = document.getElementById('fCity').value;
+        const area = document.getElementById('fArea').value.trim();
+        const name = document.getElementById('fName').value.trim();
+        const stage = document.getElementById('fStage').value;
+        const followUpDate = document.getElementById('fFollowUp').value;
+        const contact = document.getElementById('fContact').value.trim();
+        const phone = document.getElementById('fPhone').value.trim();
+        const bestTime = document.getElementById('fBestTime').value.trim();
+        const mapsUrl = document.getElementById('fMaps').value.trim();
+        const notes = document.getElementById('fNotes').value.trim();
+        if (!name) return;
+
+        await mutateCloudState(state => {
+            if (idVal) {
+                const idx = state.leads.findIndex(l => l.id === idVal);
+                if (idx !== -1) {
+                    const prev = state.leads[idx];
+                    state.leads[idx] = {
+                        ...prev,
+                        city, area, name, stage, followUpDate, contact, phone, bestTime, mapsUrl, notes,
+                        visitedDate: stage !== 'target' ? (prev.visitedDate || todayISO()) : prev.visitedDate,
+                        updatedAt: Date.now()
+                    };
+                }
+            } else {
+                state.leads.unshift({
+                    id: 'crm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+                    city, area, name, stage, followUpDate, contact, phone, bestTime, mapsUrl, notes,
+                    targetDate: stage === 'target' ? todayISO() : '',
+                    visitedDate: stage !== 'target' ? todayISO() : '',
+                    updatedAt: Date.now()
+                });
+            }
+        });
+        closeModal('leadModal');
+        showToast('Saved & synced across Goa + Mumbai!');
+    }
+
+    async function deleteCurrentLead() {
+        const idVal = document.getElementById('fId').value.trim();
+        if (!idVal || !confirm('Remove this cafe from CRM?')) return;
+        await mutateCloudState(state => {
+            state.leads = state.leads.filter(l => l.id !== idVal);
+        });
+        closeModal('leadModal');
+        showToast('Lead removed.');
+    }
+
+    function openAssignModal() {
+        isModalOpen = true;
+        document.getElementById('qMumbai').value = crmState.quotas?.Mumbai || 10;
+        document.getElementById('qGoa').value = crmState.quotas?.Goa || 5;
+        document.getElementById('assignModal').classList.add('active');
+    }
+
+    async function saveQuotasAndBulkAssign() {
+        const qM = parseInt(document.getElementById('qMumbai').value, 10) || 10;
+        const qG = parseInt(document.getElementById('qGoa').value, 10) || 5;
+        const city = document.getElementById('bulkCity').value;
+        const area = document.getElementById('bulkArea').value.trim();
+        const rawLines = document.getElementById('bulkNames').value.split('\n').map(s => s.trim()).filter(Boolean);
+
+        await mutateCloudState(state => {
+            state.quotas = { Mumbai: qM, Goa: qG };
+            const t = todayISO();
+            rawLines.reverse().forEach((cafeName, i) => {
+                state.leads.unshift({
+                    id: `tgt_${Date.now()}_${i}_${Math.floor(Math.random()*1000)}`,
+                    city,
+                    area: area || city,
+                    name: cafeName,
+                    stage: 'target',
+                    targetDate: t,
+                    visitedDate: '',
+                    followUpDate: '',
+                    contact: '',
+                    phone: '',
+                    bestTime: '',
+                    mapsUrl: '',
+                    notes: '',
+                    updatedAt: Date.now()
+                });
+            });
+        });
+        document.getElementById('bulkNames').value = '';
+        closeModal('assignModal');
+        showToast(rawLines.length ? `Assigned ${rawLines.length} live targets to ${city}!` : 'Daily quotas updated!');
+    }
+
+    function copyDailyReport() {
+        const val = document.getElementById('dailyReportText').value;
+        navigator.clipboard.writeText(val).then(() => showToast('Daily report copied!'));
+    }
+
+    function startCRMApp() {
+        document.getElementById('authGate').style.display = 'none';
+        document.getElementById('crmMain').style.display = 'block';
+        updateRoleHeader();
+        if (loginRole === 'Mumbai') setCityFilter('Mumbai');
+        loadCRM(false);
+        if (pollTimer) clearInterval(pollTimer);
+        pollTimer = setInterval(() => loadCRM(true), 10000);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+        selectLoginRole(loginRole);
+        if (localStorage.getItem('metrix_crm_auth') === '1') {
+            startCRMApp();
+        }
+    });
+</script>
+</body>
+</html>
