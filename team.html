@@ -463,8 +463,8 @@
         <p>Live Target &amp; Pipeline Sync (Goa &amp; Mumbai)</p>
 
         <div class="role-toggle">
-            <button type="button" class="role-pill active" id="roleGoa" onclick="selectLoginRole('Goa')">👑 Sunny (Founder · Goa)</button>
-            <button type="button" class="role-pill" id="roleMumbai" onclick="selectLoginRole('Mumbai')">🚀 Mumbai Rep (Bro)</button>
+            <button type="button" class="role-pill active" id="roleGoa" onclick="selectLoginRole('Goa')">👑 Sunny (CEO · Goa)</button>
+            <button type="button" class="role-pill" id="roleMumbai" onclick="selectLoginRole('Mumbai')">🚀 Shehzad (CMO · Mumbai)</button>
         </div>
 
         <input type="password" id="teamPassInput" class="inp" placeholder="Enter Team Passkey" style="margin-bottom: 12px; text-align:center;" onkeydown="if(event.key==='Enter') unlockCRM()">
@@ -498,7 +498,7 @@
         <div class="quota-grid">
             <div class="quota-card">
                 <div class="quota-top">
-                    <div class="quota-city"><i class="fa-solid fa-city" style="color:#38bdf8;"></i> Mumbai Daily Target</div>
+                    <div class="quota-city"><i class="fa-solid fa-city" style="color:#38bdf8;"></i> Mumbai · Shehzad (CMO)</div>
                     <div class="quota-num" id="mumbaiProgressText">0 / 10</div>
                 </div>
                 <div class="progress-track"><div class="progress-fill" id="mumbaiProgressBar" style="width: 0%;"></div></div>
@@ -601,8 +601,8 @@
                 <div class="f-grp">
                     <label>City / Team *</label>
                     <select id="fCity" class="inp" required>
-                        <option value="Mumbai">Mumbai (Bro)</option>
-                        <option value="Goa">Goa (Sunny)</option>
+                        <option value="Mumbai">Mumbai (Shehzad · CMO)</option>
+                        <option value="Goa">Goa (Sunny · CEO)</option>
                     </select>
                 </div>
                 <div class="f-grp">
@@ -689,8 +689,8 @@
             <div class="f-grp">
                 <label>Assign To City</label>
                 <select id="bulkCity" class="inp">
-                    <option value="Mumbai">Mumbai (Bro)</option>
-                    <option value="Goa">Goa (Sunny)</option>
+                    <option value="Mumbai">Mumbai (Shehzad · CMO)</option>
+                    <option value="Goa">Goa (Sunny · CEO)</option>
                 </select>
             </div>
             <div class="f-grp">
@@ -790,7 +790,7 @@
 
     function updateRoleHeader() {
         const badge = document.getElementById('activeRoleBadge');
-        if (badge) badge.textContent = loginRole === 'Mumbai' ? 'Mumbai Field Rep' : 'Goa HQ · Founder';
+        if (badge) badge.textContent = loginRole === 'Mumbai' ? 'Shehzad · CMO & Sales Officer (Mumbai)' : 'Sunny · CEO & Founder (Goa)';
     }
 
     function getSeedLeads() {
@@ -1022,8 +1022,9 @@
             const st = STAGE_META[item.stage] || STAGE_META.target;
             const digits = (item.phone || '').replace(/\D/g, '');
             const waNumber = digits.length === 10 ? `91${digits}` : digits;
+            const senderName = (item.city === 'Mumbai' || loginRole === 'Mumbai') ? 'Shehzad from METRIX' : 'Sunny from METRIX';
             const openerText = encodeURIComponent(
-                `Hi${item.contact ? ' ' + item.contact.split(/\s+/)[0] : ''}! Sunny's team here — we dropped by ${item.name} earlier and your staff kindly shared your number.\n\nWe set up matte-black QR tabletop standees for cafes that capture real guest WhatsApps & birthdays (via VIP perks / locked Wi-Fi) with zero app downloads.\n\nCan I share a quick 1-minute live preview for ${item.name}?`
+                `Hi${item.contact ? ' ' + item.contact.split(/\s+/)[0] : ''}! ${senderName} here — we dropped by ${item.name} earlier and your team kindly shared your number.\n\nWe set up matte-black QR tabletop standees for cafes that capture real guest WhatsApps & birthdays (via VIP perks / locked Wi-Fi) with zero app downloads.\n\nCan I share a quick 1-minute live preview for ${item.name}?`
             );
             const briefUrl = `https://metrixmedia.agency/client_brief.html?name=${encodeURIComponent(item.name)}`;
             const demoUrl = `https://metrixmedia.agency/portal.html?name=${encodeURIComponent(item.name)}&category=dining&table=Table+02&flyerAccent=%23d4af37`;
