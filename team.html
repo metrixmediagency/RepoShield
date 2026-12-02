@@ -466,16 +466,21 @@
         }
         .fu-due { background: rgba(239,68,68,0.2); color: #fca5a5; border: 1px solid rgba(239,68,68,0.35); }
         .fu-soon { background: rgba(56,189,248,0.15); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.3); }
-        .touch-row {
+        .card-footer {
+            margin-top: auto;
             display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .touch-row {
+            display: grid;
+            grid-template-columns: 1.35fr 1.15fr 0.7fr;
             gap: 6px;
-            flex-wrap: wrap;
-            padding-top: 2px;
         }
         .touch-btn {
-            font-size: 0.7rem;
+            font-size: 0.69rem;
             font-weight: 700;
-            padding: 5px 9px;
+            padding: 7px 6px;
             border-radius: 7px;
             background: rgba(255,255,255,0.05);
             border: 1px solid var(--border-subtle);
@@ -483,7 +488,9 @@
             cursor: pointer;
             display: inline-flex;
             align-items: center;
+            justify-content: center;
             gap: 4px;
+            white-space: nowrap;
         }
         .touch-btn:hover { border-color: var(--gold); color: var(--gold-light); }
         .lead-head {
@@ -511,19 +518,23 @@
             white-space: nowrap;
         }
         .quick-stage-row {
-            display: flex;
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
             gap: 5px;
-            flex-wrap: wrap;
         }
         .q-pill {
-            font-size: 0.68rem;
+            font-size: 0.67rem;
             font-weight: 700;
-            padding: 4px 8px;
+            padding: 6px 4px;
             border-radius: 7px;
             background: rgba(255,255,255,0.04);
             border: 1px solid var(--border-subtle);
             color: #cbd5e1;
             cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
         }
         .q-pill:hover { border-color: var(--gold); color: var(--gold-light); }
         .q-pill.selected { border-color: var(--gold); background: rgba(212,175,55,0.18); color: var(--gold-light); }
@@ -542,7 +553,7 @@
             display: flex;
             gap: 6px;
             flex-wrap: wrap;
-            padding-top: 4px;
+            padding-top: 8px;
             border-top: 1px solid var(--border-subtle);
         }
 
@@ -1147,6 +1158,9 @@
         activeTab = t;
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === t));
         document.getElementById('filterBar').style.display = (t === 'report') ? 'none' : 'flex';
+        const showStageSel = (t === 'all' || t === 'contacts');
+        const stEl = document.getElementById('stageFilterSel');
+        if (stEl) stEl.style.display = showStageSel ? 'block' : 'none';
         document.getElementById('dueSubfilterBar').style.display = (t === 'due') ? 'flex' : 'none';
         document.getElementById('leadsListWrap').style.display = (t === 'report') ? 'none' : 'grid';
         document.getElementById('reportWrap').style.display = (t === 'report') ? 'block' : 'none';
@@ -1221,8 +1235,10 @@
         }
 
         if (cityFilter !== 'all') list = list.filter(l => l.city === cityFilter);
-        const stFilter = document.getElementById('stageFilterSel')?.value || 'all';
-        if (stFilter !== 'all') list = list.filter(l => l.stage === stFilter);
+        if (tabName === 'all' || tabName === 'contacts') {
+            const stFilter = document.getElementById('stageFilterSel')?.value || 'all';
+            if (stFilter !== 'all') list = list.filter(l => l.stage === stFilter);
+        }
 
         const qText = (document.getElementById('crmSearch')?.value || '').trim().toLowerCase();
         if (qText) {
@@ -1307,14 +1323,15 @@
             document.getElementById(`${pre}NumbersCount`).textContent = `${gotNoToday} numbers today`;
         });
 
-        // Global Counters
-        const visitedTodayAll = leads.filter(l => l.visitedDate === today && l.stage !== 'target').length;
-        const contactsList = leads.filter(l => (l.phone || '').trim().length >= 8 && l.stage !== 'dropped');
+        // Scoped Counters (match active City filter 1-to-1)
+        const scopedLeads = (cityFilter === 'all') ? leads : leads.filter(l => l.city === cityFilter);
+        const visitedTodayAll = scopedLeads.filter(l => l.visitedDate === today && l.stage !== 'target').length;
+        const contactsList = scopedLeads.filter(l => (l.phone || '').trim().length >= 8 && l.stage !== 'dropped');
         const totalGotNumbers = contactsList.length;
-        const dueNowList = leads.filter(l => isLeadDueToday(l, today));
-        const activeFollowUpsList = leads.filter(l => isActiveFollowUpStage(l.stage));
-        const trialsPaid = leads.filter(l => l.stage === 'trial' || l.stage === 'paid').length;
-        const targetsList = leads.filter(l => l.stage === 'target' || l.targetDate === today);
+        const dueNowList = scopedLeads.filter(l => isLeadDueToday(l, today));
+        const activeFollowUpsList = scopedLeads.filter(l => isActiveFollowUpStage(l.stage));
+        const trialsPaid = scopedLeads.filter(l => l.stage === 'trial' || l.stage === 'paid').length;
+        const targetsList = scopedLeads.filter(l => l.stage === 'target' || l.targetDate === today);
 
         document.getElementById('stVisitedToday').textContent = visitedTodayAll;
         document.getElementById('stGotNumbers').textContent = totalGotNumbers;
@@ -1324,15 +1341,14 @@
         document.getElementById('cntTargets').textContent = targetsList.length;
         document.getElementById('cntDue').textContent = activeFollowUpsList.length;
         document.getElementById('cntContacts').textContent = contactsList.length;
-        document.getElementById('cntAll').textContent = leads.length;
+        document.getElementById('cntAll').textContent = scopedLeads.length;
 
         const alertEl = document.getElementById('dueAlertBanner');
         if (alertEl) {
-            const scopedDue = (cityFilter === 'all') ? dueNowList : dueNowList.filter(l => l.city === cityFilter);
-            if (scopedDue.length > 0 && activeTab !== 'due') {
-                const outGotNoCnt = scopedDue.filter(l => l.stage === 'out_number' || l.stage === 'number').length;
+            if (dueNowList.length > 0 && activeTab !== 'due') {
+                const outGotNoCnt = dueNowList.filter(l => l.stage === 'out_number' || l.stage === 'number').length;
                 document.getElementById('dueAlertText').innerHTML =
-                    `<i class="fa-solid fa-bell"></i> ${scopedDue.length} Follow-Up${scopedDue.length > 1 ? 's' : ''} Due Today` +
+                    `<i class="fa-solid fa-bell"></i> ${dueNowList.length} Follow-Up${dueNowList.length > 1 ? 's' : ''} Due Today` +
                     (outGotNoCnt ? ` (${outGotNoCnt} with Owner No. ready to message)` : '');
                 alertEl.style.display = 'flex';
             } else {
@@ -1529,20 +1545,45 @@
                     ${item.notes ? `<div style="color:#94a3b8; margin-top:2px;">"${escapeHtml(item.notes)}"</div>` : ''}
                 </div>
 
-                ${touchRowHtml}
-
-                <div class="lead-actions">
-                    <button type="button" class="btn-outline" onclick="openLeadModal('${escapeHtml(item.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
-                    ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> Send Details</a>` : ''}
-                    ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${openerText}" target="_blank" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.25);"><i class="fa-regular fa-comment-dots"></i> Quick Ping</a>` : ''}
-                    ${digits ? `<a href="tel:${escapeHtml(item.phone)}" class="btn-outline"><i class="fa-solid fa-phone"></i> Call</a>` : ''}
-                    ${item.mapsUrl ? `<a href="${escapeHtml(item.mapsUrl)}" target="_blank" class="btn-outline"><i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> Maps</a>` : ''}
-                    <a href="${briefUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> 5-Pg Brief</a>
-                    <a href="${demoUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-mobile-screen" style="color:#38bdf8;"></i> Demo</a>
+                <div class="card-footer">
+                    ${touchRowHtml}
+                    <div class="lead-actions">
+                        <button type="button" class="btn-outline" onclick="openLeadModal('${escapeHtml(item.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
+                        ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> Send Details</a>` : ''}
+                        ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${openerText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.25);"><i class="fa-regular fa-comment-dots"></i> Quick Ping</a>` : ''}
+                        ${digits ? `<a href="tel:${escapeHtml(item.phone)}" class="btn-outline"><i class="fa-solid fa-phone"></i> Call</a>` : ''}
+                        ${item.mapsUrl ? `<a href="${escapeHtml(item.mapsUrl)}" target="_blank" class="btn-outline"><i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> Maps</a>` : ''}
+                        <a href="${briefUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> 5-Pg Brief</a>
+                        <a href="${demoUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-mobile-screen" style="color:#38bdf8;"></i> Demo</a>
+                    </div>
                 </div>
             `;
             wrap.appendChild(card);
         });
+    }
+
+    function onSendWhatsApp(leadId) {
+        setTimeout(() => {
+            mutateCloudState(state => {
+                const idx = state.leads.findIndex(l => l.id === leadId);
+                if (idx === -1) return;
+                const lead = state.leads[idx];
+                const today = todayISO();
+                if (lead.lastTouchDate !== today) {
+                    lead.touchCount = (lead.touchCount || 0) + 1;
+                }
+                lead.lastTouchDate = today;
+                if (['target', 'revisit', 'out_number', 'number'].includes(lead.stage)) {
+                    lead.stage = 'sent';
+                }
+                lead.visitedDate = lead.visitedDate || today;
+                if (!lead.followUpDate || lead.followUpDate <= today) {
+                    lead.followUpDate = addDaysISO(2);
+                }
+                lead.updatedAt = Date.now();
+            });
+            showToast('WhatsApp opened · Touch logged (+2d)');
+        }, 350);
     }
 
     async function quickSetStage(leadId, newStage) {
@@ -1756,6 +1797,7 @@
         document.getElementById('crmMain').style.display = 'block';
         updateRoleHeader();
         if (loginRole === 'Mumbai') setCityFilter('Mumbai');
+        setActiveTab(activeTab);
         loadCRM(false);
         if (pollTimer) clearInterval(pollTimer);
         pollTimer = setInterval(() => loadCRM(true), 10000);
