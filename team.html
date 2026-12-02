@@ -754,8 +754,8 @@
                 <span>🔥 Funnel Due</span>
                 <strong id="stDueToday" style="color:#f59e0b;">0</strong>
             </div>
-            <div class="sum-pill" onclick="openFunnelFilter('got_no')">
-                <span>📲 Uncontacted Nos.</span>
+            <div class="sum-pill" onclick="openColdFilter('got_no')">
+                <span>📲 Got No. (To Send)</span>
                 <strong id="stGotNumbers" style="color:#10b981;">0</strong>
             </div>
             <div class="sum-pill" onclick="openFunnelFilter('trial')">
@@ -789,8 +789,8 @@
                 <option value="all">All Stages</option>
                 <option value="target">🎯 Target (Cold)</option>
                 <option value="revisit">🔁 Out · Revisit (Cold)</option>
-                <option value="out_number">📲 Out · Got No. (Funnel)</option>
-                <option value="number">📞 Got Owner No. (Funnel)</option>
+                <option value="out_number">📲 Out · Got No. (Cold)</option>
+                <option value="number">📞 Got Owner No. (Cold)</option>
                 <option value="sent">📩 Details Sent (Funnel)</option>
                 <option value="pitched">🗣️ Pitched (Funnel)</option>
                 <option value="waiting">⏳ Asked Time (Funnel)</option>
@@ -805,14 +805,14 @@
         <div id="coldSubfilterBar" class="subfilter-row">
             <button type="button" class="subfilter-chip active" data-cold="all" onclick="setColdSubfilter('all')">All Cold Targets</button>
             <button type="button" class="subfilter-chip" data-cold="target" onclick="setColdSubfilter('target')">🎯 To Visit</button>
-            <button type="button" class="subfilter-chip" data-cold="revisit" onclick="setColdSubfilter('revisit')">🔁 Owner Out (Revisit)</button>
+            <button type="button" class="subfilter-chip" data-cold="revisit" onclick="setColdSubfilter('revisit')">🔁 Owner Out</button>
+            <button type="button" class="subfilter-chip" data-cold="got_no" onclick="setColdSubfilter('got_no')">📲 Got No. (To Message)</button>
         </div>
 
         <!-- SALES FUNNEL SUBFILTERS -->
         <div id="funnelSubfilterBar" class="subfilter-row">
-            <button type="button" class="subfilter-chip active" data-fu="all" onclick="setFunnelSubfilter('all')">All Funnel</button>
+            <button type="button" class="subfilter-chip active" data-fu="all" onclick="setFunnelSubfilter('all')">All Talks</button>
             <button type="button" class="subfilter-chip" data-fu="due_now" onclick="setFunnelSubfilter('due_now')">🔥 Due Today</button>
-            <button type="button" class="subfilter-chip" data-fu="got_no" onclick="setFunnelSubfilter('got_no')">📲 Got No.</button>
             <button type="button" class="subfilter-chip" data-fu="sent" onclick="setFunnelSubfilter('sent')">📩 Details Sent</button>
             <button type="button" class="subfilter-chip" data-fu="pitched" onclick="setFunnelSubfilter('pitched')">🗣️ Pitched</button>
             <button type="button" class="subfilter-chip" data-fu="waiting" onclick="setFunnelSubfilter('waiting')">⏳ Asked Time</button>
@@ -987,8 +987,8 @@
     let activeDetailLeadId = null;
     let pollTimer = null;
 
-    const COLD_STAGES = ['target', 'revisit'];
-    const FUNNEL_STAGES = ['out_number', 'number', 'sent', 'pitched', 'waiting', 'trial', 'paid'];
+    const COLD_STAGES = ['target', 'revisit', 'out_number', 'number'];
+    const FUNNEL_STAGES = ['sent', 'pitched', 'waiting', 'trial', 'paid'];
 
     let crmState = {
         quotas: { Mumbai: 10, Goa: 5 },
@@ -1254,19 +1254,24 @@
         renderCRM();
     }
 
+    function openColdFilter(sub = 'all') {
+        setColdSubfilter(sub);
+        setActiveTab('targets');
+    }
+
     function openFunnelFilter(sub = 'all') {
         setFunnelSubfilter(sub);
         setActiveTab('funnel');
     }
 
     function isActiveFollowUpStage(stage) {
-        return ['out_number', 'number', 'sent', 'pitched', 'waiting', 'trial'].includes(stage);
+        return ['sent', 'pitched', 'waiting', 'trial'].includes(stage);
     }
 
     function isLeadDueToday(l, today = todayISO()) {
         if (!isActiveFollowUpStage(l.stage)) return false;
         if (l.followUpDate) return l.followUpDate <= today;
-        return l.stage === 'out_number' || (l.stage === 'number' && !(l.touchCount > 0));
+        return false;
     }
 
     function getFilteredVisibleLeads(allLeads, tabName = activeTab) {
@@ -1274,15 +1279,15 @@
         let list = allLeads || [];
         if (tabName === 'targets') {
             list = list.filter(l => COLD_STAGES.includes(l.stage));
-            if (coldSubfilter !== 'all') {
+            if (coldSubfilter === 'got_no') {
+                list = list.filter(l => l.stage === 'out_number' || l.stage === 'number');
+            } else if (coldSubfilter !== 'all') {
                 list = list.filter(l => l.stage === coldSubfilter);
             }
         } else if (tabName === 'funnel') {
             list = list.filter(l => FUNNEL_STAGES.includes(l.stage));
             if (funnelSubfilter === 'due_now') {
                 list = list.filter(l => isLeadDueToday(l, today));
-            } else if (funnelSubfilter === 'got_no') {
-                list = list.filter(l => l.stage === 'out_number' || l.stage === 'number');
             } else if (funnelSubfilter !== 'all') {
                 list = list.filter(l => l.stage === funnelSubfilter);
             }
@@ -1390,11 +1395,11 @@
         const scopedLeads = (cityFilter === 'all') ? leads : leads.filter(l => l.city === cityFilter);
         const coldList = scopedLeads.filter(l => COLD_STAGES.includes(l.stage));
         const funnelList = scopedLeads.filter(l => FUNNEL_STAGES.includes(l.stage));
-        const uncontactedNos = funnelList.filter(l => (l.stage === 'out_number' || l.stage === 'number') && !(l.touchCount > 0));
+        const gotNosToSend = coldList.filter(l => l.stage === 'out_number' || l.stage === 'number');
         const dueNowList = funnelList.filter(l => isLeadDueToday(l, today));
         const trialsPaid = funnelList.filter(l => l.stage === 'trial' || l.stage === 'paid').length;
 
-        document.getElementById('stGotNumbers').textContent = uncontactedNos.length;
+        document.getElementById('stGotNumbers').textContent = gotNosToSend.length;
         document.getElementById('stDueToday').textContent = dueNowList.length;
         document.getElementById('stTrials').textContent = trialsPaid;
         document.getElementById('pillDueWrap')?.classList.toggle('due-hot', dueNowList.length > 0);
@@ -1414,9 +1419,8 @@
                 `MUMBAI: ${mVis}/${quotas.Mumbai || 10} Visited | ${mNum} Owner Nos. Captured Today\n` +
                 `GOA:    ${gVis}/${quotas.Goa || 5} Visited | ${gNum} Owner Nos. Captured Today\n\n` +
                 `SALES FUNNEL:\n` +
-                `- Cold Targets Left: ${coldList.length}\n` +
-                `- Active Funnel Leads: ${funnelList.length} (${dueNowList.length} Due Today)\n` +
-                `- Uncontacted Owner Nos.: ${uncontactedNos.length}\n` +
+                `- Cold Targets Left: ${coldList.length} (${gotNosToSend.length} Got No. waiting to send)\n` +
+                `- Active Sales Funnel: ${funnelList.length} (${dueNowList.length} Due Today)\n` +
                 `- Active 7-Day Trials: ${leads.filter(l => l.stage === 'trial').length}\n` +
                 `- Paid Clients: ${leads.filter(l => l.stage === 'paid').length}`;
             return;
@@ -1619,23 +1623,25 @@
         const isColdCard = COLD_STAGES.includes(item.stage);
         const stageControlHtml = isColdCard
             ? `
-                <div class="cold-outcome-row">
+                <div class="funnel-stage-row">
+                    <button type="button" class="q-pill ${item.stage === 'target' ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}', 'target')">🎯 Target</button>
                     <button type="button" class="q-pill ${item.stage === 'revisit' ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}', 'revisit')">🔁 Owner Out</button>
-                    <button type="button" class="q-pill promote" onclick="promoteToFunnel('${escapeHtml(item.id)}', 'out_number')">📲 Got No. &rarr;</button>
-                    <button type="button" class="q-pill promote" onclick="promoteToFunnel('${escapeHtml(item.id)}', 'pitched')">🗣️ Pitched &rarr;</button>
+                    <button type="button" class="q-pill ${(item.stage === 'out_number' || item.stage === 'number') ? 'selected' : ''}" onclick="saveColdNumberStage('${escapeHtml(item.id)}')">📲 Got No.</button>
+                    <button type="button" class="q-pill promote" onclick="promoteToFunnel('${escapeHtml(item.id)}', 'sent')">📩 Sent &rarr; Funnel</button>
+                    <button type="button" class="q-pill promote" onclick="promoteToFunnel('${escapeHtml(item.id)}', 'pitched')">🗣️ Pitched &rarr; Funnel</button>
                 </div>
             `
             : `
                 <div class="funnel-stage-row">
                     ${[
-                        { k: 'out_number', lbl: '📲 Got No.' },
                         { k: 'sent', lbl: '📩 Sent' },
                         { k: 'pitched', lbl: '🗣️ Pitched' },
                         { k: 'waiting', lbl: '⏳ Time' },
                         { k: 'trial', lbl: '🧪 Trial' },
-                        { k: 'paid', lbl: '💰 Paid' }
+                        { k: 'paid', lbl: '💰 Paid' },
+                        { k: 'out_number', lbl: '↩ Back to Cold' }
                     ].map(sObj => {
-                        const isSel = item.stage === sObj.k || (sObj.k === 'out_number' && item.stage === 'number');
+                        const isSel = item.stage === sObj.k;
                         return `<button type="button" class="q-pill ${isSel ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}','${sObj.k}')">${sObj.lbl}</button>`;
                     }).join('')}
                 </div>
@@ -1698,19 +1704,23 @@
         });
     }
 
-    function promoteToFunnel(leadId, targetStage) {
+    function saveColdNumberStage(leadId) {
         const item = (crmState.leads || []).find(l => l.id === leadId);
         if (!item) return;
         const digits = (item.phone || '').replace(/\D/g, '');
-        if (targetStage === 'out_number' && digits.length < 8) {
+        if (digits.length < 8) {
             closeDetailModal();
-            openLeadModal(leadId, targetStage);
+            openLeadModal(leadId, 'out_number');
             setTimeout(() => document.getElementById('fPhone')?.focus(), 120);
-            showToast('Enter owner contact to move to Sales Funnel!');
+            showToast('Enter owner mobile number!');
             return;
         }
+        quickSetStage(leadId, 'out_number');
+    }
+
+    function promoteToFunnel(leadId, targetStage) {
         quickSetStage(leadId, targetStage);
-        showToast('Moved from Cold Targets into Sales Funnel!');
+        showToast('Moved into Sales Funnel!');
     }
 
     function onSendWhatsApp(leadId) {
