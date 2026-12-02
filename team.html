@@ -1554,26 +1554,69 @@
         document.getElementById('leadDetailModal').classList.remove('active');
     }
 
-    function buildSmartPingMessage(item) {
+    function getLeadDemoUrl(item) {
+        return `https://metrixmedia.agency/portal.html?name=${encodeURIComponent(item.name)}&category=dining&table=Table+02&flyerAccent=%23d4af37`;
+    }
+
+    function getEffectiveFuStep(item) {
+        if (typeof item.fuStep === 'number' && !Number.isNaN(item.fuStep)) {
+            return Math.max(0, item.fuStep);
+        }
+        return Math.max(0, (item.touchCount || 0) - 1);
+    }
+
+    function getSmartPingPlan(item) {
         const firstName = item.contact ? ' ' + item.contact.split(/\s+/)[0] : '';
         const rep = (item.city === 'Mumbai') ? 'Shehzad' : 'Sunny';
-        if (item.stage === 'waiting') {
-            return (
-                `Hi${firstName}, ${rep} here from METRIX — hope things settled smoothly at ${item.name}!\n\n` +
-                `I'm nearby tomorrow around your quiet hours — can I drop 3–4 test standees on your tables till Monday so you capture this weekend's crowd free?`
-            );
+        const demoUrl = getLeadDemoUrl(item);
+        const step = getEffectiveFuStep(item);
+
+        if (item.stage === 'trial') {
+            return {
+                btnLabel: 'Quick Ping (Trial)',
+                nextDays: 3,
+                text: (
+                    `Hi${firstName}, ${rep} from *METRIX* — checking in on how our METRIX QR standees are performing on *${item.name}*'s tables so far.\n\n` +
+                    `Let me know when is a good time to share how many guest WhatsApps & Birthdays have been collected during the trial.`
+                )
+            };
         }
-        if (item.stage === 'sent' || item.stage === 'pitched') {
-            return (
-                `Hey${firstName}, ${rep} from METRIX — did the tabletop preview land clearly for *${item.name}*?\n\n` +
-                `Happy to place 3 free sample standees on your tables till Monday so you can see real guest WhatsApps captured first.`
-            );
+
+        if (step >= 2) {
+            return {
+                btnLabel: step >= 3 ? 'Quick Ping (3/3 ✓)' : 'Quick Ping (FU #3)',
+                nextDays: 0,
+                text: (
+                    `Hi${firstName}, ${rep} from *METRIX* — last message from me so I don't crowd your WhatsApp 🙂\n\n` +
+                    `Ads and delivery apps only rent attention — the day you stop paying, orders stop. Putting *our METRIX QR table standees* at *${item.name}* turns today's walk-ins into a *permanent WhatsApp database you own for life*, so you never start a slow month from zero again.\n\n` +
+                    `Whenever you want to put 3 free sample standees on your tables for a weekend and see real numbers come in, just reply *"Ready"* here.`
+                )
+            };
         }
-        return (
-            `Hi${firstName} — ${rep} here from METRIX (stopped by ${item.name} earlier).\n\n` +
-            `Instead of paying monthly for marketing to chase new faces, we set up a sleek table standee that collects your walk-in guests' *WhatsApps & Birthdays* while they wait — so you can bring regulars back anytime.\n\n` +
-            `Want to see a quick sample for *${item.name}*?`
-        );
+
+        if (step === 1) {
+            return {
+                btnLabel: 'Quick Ping (FU #2)',
+                nextDays: 4,
+                text: (
+                    `Hey${firstName}, ${rep} from *METRIX* again — quick note on how *our METRIX QR table standees* stop *${item.name}* from losing high-bill repeat tables.\n\n` +
+                    `Right now, great guests walk out every week without leaving their *WhatsApp or Birthday*. Next month when it's their birthday, they book a 5–6 friend table at another cafe simply because you had no way to reach them.\n\n` +
+                    `*Our METRIX QR standees* grow your VIP Birthday & Guest list on autopilot — so those high-bill celebration tables come back to *${item.name}* first, with zero aggregator cuts or ad fees.\n\n` +
+                    `Here's your live phone preview: ${demoUrl} — shall we test 3 tables this weekend?`
+                )
+            };
+        }
+
+        return {
+            btnLabel: 'Quick Ping (FU #1)',
+            nextDays: 3,
+            text: (
+                `Hi${firstName}, ${rep} from *METRIX* — reaching back out about placing *our METRIX QR table standees* at *${item.name}*.\n\n` +
+                `Most cafe owners face the same headache: weekends stay busy, *Mon–Wed tables sit half empty*, and Instagram ads keep burning cash on people who never walk in.\n\n` +
+                `*Our METRIX QR standees* automatically save walk-in guests' *WhatsApps & Birthdays* while they wait — once you have even 300–400 local guests saved, one 2-minute WhatsApp offer fills slow weekdays for *₹0 marketing cost*.\n\n` +
+                `Want me to drop 3 sample standees on your tables for a free weekend test?`
+            )
+        };
     }
 
     function renderDetailModal(leadId) {
@@ -1588,15 +1631,17 @@
         const digits = (item.phone || '').replace(/\D/g, '');
         const waNumber = digits.length === 10 ? `91${digits}` : digits;
         const briefUrl = `https://metrixmedia.agency/client_brief.html`;
-        const demoUrl = `https://metrixmedia.agency/portal.html?name=${encodeURIComponent(item.name)}&category=dining&table=Table+02&flyerAccent=%23d4af37`;
+        const demoUrl = getLeadDemoUrl(item);
         const detailsText = encodeURIComponent(buildDetailsMessage(item));
-        const pingText = encodeURIComponent(buildSmartPingMessage(item));
+        const pingPlan = getSmartPingPlan(item);
+        const pingText = encodeURIComponent(pingPlan.text);
 
         const dueNow = isLeadDueToday(item, today);
         const daysDiff = item.followUpDate ? diffDaysISO(today, item.followUpDate) : null;
         const isActionableFunnel = FUNNEL_STAGES.includes(item.stage) && item.stage !== 'paid';
         const inlineSnoozeHtml = isActionableFunnel ? `
-            <button type="button" class="mini-snooze" onclick="quickLogTouch('${escapeHtml(item.id)}', 2)" title="Log Sent & push +2d">+2d</button>
+            <button type="button" class="mini-snooze" onclick="quickLogTouch('${escapeHtml(item.id)}', 2)" title="Push follow-up +2d">+2d</button>
+            <button type="button" class="mini-snooze" onclick="quickLogTouch('${escapeHtml(item.id)}', 3)" title="Push follow-up +3d">+3d</button>
             <button type="button" class="mini-snooze" onclick="quickMarkWaiting('${escapeHtml(item.id)}', 7)" title="Asked for time · push +7d">+7d</button>
             <button type="button" class="mini-snooze" onclick="quickSnooze('${escapeHtml(item.id)}', 1)" title="Move to tomorrow">+1d</button>
         ` : '';
@@ -1609,6 +1654,8 @@
             } else if (item.followUpDate) {
                 const inLbl = (daysDiff !== null && daysDiff > 0) ? `in ${daysDiff}d` : '';
                 followUpBadgeHtml = `<span class="fu-pill fu-soon">⏳ ${escapeHtml(item.followUpDate)}${inLbl ? ' (' + inLbl + ')' : ''}</span>${inlineSnoozeHtml}`;
+            } else if (getEffectiveFuStep(item) >= 3) {
+                followUpBadgeHtml = `<span class="fu-pill fu-soon">✓ 3 Follow-Ups Complete</span>${inlineSnoozeHtml}`;
             }
         } else if (item.followUpDate) {
             followUpBadgeHtml = `<span style="color:#f59e0b;">${escapeHtml(item.followUpDate)}</span>${inlineSnoozeHtml}`;
@@ -1639,7 +1686,8 @@
                         { k: 'waiting', lbl: '⏳ Time' },
                         { k: 'trial', lbl: '🧪 Trial' },
                         { k: 'paid', lbl: '💰 Paid' },
-                        { k: 'out_number', lbl: '↩ Back to Cold' }
+                        { k: 'out_number', lbl: '↩ Cold' },
+                        { k: 'dropped', lbl: '❌ Drop' }
                     ].map(sObj => {
                         const isSel = item.stage === sObj.k;
                         return `<button type="button" class="q-pill ${isSel ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}','${sObj.k}')">${sObj.lbl}</button>`;
@@ -1669,8 +1717,8 @@
             </div>
 
             <div class="lead-actions" style="padding-top:10px;">
-                ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> Send Details</a>` : ''}
-                ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${pingText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.25);"><i class="fa-regular fa-comment-dots"></i> Quick Ping</a>` : ''}
+                ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}', 'details')" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> Send Details</a>` : ''}
+                ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${pingText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}', 'ping')" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.35);background:rgba(37,211,102,0.05);"><i class="fa-regular fa-comment-dots"></i> ${escapeHtml(pingPlan.btnLabel)}</a>` : ''}
                 <button type="button" class="btn-outline" onclick="copyLeadWaDetails('${escapeHtml(item.id)}')" title="Copy Option A details to paste with standee photo"><i class="fa-regular fa-copy" style="color:#34d399;"></i> Copy WA</button>
                 ${digits ? `<a href="tel:${escapeHtml(item.phone)}" class="btn-outline"><i class="fa-solid fa-phone"></i> Call</a>` : ''}
                 <a href="${briefUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> 5-Pg Brief</a>
@@ -1699,7 +1747,7 @@
         if (!item) return;
         const text = buildDetailsMessage(item);
         navigator.clipboard.writeText(text).then(() => {
-            onSendWhatsApp(leadId);
+            onSendWhatsApp(leadId, 'details');
             showToast('WA Details copied! Paste onto Standee photo.');
         });
     }
@@ -1723,8 +1771,9 @@
         showToast('Moved into Sales Funnel!');
     }
 
-    function onSendWhatsApp(leadId) {
+    function onSendWhatsApp(leadId, mode = 'details') {
         setTimeout(() => {
+            let toastMsg = 'WhatsApp opened · Touch logged (+2d)';
             mutateCloudState(state => {
                 const idx = state.leads.findIndex(l => l.id === leadId);
                 if (idx === -1) return;
@@ -1738,12 +1787,36 @@
                     lead.stage = 'sent';
                 }
                 lead.visitedDate = lead.visitedDate || today;
-                if (!lead.followUpDate || lead.followUpDate <= today) {
-                    lead.followUpDate = addDaysISO(2);
+
+                if (mode === 'ping') {
+                    const prevStep = getEffectiveFuStep(lead);
+                    if (lead.stage === 'trial') {
+                        lead.followUpDate = addDaysISO(3);
+                        toastMsg = 'Trial check logged (+3d)';
+                    } else if (prevStep === 0) {
+                        lead.fuStep = 1;
+                        lead.followUpDate = addDaysISO(3);
+                        toastMsg = 'FU #1 sent · Next FU #2 in +3d';
+                    } else if (prevStep === 1) {
+                        lead.fuStep = 2;
+                        lead.followUpDate = addDaysISO(4);
+                        toastMsg = 'FU #2 sent · Final FU #3 in +4d';
+                    } else {
+                        lead.fuStep = 3;
+                        lead.followUpDate = '';
+                        toastMsg = 'Final FU #3 sent · Sequence complete';
+                    }
+                } else {
+                    if (typeof lead.fuStep !== 'number') lead.fuStep = 0;
+                    if (!lead.followUpDate || lead.followUpDate <= today) {
+                        lead.followUpDate = addDaysISO(2);
+                    }
+                    toastMsg = 'Details sent · Next FU #1 in +2d';
                 }
                 lead.updatedAt = Date.now();
+            }).then(() => {
+                showToast(toastMsg);
             });
-            showToast('WhatsApp opened · Touch logged (+2d)');
         }, 350);
     }
 
@@ -1756,6 +1829,8 @@
             if (newStage !== 'target') prev.visitedDate = prev.visitedDate || todayISO();
             if (newStage === 'out_number' || newStage === 'waiting') {
                 prev.followUpDate = defaultFollowUpForStage(newStage, prev.touchCount || 0);
+            } else if (newStage === 'paid' || newStage === 'dropped') {
+                prev.followUpDate = '';
             } else if (isActiveFollowUpStage(newStage) && !prev.followUpDate) {
                 prev.followUpDate = defaultFollowUpForStage(newStage, prev.touchCount || 0);
             }
