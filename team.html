@@ -239,21 +239,32 @@
             justify-content: space-between;
         }
 
-        /* STATS ROW */
-        .stats-row {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 10px;
-            margin-bottom: 16px;
+        /* COMPACT SUMMARY STRIP (replaces bulky 4 stat boxes + alert banner) */
+        .summary-strip {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
         }
-        .stat-box {
+        .sum-pill {
+            flex: 1;
+            min-width: 110px;
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
-            border-radius: 12px;
-            padding: 12px 14px;
+            border-radius: 10px;
+            padding: 8px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 8px;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            font-weight: 700;
+            cursor: pointer;
         }
-        .stat-lbl { font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700; }
-        .stat-val { font-family: 'Outfit', sans-serif; font-size: 1.5rem; font-weight: 800; margin-top: 2px; }
+        .sum-pill:hover { border-color: var(--gold); }
+        .sum-pill strong { font-family: 'Outfit', sans-serif; font-size: 1rem; font-weight: 800; }
+        .sum-pill.due-hot { border-color: rgba(245,158,11,0.45); background: rgba(245,158,11,0.08); color: #fde68a; }
 
         /* NAV TABS */
         .tabs-row {
@@ -510,51 +521,60 @@
             color: var(--text-muted);
             margin-top: 2px;
         }
-        .stage-pill {
-            font-size: 0.7rem;
+        .stage-select-pill {
+            font-size: 0.72rem;
             font-weight: 800;
-            padding: 4px 9px;
+            padding: 5px 8px;
             border-radius: 99px;
-            white-space: nowrap;
+            border: 1px solid currentColor;
+            cursor: pointer;
+            font-family: inherit;
+            outline: none;
+            max-width: 155px;
         }
-        .quick-stage-row {
-            display: grid;
-            grid-template-columns: repeat(4, 1fr);
-            gap: 5px;
+        .stage-select-pill option {
+            background: #0d131f;
+            color: #f8fafc;
+            font-weight: 600;
         }
-        .q-pill {
-            font-size: 0.67rem;
-            font-weight: 700;
-            padding: 6px 4px;
-            border-radius: 7px;
-            background: rgba(255,255,255,0.04);
+        .mini-snooze {
+            display: inline-flex;
+            align-items: center;
+            background: rgba(255,255,255,0.06);
             border: 1px solid var(--border-subtle);
             color: #cbd5e1;
+            border-radius: 5px;
+            padding: 1px 6px;
+            font-size: 0.68rem;
+            font-weight: 700;
             cursor: pointer;
-            text-align: center;
-            white-space: nowrap;
-            overflow: hidden;
-            text-overflow: ellipsis;
+            margin-left: 4px;
         }
-        .q-pill:hover { border-color: var(--gold); color: var(--gold-light); }
-        .q-pill.selected { border-color: var(--gold); background: rgba(212,175,55,0.18); color: var(--gold-light); }
+        .mini-snooze:hover { border-color: var(--gold); color: var(--gold-light); }
 
         .lead-meta {
             background: rgba(0,0,0,0.28);
             border-radius: 10px;
-            padding: 9px 11px;
+            padding: 10px 12px;
             font-size: 0.8rem;
             color: #cbd5e1;
             display: flex;
             flex-direction: column;
-            gap: 4px;
+            gap: 5px;
         }
         .lead-actions {
             display: flex;
             gap: 6px;
-            flex-wrap: wrap;
+            align-items: center;
+            flex-wrap: nowrap;
+            overflow-x: auto;
             padding-top: 8px;
             border-top: 1px solid var(--border-subtle);
+        }
+        .lead-actions .btn-outline {
+            white-space: nowrap;
+            padding: 7px 10px;
+            font-size: 0.76rem;
         }
 
         /* MODAL */
@@ -616,7 +636,7 @@
         }
 
         @media (max-width: 640px) {
-            .stats-row { grid-template-columns: 1fr 1fr; }
+            .sum-pill { min-width: calc(33% - 6px); padding: 7px 9px; font-size: 0.7rem; }
             .leads-grid { grid-template-columns: 1fr; }
             .grid-2 { grid-template-columns: 1fr; }
         }
@@ -690,48 +710,35 @@
             </div>
         </div>
 
-        <!-- KPI STATS -->
-        <div class="stats-row">
-            <div class="stat-box">
-                <div class="stat-lbl">Visited Today</div>
-                <div class="stat-val" id="stVisitedToday" style="color:#38bdf8;">0</div>
+        <!-- COMPACT SUMMARY STRIP -->
+        <div class="summary-strip">
+            <div class="sum-pill" id="pillDueWrap" onclick="openDueQueueNow()">
+                <span>🔥 Due Follow-Ups</span>
+                <strong id="stDueToday" style="color:#f59e0b;">0</strong>
             </div>
-            <div class="stat-box">
-                <div class="stat-lbl">Owner Nos.</div>
-                <div class="stat-val" id="stGotNumbers" style="color:#10b981;">0</div>
+            <div class="sum-pill" onclick="openContactsViewNow()">
+                <span>📞 Owner Nos.</span>
+                <strong id="stGotNumbers" style="color:#10b981;">0</strong>
             </div>
-            <div class="stat-box">
-                <div class="stat-lbl">Due Follow-Ups</div>
-                <div class="stat-val" id="stDueToday" style="color:#f59e0b;">0</div>
-            </div>
-            <div class="stat-box">
-                <div class="stat-lbl">Trials / Paid</div>
-                <div class="stat-val" id="stTrials" style="color:#d4af37;">0</div>
+            <div class="sum-pill" onclick="setActiveTab('all')">
+                <span>🧪 Trials / Paid</span>
+                <strong id="stTrials" style="color:#d4af37;">0</strong>
             </div>
         </div>
 
-        <!-- MONEY CONTACTS DUE ALERT -->
-        <div id="dueAlertBanner" class="due-alert-banner" onclick="openDueQueueNow()">
-            <span id="dueAlertText"><i class="fa-solid fa-bell"></i> Owner follow-ups due today</span>
-            <span style="background:rgba(245,158,11,0.25); padding:3px 9px; border-radius:99px; font-size:0.74rem;">Open Queue &rarr;</span>
-        </div>
-
-        <!-- TABS -->
+        <!-- 4 CLEAN TABS -->
         <div class="tabs-row">
             <button type="button" class="tab-btn active" data-tab="targets" onclick="setActiveTab('targets')">
-                <i class="fa-solid fa-bullseye"></i> Today's Targets <span class="badge-cnt" id="cntTargets">0</span>
+                <i class="fa-solid fa-bullseye"></i> Today <span class="badge-cnt" id="cntTargets">0</span>
             </button>
             <button type="button" class="tab-btn" data-tab="due" onclick="setActiveTab('due')">
                 <i class="fa-solid fa-bell"></i> Follow-Ups <span class="badge-cnt" id="cntDue">0</span>
             </button>
-            <button type="button" class="tab-btn" data-tab="contacts" onclick="setActiveTab('contacts')">
-                <i class="fa-solid fa-address-book"></i> Owner Contacts <span class="badge-cnt" id="cntContacts">0</span>
-            </button>
             <button type="button" class="tab-btn" data-tab="all" onclick="setActiveTab('all')">
-                <i class="fa-solid fa-layer-group"></i> Full Pipeline <span class="badge-cnt" id="cntAll">0</span>
+                <i class="fa-solid fa-layer-group"></i> All <span class="badge-cnt" id="cntAll">0</span>
             </button>
             <button type="button" class="tab-btn" data-tab="report" onclick="setActiveTab('report')">
-                <i class="fa-solid fa-chart-simple"></i> Daily Report
+                <i class="fa-solid fa-chart-simple"></i> Report
             </button>
         </div>
 
@@ -753,16 +760,16 @@
                 <option value="paid">💰 Paid Client</option>
                 <option value="dropped">❌ Not Interested</option>
             </select>
-            <input type="text" id="crmSearch" class="inp" oninput="renderCRM()" placeholder="Search cafe, area, phone..." style="flex: 1; min-width: 170px; padding: 7px 12px; font-size: 0.82rem;">
+            <input type="text" id="crmSearch" class="inp" oninput="renderCRM()" placeholder="Search cafe, area, phone..." style="flex: 1; min-width: 160px; padding: 7px 12px; font-size: 0.82rem;">
         </div>
 
         <!-- FOLLOW-UP SUBFILTERS -->
         <div id="dueSubfilterBar" class="subfilter-row">
             <button type="button" class="subfilter-chip active" data-fu="all" onclick="setFollowUpSubfilter('all')">All Active</button>
-            <button type="button" class="subfilter-chip" data-fu="due_now" onclick="setFollowUpSubfilter('due_now')">🔥 Due Today / Overdue</button>
-            <button type="button" class="subfilter-chip" data-fu="waiting_pitched" onclick="setFollowUpSubfilter('waiting_pitched')">⏳ Pitched &amp; Asked Time</button>
-            <button type="button" class="subfilter-chip" data-fu="out_number" onclick="setFollowUpSubfilter('out_number')">📲 Out · Got No.</button>
-            <button type="button" class="subfilter-chip" data-fu="revisit" onclick="setFollowUpSubfilter('revisit')">🔁 Out (No No.)</button>
+            <button type="button" class="subfilter-chip" data-fu="due_now" onclick="setFollowUpSubfilter('due_now')">🔥 Due Today</button>
+            <button type="button" class="subfilter-chip" data-fu="contacts" onclick="setFollowUpSubfilter('contacts')">📞 Owner Contacts</button>
+            <button type="button" class="subfilter-chip" data-fu="waiting_pitched" onclick="setFollowUpSubfilter('waiting_pitched')">⏳ Pitched / Time</button>
+            <button type="button" class="subfilter-chip" data-fu="trial" onclick="setFollowUpSubfilter('trial')">🧪 Trials</button>
         </div>
 
         <!-- ROUTE HINT -->
@@ -1158,7 +1165,7 @@
         activeTab = t;
         document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.getAttribute('data-tab') === t));
         document.getElementById('filterBar').style.display = (t === 'report') ? 'none' : 'flex';
-        const showStageSel = (t === 'all' || t === 'contacts');
+        const showStageSel = (t === 'all');
         const stEl = document.getElementById('stageFilterSel');
         if (stEl) stEl.style.display = showStageSel ? 'block' : 'none';
         document.getElementById('dueSubfilterBar').style.display = (t === 'due') ? 'flex' : 'none';
@@ -1185,6 +1192,11 @@
         setActiveTab('due');
     }
 
+    function openContactsViewNow() {
+        setFollowUpSubfilter('contacts');
+        setActiveTab('due');
+    }
+
     function isActiveFollowUpStage(stage) {
         return ['revisit', 'out_number', 'number', 'sent', 'pitched', 'waiting', 'trial'].includes(stage);
     }
@@ -1201,41 +1213,36 @@
         if (tabName === 'targets') {
             list = list.filter(l => l.stage === 'target' || l.targetDate === today);
         } else if (tabName === 'due') {
-            list = list.filter(l => isActiveFollowUpStage(l.stage));
-            if (followUpSubfilter === 'due_now') {
-                list = list.filter(l => isLeadDueToday(l, today));
-            } else if (followUpSubfilter === 'waiting_pitched') {
-                list = list.filter(l => ['waiting', 'pitched', 'sent'].includes(l.stage));
-            } else if (followUpSubfilter === 'out_number') {
-                list = list.filter(l => l.stage === 'out_number' || l.stage === 'number');
-            } else if (followUpSubfilter === 'revisit') {
-                list = list.filter(l => l.stage === 'revisit');
+            if (followUpSubfilter === 'contacts') {
+                list = list.filter(l => (l.phone || '').trim().length >= 8 && l.stage !== 'dropped');
+            } else {
+                list = list.filter(l => isActiveFollowUpStage(l.stage));
+                if (followUpSubfilter === 'due_now') {
+                    list = list.filter(l => isLeadDueToday(l, today));
+                } else if (followUpSubfilter === 'waiting_pitched') {
+                    list = list.filter(l => ['waiting', 'pitched', 'sent'].includes(l.stage));
+                } else if (followUpSubfilter === 'trial') {
+                    list = list.filter(l => l.stage === 'trial');
+                }
             }
             list = [...list].sort((a, b) => {
                 const aDue = isLeadDueToday(a, today) ? 0 : 1;
                 const bDue = isLeadDueToday(b, today) ? 0 : 1;
                 if (aDue !== bDue) return aDue - bDue;
+                if (followUpSubfilter === 'contacts') {
+                    const aT = a.touchCount || 0;
+                    const bT = b.touchCount || 0;
+                    if (aT !== bT) return aT - bT;
+                }
                 const aDate = a.followUpDate || '9999-99-99';
                 const bDate = b.followUpDate || '9999-99-99';
                 if (aDate !== bDate) return aDate.localeCompare(bDate);
                 return (b.updatedAt || 0) - (a.updatedAt || 0);
             });
-        } else if (tabName === 'contacts') {
-            list = list
-                .filter(l => (l.phone || '').trim().length >= 8 && l.stage !== 'dropped')
-                .sort((a, b) => {
-                    const aDue = isLeadDueToday(a, today) ? 0 : 1;
-                    const bDue = isLeadDueToday(b, today) ? 0 : 1;
-                    if (aDue !== bDue) return aDue - bDue;
-                    const aT = a.touchCount || 0;
-                    const bT = b.touchCount || 0;
-                    if (aT !== bT) return aT - bT;
-                    return (a.followUpDate || '9999-99-99').localeCompare(b.followUpDate || '9999-99-99');
-                });
         }
 
         if (cityFilter !== 'all') list = list.filter(l => l.city === cityFilter);
-        if (tabName === 'all' || tabName === 'contacts') {
+        if (tabName === 'all') {
             const stFilter = document.getElementById('stageFilterSel')?.value || 'all';
             if (stFilter !== 'all') list = list.filter(l => l.stage === stFilter);
         }
@@ -1325,7 +1332,6 @@
 
         // Scoped Counters (match active City filter 1-to-1)
         const scopedLeads = (cityFilter === 'all') ? leads : leads.filter(l => l.city === cityFilter);
-        const visitedTodayAll = scopedLeads.filter(l => l.visitedDate === today && l.stage !== 'target').length;
         const contactsList = scopedLeads.filter(l => (l.phone || '').trim().length >= 8 && l.stage !== 'dropped');
         const totalGotNumbers = contactsList.length;
         const dueNowList = scopedLeads.filter(l => isLeadDueToday(l, today));
@@ -1333,28 +1339,14 @@
         const trialsPaid = scopedLeads.filter(l => l.stage === 'trial' || l.stage === 'paid').length;
         const targetsList = scopedLeads.filter(l => l.stage === 'target' || l.targetDate === today);
 
-        document.getElementById('stVisitedToday').textContent = visitedTodayAll;
         document.getElementById('stGotNumbers').textContent = totalGotNumbers;
         document.getElementById('stDueToday').textContent = dueNowList.length;
         document.getElementById('stTrials').textContent = trialsPaid;
+        document.getElementById('pillDueWrap')?.classList.toggle('due-hot', dueNowList.length > 0);
 
         document.getElementById('cntTargets').textContent = targetsList.length;
         document.getElementById('cntDue').textContent = activeFollowUpsList.length;
-        document.getElementById('cntContacts').textContent = contactsList.length;
         document.getElementById('cntAll').textContent = scopedLeads.length;
-
-        const alertEl = document.getElementById('dueAlertBanner');
-        if (alertEl) {
-            if (dueNowList.length > 0 && activeTab !== 'due') {
-                const outGotNoCnt = dueNowList.filter(l => l.stage === 'out_number' || l.stage === 'number').length;
-                document.getElementById('dueAlertText').innerHTML =
-                    `<i class="fa-solid fa-bell"></i> ${dueNowList.length} Follow-Up${dueNowList.length > 1 ? 's' : ''} Due Today` +
-                    (outGotNoCnt ? ` (${outGotNoCnt} with Owner No. ready to message)` : '');
-                alertEl.style.display = 'flex';
-            } else {
-                alertEl.style.display = 'none';
-            }
-        }
 
         if (activeTab === 'report') {
             const mVis = leads.filter(l => l.city === 'Mumbai' && l.visitedDate === today && l.stage !== 'target').length;
@@ -1394,7 +1386,7 @@
             const digits = (item.phone || '').replace(/\D/g, '');
             const waNumber = digits.length === 10 ? `91${digits}` : digits;
             const firstName = item.contact ? ' ' + item.contact.split(/\s+/)[0] : '';
-            const briefUrl = `https://metrixmedia.agency/client_brief.html?name=${encodeURIComponent(item.name)}`;
+            const briefUrl = `https://metrixmedia.agency/client_brief.html`;
             const demoUrl = `https://metrixmedia.agency/portal.html?name=${encodeURIComponent(item.name)}&category=dining&table=Table+02&flyerAccent=%23d4af37`;
 
             const senderTag = (item.city === 'Mumbai')
@@ -1480,81 +1472,63 @@
                 });
             }
 
-            const quickStages = [
-                { k: 'target', lbl: '🎯 Target' },
-                { k: 'revisit', lbl: '🔁 Out' },
-                { k: 'out_number', lbl: '📲 Out+No.' },
-                { k: 'sent', lbl: '📩 Sent' },
-                { k: 'pitched', lbl: '🗣️ Pitched' },
-                { k: 'waiting', lbl: '⏳ Time' },
-                { k: 'trial', lbl: '🧪 Trial' },
-                { k: 'paid', lbl: '💰 Paid' }
-            ];
+            const stageSelectOptions = Object.keys(STAGE_META).map(sKey =>
+                `<option value="${sKey}" ${item.stage === sKey ? 'selected' : ''}>${STAGE_META[sKey].label}</option>`
+            ).join('');
 
             const dueNow = isLeadDueToday(item, today);
             const daysDiff = item.followUpDate ? diffDaysISO(today, item.followUpDate) : null;
+            const isActionable = item.stage !== 'paid' && item.stage !== 'dropped';
+            const inlineSnoozeHtml = isActionable ? `
+                <button type="button" class="mini-snooze" onclick="quickLogTouch('${escapeHtml(item.id)}', 2)" title="Log Sent & push +2d">+2d</button>
+                <button type="button" class="mini-snooze" onclick="quickMarkWaiting('${escapeHtml(item.id)}', 7)" title="Asked for time · push +7d">+7d</button>
+            ` : '';
+
             let followUpBadgeHtml = '';
             if (isActiveFollowUpStage(item.stage)) {
                 if (dueNow) {
                     const overLbl = (daysDiff !== null && daysDiff < 0) ? `OVERDUE ${Math.abs(daysDiff)}d` : 'DUE TODAY';
-                    followUpBadgeHtml = `<span class="fu-pill fu-due">🔥 ${overLbl}${item.followUpDate ? ' · ' + escapeHtml(item.followUpDate) : ''}</span>`;
+                    followUpBadgeHtml = `<span class="fu-pill fu-due">🔥 ${overLbl}</span>${inlineSnoozeHtml}`;
                 } else if (item.followUpDate) {
                     const inLbl = (daysDiff !== null && daysDiff > 0) ? `in ${daysDiff}d` : '';
-                    followUpBadgeHtml = `<span class="fu-pill fu-soon">⏳ ${escapeHtml(item.followUpDate)}${inLbl ? ' (' + inLbl + ')' : ''}</span>`;
+                    followUpBadgeHtml = `<span class="fu-pill fu-soon">⏳ ${escapeHtml(item.followUpDate)}${inLbl ? ' (' + inLbl + ')' : ''}</span>${inlineSnoozeHtml}`;
                 }
             } else if (item.followUpDate) {
-                followUpBadgeHtml = `<span style="color:#f59e0b;">${escapeHtml(item.followUpDate)}</span>`;
+                followUpBadgeHtml = `<span style="color:#f59e0b;">${escapeHtml(item.followUpDate)}</span>${inlineSnoozeHtml}`;
             }
 
             const touches = item.touchCount || 0;
             const hasPhone = (item.phone || '').trim().length >= 8;
-            const touchLineHtml = (touches > 0 || hasPhone)
-                ? `<div><strong style="color:#fff;">Touches:</strong> <span style="color:${touches === 0 ? '#f59e0b' : '#34d399'}; font-weight:700;">#${touches}${touches === 0 ? ' (Uncontacted — Send Details Today)' : item.lastTouchDate ? ' · Last ' + escapeHtml(item.lastTouchDate) : ''}</span></div>`
+            const touchTagHtml = (touches > 0 || hasPhone)
+                ? `<span style="margin-left:6px; font-size:0.7rem; color:${touches === 0 ? '#f59e0b' : '#34d399'}; font-weight:700;">· ${touches === 0 ? 'Uncontacted' : 'Touch #' + touches}</span>`
                 : '';
-
-            const isActionable = item.stage !== 'paid' && item.stage !== 'dropped';
-            const touchRowHtml = isActionable ? `
-                <div class="touch-row">
-                    <button type="button" class="touch-btn" onclick="quickLogTouch('${escapeHtml(item.id)}', 2)" title="Log WhatsApp/Call sent & schedule +2 days"><i class="fa-solid fa-check" style="color:#10b981;"></i> Sent / Touched (+2d)</button>
-                    <button type="button" class="touch-btn" onclick="quickMarkWaiting('${escapeHtml(item.id)}', 7)" title="Owner asked for time — schedule +7 days"><i class="fa-regular fa-clock" style="color:#7dd3fc;"></i> Asked Time (+7d)</button>
-                    <button type="button" class="touch-btn" onclick="quickSnooze('${escapeHtml(item.id)}', 1)" title="Move follow-up to tomorrow"><i class="fa-regular fa-calendar-plus" style="color:#f59e0b;"></i> +1d</button>
-                </div>
-            ` : '';
 
             card.innerHTML = `
                 ${routeBarHtml}
                 <div class="lead-head">
-                    <div>
+                    <div style="min-width:0;">
                         <div class="lead-title">${escapeHtml(item.name)}</div>
                         <div class="lead-area">${item.city === 'Mumbai' ? '🏙️' : '🌴'} ${escapeHtml(item.city)} · ${escapeHtml(item.area || 'Cafe')}</div>
                     </div>
-                    <span class="stage-pill" style="background:${st.bg}; color:${st.color};">${st.label}</span>
-                </div>
-
-                <div class="quick-stage-row">
-                    ${quickStages.map(sObj => `
-                        <button type="button" class="q-pill ${item.stage === sObj.k ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}','${sObj.k}')">${sObj.lbl}</button>
-                    `).join('')}
+                    <select class="stage-select-pill" aria-label="Change stage" style="background:${st.bg}; color:${st.color}; border-color:${st.color}44;" onchange="quickSetStage('${escapeHtml(item.id)}', this.value)">
+                        ${stageSelectOptions}
+                    </select>
                 </div>
 
                 <div class="lead-meta">
-                    <div><strong style="color:#fff;">Contact:</strong> ${escapeHtml(item.contact || 'Not set')} ${item.phone ? `· <span style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">${escapeHtml(item.phone)}</span>` : ''}</div>
-                    ${touchLineHtml}
-                    ${item.bestTime ? `<div><strong style="color:#fff;">Best Time:</strong> ${escapeHtml(item.bestTime)}</div>` : ''}
-                    ${followUpBadgeHtml ? `<div><strong style="color:#fff;">Follow Up:</strong> ${followUpBadgeHtml}</div>` : ''}
-                    ${item.notes ? `<div style="color:#94a3b8; margin-top:2px;">"${escapeHtml(item.notes)}"</div>` : ''}
+                    <div><strong style="color:#fff;">${escapeHtml(item.contact || 'Owner/Manager')}</strong>${item.phone ? ` · <span style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">${escapeHtml(item.phone)}</span>` : ''}${touchTagHtml}</div>
+                    ${followUpBadgeHtml ? `<div><strong style="color:#94a3b8;">Next:</strong> ${followUpBadgeHtml}</div>` : ''}
+                    ${item.bestTime ? `<div><strong style="color:#94a3b8;">Best Time:</strong> ${escapeHtml(item.bestTime)}</div>` : ''}
+                    ${item.notes ? `<div style="color:#94a3b8;">"${escapeHtml(item.notes)}"</div>` : ''}
                 </div>
 
                 <div class="card-footer">
-                    ${touchRowHtml}
                     <div class="lead-actions">
-                        <button type="button" class="btn-outline" onclick="openLeadModal('${escapeHtml(item.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
-                        ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> Send Details</a>` : ''}
-                        ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${openerText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.25);"><i class="fa-regular fa-comment-dots"></i> Quick Ping</a>` : ''}
+                        ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
                         ${digits ? `<a href="tel:${escapeHtml(item.phone)}" class="btn-outline"><i class="fa-solid fa-phone"></i> Call</a>` : ''}
-                        ${item.mapsUrl ? `<a href="${escapeHtml(item.mapsUrl)}" target="_blank" class="btn-outline"><i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> Maps</a>` : ''}
-                        <a href="${briefUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> 5-Pg Brief</a>
-                        <a href="${demoUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-mobile-screen" style="color:#38bdf8;"></i> Demo</a>
+                        <a href="${briefUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> Brief</a>
+                        ${item.mapsUrl ? `<a href="${escapeHtml(item.mapsUrl)}" target="_blank" class="btn-outline" title="Maps"><i class="fa-solid fa-location-dot" style="color:#ef4444;"></i></a>` : ''}
+                        <button type="button" class="btn-outline" style="margin-left:auto;" onclick="openLeadModal('${escapeHtml(item.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
                     </div>
                 </div>
             `;
