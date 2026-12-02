@@ -552,6 +552,35 @@
         }
         .mini-snooze:hover { border-color: var(--gold); color: var(--gold-light); }
 
+        .cold-outcome-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .funnel-stage-row {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 5px;
+        }
+        .q-pill {
+            font-size: 0.69rem;
+            font-weight: 700;
+            padding: 6px 5px;
+            border-radius: 7px;
+            background: rgba(255,255,255,0.04);
+            border: 1px solid var(--border-subtle);
+            color: #cbd5e1;
+            cursor: pointer;
+            text-align: center;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .q-pill:hover { border-color: var(--gold); color: var(--gold-light); }
+        .q-pill.selected { border-color: var(--gold); background: rgba(212,175,55,0.18); color: var(--gold-light); }
+        .q-pill.promote { border-color: rgba(16,185,129,0.35); color: #6ee7b7; background: rgba(16,185,129,0.08); }
+        .q-pill.promote:hover { border-color: #10b981; background: rgba(16,185,129,0.18); }
+
         .lead-meta {
             background: rgba(0,0,0,0.28);
             border-radius: 10px;
@@ -566,15 +595,14 @@
             display: flex;
             gap: 6px;
             align-items: center;
-            flex-wrap: nowrap;
-            overflow-x: auto;
+            flex-wrap: wrap;
             padding-top: 8px;
             border-top: 1px solid var(--border-subtle);
         }
         .lead-actions .btn-outline {
             white-space: nowrap;
             padding: 7px 10px;
-            font-size: 0.76rem;
+            font-size: 0.75rem;
         }
 
         /* MODAL */
@@ -712,30 +740,30 @@
 
         <!-- COMPACT SUMMARY STRIP -->
         <div class="summary-strip">
-            <div class="sum-pill" id="pillDueWrap" onclick="openDueQueueNow()">
-                <span>🔥 Due Follow-Ups</span>
+            <div class="sum-pill" id="pillDueWrap" onclick="openFunnelFilter('due_now')">
+                <span>🔥 Funnel Due</span>
                 <strong id="stDueToday" style="color:#f59e0b;">0</strong>
             </div>
-            <div class="sum-pill" onclick="openContactsViewNow()">
-                <span>📞 Owner Nos.</span>
+            <div class="sum-pill" onclick="openFunnelFilter('got_no')">
+                <span>📲 Uncontacted Nos.</span>
                 <strong id="stGotNumbers" style="color:#10b981;">0</strong>
             </div>
-            <div class="sum-pill" onclick="setActiveTab('all')">
+            <div class="sum-pill" onclick="openFunnelFilter('trial')">
                 <span>🧪 Trials / Paid</span>
                 <strong id="stTrials" style="color:#d4af37;">0</strong>
             </div>
         </div>
 
-        <!-- 4 CLEAN TABS -->
+        <!-- 4 SEPARATE TABS: COLD TARGETS vs SALES FUNNEL -->
         <div class="tabs-row">
             <button type="button" class="tab-btn active" data-tab="targets" onclick="setActiveTab('targets')">
-                <i class="fa-solid fa-bullseye"></i> Today <span class="badge-cnt" id="cntTargets">0</span>
+                <i class="fa-solid fa-bullseye"></i> Cold Targets <span class="badge-cnt" id="cntTargets">0</span>
             </button>
-            <button type="button" class="tab-btn" data-tab="due" onclick="setActiveTab('due')">
-                <i class="fa-solid fa-bell"></i> Follow-Ups <span class="badge-cnt" id="cntDue">0</span>
+            <button type="button" class="tab-btn" data-tab="funnel" onclick="setActiveTab('funnel')">
+                <i class="fa-solid fa-filter-circle-dollar"></i> Sales Funnel <span class="badge-cnt" id="cntFunnel">0</span>
             </button>
             <button type="button" class="tab-btn" data-tab="all" onclick="setActiveTab('all')">
-                <i class="fa-solid fa-layer-group"></i> All <span class="badge-cnt" id="cntAll">0</span>
+                <i class="fa-solid fa-layer-group"></i> All Leads <span class="badge-cnt" id="cntAll">0</span>
             </button>
             <button type="button" class="tab-btn" data-tab="report" onclick="setActiveTab('report')">
                 <i class="fa-solid fa-chart-simple"></i> Report
@@ -749,27 +777,37 @@
             <button type="button" class="filter-chip" data-city="Goa" onclick="setCityFilter('Goa')">Goa</button>
             <select id="stageFilterSel" class="inp" onchange="renderCRM()" style="width: auto; padding: 6px 10px; font-size: 0.78rem;">
                 <option value="all">All Stages</option>
-                <option value="target">🎯 Target (To Visit)</option>
-                <option value="revisit">🔁 Out (No Contact)</option>
-                <option value="out_number">📲 Out · Got Owner No.</option>
-                <option value="number">📞 Got Owner No.</option>
-                <option value="sent">📩 Details Sent</option>
-                <option value="pitched">🗣️ Pitched In Person</option>
-                <option value="waiting">⏳ Asked for Time</option>
-                <option value="trial">🧪 7-Day Trial Active</option>
+                <option value="target">🎯 Target (Cold)</option>
+                <option value="revisit">🔁 Out · Revisit (Cold)</option>
+                <option value="out_number">📲 Out · Got No. (Funnel)</option>
+                <option value="number">📞 Got Owner No. (Funnel)</option>
+                <option value="sent">📩 Details Sent (Funnel)</option>
+                <option value="pitched">🗣️ Pitched (Funnel)</option>
+                <option value="waiting">⏳ Asked Time (Funnel)</option>
+                <option value="trial">🧪 7-Day Trial (Funnel)</option>
                 <option value="paid">💰 Paid Client</option>
-                <option value="dropped">❌ Not Interested</option>
+                <option value="dropped">❌ Dropped</option>
             </select>
             <input type="text" id="crmSearch" class="inp" oninput="renderCRM()" placeholder="Search cafe, area, phone..." style="flex: 1; min-width: 160px; padding: 7px 12px; font-size: 0.82rem;">
         </div>
 
-        <!-- FOLLOW-UP SUBFILTERS -->
-        <div id="dueSubfilterBar" class="subfilter-row">
-            <button type="button" class="subfilter-chip active" data-fu="all" onclick="setFollowUpSubfilter('all')">All Active</button>
-            <button type="button" class="subfilter-chip" data-fu="due_now" onclick="setFollowUpSubfilter('due_now')">🔥 Due Today</button>
-            <button type="button" class="subfilter-chip" data-fu="contacts" onclick="setFollowUpSubfilter('contacts')">📞 Owner Contacts</button>
-            <button type="button" class="subfilter-chip" data-fu="waiting_pitched" onclick="setFollowUpSubfilter('waiting_pitched')">⏳ Pitched / Time</button>
-            <button type="button" class="subfilter-chip" data-fu="trial" onclick="setFollowUpSubfilter('trial')">🧪 Trials</button>
+        <!-- COLD TARGET SUBFILTERS -->
+        <div id="coldSubfilterBar" class="subfilter-row">
+            <button type="button" class="subfilter-chip active" data-cold="all" onclick="setColdSubfilter('all')">All Cold Targets</button>
+            <button type="button" class="subfilter-chip" data-cold="target" onclick="setColdSubfilter('target')">🎯 To Visit</button>
+            <button type="button" class="subfilter-chip" data-cold="revisit" onclick="setColdSubfilter('revisit')">🔁 Owner Out (Revisit)</button>
+        </div>
+
+        <!-- SALES FUNNEL SUBFILTERS -->
+        <div id="funnelSubfilterBar" class="subfilter-row">
+            <button type="button" class="subfilter-chip active" data-fu="all" onclick="setFunnelSubfilter('all')">All Funnel</button>
+            <button type="button" class="subfilter-chip" data-fu="due_now" onclick="setFunnelSubfilter('due_now')">🔥 Due Today</button>
+            <button type="button" class="subfilter-chip" data-fu="got_no" onclick="setFunnelSubfilter('got_no')">📲 Got No.</button>
+            <button type="button" class="subfilter-chip" data-fu="sent" onclick="setFunnelSubfilter('sent')">📩 Details Sent</button>
+            <button type="button" class="subfilter-chip" data-fu="pitched" onclick="setFunnelSubfilter('pitched')">🗣️ Pitched</button>
+            <button type="button" class="subfilter-chip" data-fu="waiting" onclick="setFunnelSubfilter('waiting')">⏳ Asked Time</button>
+            <button type="button" class="subfilter-chip" data-fu="trial" onclick="setFunnelSubfilter('trial')">🧪 Trials</button>
+            <button type="button" class="subfilter-chip" data-fu="paid" onclick="setFunnelSubfilter('paid')">💰 Paid</button>
         </div>
 
         <!-- ROUTE HINT -->
@@ -923,12 +961,16 @@
     let loginRole = localStorage.getItem('metrix_crm_role') || 'Goa';
     let activeTab = 'targets';
     let cityFilter = 'all';
-    let followUpSubfilter = 'all';
+    let coldSubfilter = 'all';
+    let funnelSubfilter = 'all';
     let isModalOpen = false;
     let isMutating = false;
     let mutationQueue = Promise.resolve();
     let draggedLeadId = null;
     let pollTimer = null;
+
+    const COLD_STAGES = ['target', 'revisit'];
+    const FUNNEL_STAGES = ['out_number', 'number', 'sent', 'pitched', 'waiting', 'trial', 'paid'];
 
     let crmState = {
         quotas: { Mumbai: 10, Goa: 5 },
@@ -1168,7 +1210,8 @@
         const showStageSel = (t === 'all');
         const stEl = document.getElementById('stageFilterSel');
         if (stEl) stEl.style.display = showStageSel ? 'block' : 'none';
-        document.getElementById('dueSubfilterBar').style.display = (t === 'due') ? 'flex' : 'none';
+        document.getElementById('coldSubfilterBar').style.display = (t === 'targets') ? 'flex' : 'none';
+        document.getElementById('funnelSubfilterBar').style.display = (t === 'funnel') ? 'flex' : 'none';
         document.getElementById('leadsListWrap').style.display = (t === 'report') ? 'none' : 'grid';
         document.getElementById('reportWrap').style.display = (t === 'report') ? 'block' : 'none';
         if (t === 'report') document.getElementById('routeHintBar').style.display = 'none';
@@ -1181,59 +1224,54 @@
         renderCRM();
     }
 
-    function setFollowUpSubfilter(sub) {
-        followUpSubfilter = sub;
-        document.querySelectorAll('.subfilter-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-fu') === sub));
+    function setColdSubfilter(sub) {
+        coldSubfilter = sub;
+        document.querySelectorAll('#coldSubfilterBar .subfilter-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-cold') === sub));
         renderCRM();
     }
 
-    function openDueQueueNow() {
-        setFollowUpSubfilter('due_now');
-        setActiveTab('due');
+    function setFunnelSubfilter(sub) {
+        funnelSubfilter = sub;
+        document.querySelectorAll('#funnelSubfilterBar .subfilter-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-fu') === sub));
+        renderCRM();
     }
 
-    function openContactsViewNow() {
-        setFollowUpSubfilter('contacts');
-        setActiveTab('due');
+    function openFunnelFilter(sub = 'all') {
+        setFunnelSubfilter(sub);
+        setActiveTab('funnel');
     }
 
     function isActiveFollowUpStage(stage) {
-        return ['revisit', 'out_number', 'number', 'sent', 'pitched', 'waiting', 'trial'].includes(stage);
+        return ['out_number', 'number', 'sent', 'pitched', 'waiting', 'trial'].includes(stage);
     }
 
     function isLeadDueToday(l, today = todayISO()) {
         if (!isActiveFollowUpStage(l.stage)) return false;
         if (l.followUpDate) return l.followUpDate <= today;
-        return l.stage === 'out_number' || l.stage === 'revisit' || (l.stage === 'number' && !(l.touchCount > 0));
+        return l.stage === 'out_number' || (l.stage === 'number' && !(l.touchCount > 0));
     }
 
     function getFilteredVisibleLeads(allLeads, tabName = activeTab) {
         const today = todayISO();
         let list = allLeads || [];
         if (tabName === 'targets') {
-            list = list.filter(l => l.stage === 'target' || l.targetDate === today);
-        } else if (tabName === 'due') {
-            if (followUpSubfilter === 'contacts') {
-                list = list.filter(l => (l.phone || '').trim().length >= 8 && l.stage !== 'dropped');
-            } else {
-                list = list.filter(l => isActiveFollowUpStage(l.stage));
-                if (followUpSubfilter === 'due_now') {
-                    list = list.filter(l => isLeadDueToday(l, today));
-                } else if (followUpSubfilter === 'waiting_pitched') {
-                    list = list.filter(l => ['waiting', 'pitched', 'sent'].includes(l.stage));
-                } else if (followUpSubfilter === 'trial') {
-                    list = list.filter(l => l.stage === 'trial');
-                }
+            list = list.filter(l => COLD_STAGES.includes(l.stage));
+            if (coldSubfilter !== 'all') {
+                list = list.filter(l => l.stage === coldSubfilter);
+            }
+        } else if (tabName === 'funnel') {
+            list = list.filter(l => FUNNEL_STAGES.includes(l.stage));
+            if (funnelSubfilter === 'due_now') {
+                list = list.filter(l => isLeadDueToday(l, today));
+            } else if (funnelSubfilter === 'got_no') {
+                list = list.filter(l => l.stage === 'out_number' || l.stage === 'number');
+            } else if (funnelSubfilter !== 'all') {
+                list = list.filter(l => l.stage === funnelSubfilter);
             }
             list = [...list].sort((a, b) => {
                 const aDue = isLeadDueToday(a, today) ? 0 : 1;
                 const bDue = isLeadDueToday(b, today) ? 0 : 1;
                 if (aDue !== bDue) return aDue - bDue;
-                if (followUpSubfilter === 'contacts') {
-                    const aT = a.touchCount || 0;
-                    const bT = b.touchCount || 0;
-                    if (aT !== bT) return aT - bT;
-                }
                 const aDate = a.followUpDate || '9999-99-99';
                 const bDate = b.followUpDate || '9999-99-99';
                 if (aDate !== bDate) return aDate.localeCompare(bDate);
@@ -1330,22 +1368,21 @@
             document.getElementById(`${pre}NumbersCount`).textContent = `${gotNoToday} numbers today`;
         });
 
-        // Scoped Counters (match active City filter 1-to-1)
+        // Scoped Counters (strictly separated: Cold Targets vs Sales Funnel)
         const scopedLeads = (cityFilter === 'all') ? leads : leads.filter(l => l.city === cityFilter);
-        const contactsList = scopedLeads.filter(l => (l.phone || '').trim().length >= 8 && l.stage !== 'dropped');
-        const totalGotNumbers = contactsList.length;
-        const dueNowList = scopedLeads.filter(l => isLeadDueToday(l, today));
-        const activeFollowUpsList = scopedLeads.filter(l => isActiveFollowUpStage(l.stage));
-        const trialsPaid = scopedLeads.filter(l => l.stage === 'trial' || l.stage === 'paid').length;
-        const targetsList = scopedLeads.filter(l => l.stage === 'target' || l.targetDate === today);
+        const coldList = scopedLeads.filter(l => COLD_STAGES.includes(l.stage));
+        const funnelList = scopedLeads.filter(l => FUNNEL_STAGES.includes(l.stage));
+        const uncontactedNos = funnelList.filter(l => (l.stage === 'out_number' || l.stage === 'number') && !(l.touchCount > 0));
+        const dueNowList = funnelList.filter(l => isLeadDueToday(l, today));
+        const trialsPaid = funnelList.filter(l => l.stage === 'trial' || l.stage === 'paid').length;
 
-        document.getElementById('stGotNumbers').textContent = totalGotNumbers;
+        document.getElementById('stGotNumbers').textContent = uncontactedNos.length;
         document.getElementById('stDueToday').textContent = dueNowList.length;
         document.getElementById('stTrials').textContent = trialsPaid;
         document.getElementById('pillDueWrap')?.classList.toggle('due-hot', dueNowList.length > 0);
 
-        document.getElementById('cntTargets').textContent = targetsList.length;
-        document.getElementById('cntDue').textContent = activeFollowUpsList.length;
+        document.getElementById('cntTargets').textContent = coldList.length;
+        document.getElementById('cntFunnel').textContent = funnelList.length;
         document.getElementById('cntAll').textContent = scopedLeads.length;
 
         if (activeTab === 'report') {
@@ -1358,10 +1395,10 @@
                 `-----------------------------\n` +
                 `MUMBAI: ${mVis}/${quotas.Mumbai || 10} Visited | ${mNum} Owner Nos. Captured Today\n` +
                 `GOA:    ${gVis}/${quotas.Goa || 5} Visited | ${gNum} Owner Nos. Captured Today\n\n` +
-                `TOTAL PIPELINE:\n` +
-                `- Due Follow-Ups Today: ${dueNowList.length}\n` +
-                `- Total Active Follow-Ups: ${activeFollowUpsList.length}\n` +
-                `- Owner Contacts Saved: ${totalGotNumbers}\n` +
+                `SALES FUNNEL:\n` +
+                `- Cold Targets Left: ${coldList.length}\n` +
+                `- Active Funnel Leads: ${funnelList.length} (${dueNowList.length} Due Today)\n` +
+                `- Uncontacted Owner Nos.: ${uncontactedNos.length}\n` +
                 `- Active 7-Day Trials: ${leads.filter(l => l.stage === 'trial').length}\n` +
                 `- Paid Clients: ${leads.filter(l => l.stage === 'paid').length}`;
             return;
@@ -1399,12 +1436,7 @@
                 `Want to see a quick sample for *${item.name}*?`
             );
 
-            const detailsText = encodeURIComponent(
-                `Hi${firstName} — ${senderTag}\n\n` +
-                `Quick thought: marketing brings new guests into ${item.name}, *but the day you stop spending, the crowd stops* — because guests walk out without leaving their contact.\n\n` +
-                `This tabletop standee fixes that in 1 scan: while guests wait, they unlock Wi-Fi or VIP perks and you automatically keep their *WhatsApp & Birthday* to bring them back free.\n\n` +
-                `Sharing the quick visual overview right below for *${item.name}* — happy to let you test it on a few tables free if you like it.`
-            );
+            const detailsText = encodeURIComponent(buildDetailsMessage(item));
 
             let routeBarHtml = '';
             if (isRouteTab) {
@@ -1472,14 +1504,10 @@
                 });
             }
 
-            const stageSelectOptions = Object.keys(STAGE_META).map(sKey =>
-                `<option value="${sKey}" ${item.stage === sKey ? 'selected' : ''}>${STAGE_META[sKey].label}</option>`
-            ).join('');
-
             const dueNow = isLeadDueToday(item, today);
             const daysDiff = item.followUpDate ? diffDaysISO(today, item.followUpDate) : null;
-            const isActionable = item.stage !== 'paid' && item.stage !== 'dropped';
-            const inlineSnoozeHtml = isActionable ? `
+            const isActionableFunnel = FUNNEL_STAGES.includes(item.stage) && item.stage !== 'paid';
+            const inlineSnoozeHtml = isActionableFunnel ? `
                 <button type="button" class="mini-snooze" onclick="quickLogTouch('${escapeHtml(item.id)}', 2)" title="Log Sent & push +2d">+2d</button>
                 <button type="button" class="mini-snooze" onclick="quickMarkWaiting('${escapeHtml(item.id)}', 7)" title="Asked for time · push +7d">+7d</button>
             ` : '';
@@ -1503,6 +1531,31 @@
                 ? `<span style="margin-left:6px; font-size:0.7rem; color:${touches === 0 ? '#f59e0b' : '#34d399'}; font-weight:700;">· ${touches === 0 ? 'Uncontacted' : 'Touch #' + touches}</span>`
                 : '';
 
+            const isColdCard = COLD_STAGES.includes(item.stage);
+            const stageControlHtml = isColdCard
+                ? `
+                    <div class="cold-outcome-row">
+                        <button type="button" class="q-pill ${item.stage === 'revisit' ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}', 'revisit')">🔁 Owner Out</button>
+                        <button type="button" class="q-pill promote" onclick="promoteToFunnel('${escapeHtml(item.id)}', 'out_number')">📲 Got No. &rarr;</button>
+                        <button type="button" class="q-pill promote" onclick="promoteToFunnel('${escapeHtml(item.id)}', 'pitched')">🗣️ Pitched &rarr;</button>
+                    </div>
+                `
+                : `
+                    <div class="funnel-stage-row">
+                        ${[
+                            { k: 'out_number', lbl: '📲 Got No.' },
+                            { k: 'sent', lbl: '📩 Sent' },
+                            { k: 'pitched', lbl: '🗣️ Pitched' },
+                            { k: 'waiting', lbl: '⏳ Time' },
+                            { k: 'trial', lbl: '🧪 Trial' },
+                            { k: 'paid', lbl: '💰 Paid' }
+                        ].map(sObj => {
+                            const isSel = item.stage === sObj.k || (sObj.k === 'out_number' && item.stage === 'number');
+                            return `<button type="button" class="q-pill ${isSel ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}','${sObj.k}')">${sObj.lbl}</button>`;
+                        }).join('')}
+                    </div>
+                `;
+
             card.innerHTML = `
                 ${routeBarHtml}
                 <div class="lead-head">
@@ -1510,10 +1563,10 @@
                         <div class="lead-title">${escapeHtml(item.name)}</div>
                         <div class="lead-area">${item.city === 'Mumbai' ? '🏙️' : '🌴'} ${escapeHtml(item.city)} · ${escapeHtml(item.area || 'Cafe')}</div>
                     </div>
-                    <select class="stage-select-pill" aria-label="Change stage" style="background:${st.bg}; color:${st.color}; border-color:${st.color}44;" onchange="quickSetStage('${escapeHtml(item.id)}', this.value)">
-                        ${stageSelectOptions}
-                    </select>
+                    <span class="stage-select-pill" style="background:${st.bg}; color:${st.color}; border-color:${st.color}44; cursor:default;">${st.label}</span>
                 </div>
+
+                ${stageControlHtml}
 
                 <div class="lead-meta">
                     <div><strong style="color:#fff;">${escapeHtml(item.contact || 'Owner/Manager')}</strong>${item.phone ? ` · <span style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">${escapeHtml(item.phone)}</span>` : ''}${touchTagHtml}</div>
@@ -1524,16 +1577,56 @@
 
                 <div class="card-footer">
                     <div class="lead-actions">
-                        ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>` : ''}
+                        ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> Send Details</a>` : ''}
+                        ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${openerText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.25);"><i class="fa-regular fa-comment-dots"></i> Quick Ping</a>` : ''}
+                        <button type="button" class="btn-outline" onclick="copyLeadWaDetails('${escapeHtml(item.id)}')" title="Copy Option A details to paste with standee photo"><i class="fa-regular fa-copy" style="color:#34d399;"></i> Copy WA</button>
                         ${digits ? `<a href="tel:${escapeHtml(item.phone)}" class="btn-outline"><i class="fa-solid fa-phone"></i> Call</a>` : ''}
-                        <a href="${briefUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> Brief</a>
-                        ${item.mapsUrl ? `<a href="${escapeHtml(item.mapsUrl)}" target="_blank" class="btn-outline" title="Maps"><i class="fa-solid fa-location-dot" style="color:#ef4444;"></i></a>` : ''}
-                        <button type="button" class="btn-outline" style="margin-left:auto;" onclick="openLeadModal('${escapeHtml(item.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
+                        <a href="${briefUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> 5-Pg Brief</a>
+                        <a href="${demoUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-mobile-screen" style="color:#38bdf8;"></i> Demo</a>
+                        ${item.mapsUrl ? `<a href="${escapeHtml(item.mapsUrl)}" target="_blank" class="btn-outline" title="Maps"><i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> Maps</a>` : ''}
+                        <button type="button" class="btn-outline" onclick="openLeadModal('${escapeHtml(item.id)}')"><i class="fa-solid fa-pen"></i> Edit</button>
                     </div>
                 </div>
             `;
             wrap.appendChild(card);
         });
+    }
+
+    function buildDetailsMessage(item) {
+        const firstName = item.contact ? ' ' + item.contact.split(/\s+/)[0] : '';
+        const senderTag = (item.city === 'Mumbai')
+            ? `Shehzad here from METRIX (stopped by ${item.name} earlier).`
+            : `Sunny here from METRIX (stopped by ${item.name} earlier).`;
+        return (
+            `Hi${firstName} — ${senderTag}\n\n` +
+            `Quick thought: marketing brings new guests into ${item.name}, *but the day you stop spending, the crowd stops* — because guests walk out without leaving their contact.\n\n` +
+            `This tabletop standee fixes that in 1 scan: while guests wait, they unlock Wi-Fi or VIP perks and you automatically keep their *WhatsApp & Birthday* to bring them back free.\n\n` +
+            `Sharing the quick visual overview right below for *${item.name}* — happy to let you test it on a few tables free if you like it.`
+        );
+    }
+
+    function copyLeadWaDetails(leadId) {
+        const item = (crmState.leads || []).find(l => l.id === leadId);
+        if (!item) return;
+        const text = buildDetailsMessage(item);
+        navigator.clipboard.writeText(text).then(() => {
+            onSendWhatsApp(leadId);
+            showToast('WA Details copied! Paste onto Standee photo.');
+        });
+    }
+
+    function promoteToFunnel(leadId, targetStage) {
+        const item = (crmState.leads || []).find(l => l.id === leadId);
+        if (!item) return;
+        const digits = (item.phone || '').replace(/\D/g, '');
+        if (targetStage === 'out_number' && digits.length < 8) {
+            openLeadModal(leadId, targetStage);
+            setTimeout(() => document.getElementById('fPhone')?.focus(), 120);
+            showToast('Enter owner contact to move to Sales Funnel!');
+            return;
+        }
+        quickSetStage(leadId, targetStage);
+        showToast('Moved from Cold Targets into Sales Funnel!');
     }
 
     function onSendWhatsApp(leadId) {
@@ -1629,19 +1722,22 @@
         document.getElementById(id).classList.remove('active');
     }
 
-    function openLeadModal(editId = '') {
+    function openLeadModal(editId = '', presetStage = '') {
         isModalOpen = true;
         const delBtn = document.getElementById('btnDeleteLead');
         if (editId) {
             const item = crmState.leads.find(l => l.id === editId);
             if (!item) return;
+            const effectiveStage = presetStage || item.stage || 'target';
             document.getElementById('leadModalTitle').textContent = `Edit: ${item.name}`;
             document.getElementById('fId').value = item.id;
             document.getElementById('fCity').value = item.city || 'Mumbai';
             document.getElementById('fArea').value = item.area || '';
             document.getElementById('fName').value = item.name || '';
-            document.getElementById('fStage').value = item.stage || 'target';
-            document.getElementById('fFollowUp').value = item.followUpDate || '';
+            document.getElementById('fStage').value = effectiveStage;
+            document.getElementById('fFollowUp').value = presetStage
+                ? defaultFollowUpForStage(effectiveStage, item.touchCount || 0)
+                : (item.followUpDate || '');
             document.getElementById('fContact').value = item.contact || '';
             document.getElementById('fPhone').value = item.phone || '';
             document.getElementById('fBestTime').value = item.bestTime || '';
