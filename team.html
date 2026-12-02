@@ -180,9 +180,9 @@
             gap: 5px;
         }
         .container {
-            max-width: 1120px;
+            max-width: 880px;
             margin: 0 auto;
-            padding: 18px 14px;
+            padding: 14px 12px;
         }
 
         /* DAILY TARGET QUOTA BARS */
@@ -324,21 +324,21 @@
             background: rgba(56,189,248,0.12);
         }
 
-        /* LEAD CARDS GRID */
+        /* SLIM EXPANDABLE LEAD ROWS */
         .leads-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
-            gap: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
         }
         .lead-card {
             background: var(--bg-card);
             border: 1px solid var(--border-subtle);
-            border-radius: 14px;
-            padding: 15px;
-            display: flex;
-            flex-direction: column;
-            gap: 10px;
-            transition: border-color 0.15s ease, transform 0.15s ease, opacity 0.15s ease;
+            border-radius: 12px;
+            overflow: hidden;
+            transition: border-color 0.15s ease, opacity 0.15s ease;
+        }
+        .lead-card.expanded {
+            border-color: rgba(212,175,55,0.45);
         }
         .lead-card.dragging {
             opacity: 0.45;
@@ -347,103 +347,125 @@
         .lead-card.drag-over {
             border-color: var(--gold-light);
             box-shadow: 0 0 0 2px rgba(212,175,55,0.35);
-            transform: translateY(-2px);
+        }
+        .card-summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            padding: 10px 12px;
+            cursor: pointer;
+            user-select: none;
+        }
+        .card-summary:hover { background: rgba(255,255,255,0.025); }
+        .sum-left {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            min-width: 0;
+            flex: 1;
+        }
+        .sum-route-ctrl {
+            display: inline-flex;
+            align-items: center;
+            gap: 3px;
+            flex-shrink: 0;
+        }
+        .sum-stop-sel {
+            background: #080d16;
+            border: 1px solid rgba(212,175,55,0.55);
+            color: var(--gold-light);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 800;
+            font-size: 0.72rem;
+            padding: 3px 4px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+        .sum-arrow-btn {
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-muted);
+            width: 24px;
+            height: 24px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.68rem;
+        }
+        .sum-arrow-btn:hover:not(:disabled) { border-color: var(--gold); color: var(--gold-light); }
+        .sum-arrow-btn:disabled { opacity: 0.25; cursor: not-allowed; }
+        .sum-info {
+            min-width: 0;
+            flex: 1;
+        }
+        .sum-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.94rem;
+            font-weight: 800;
+            color: #fff;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .sum-sub {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            margin-top: 2px;
+        }
+        .sum-right {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            flex-shrink: 0;
+        }
+        .due-dot {
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 6px;
+            border-radius: 6px;
+            background: rgba(239,68,68,0.2);
+            color: #fca5a5;
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .chev-icon {
+            color: var(--text-muted);
+            font-size: 0.75rem;
+            transition: transform 0.2s ease;
+        }
+        .lead-card.expanded .chev-icon {
+            transform: rotate(180deg);
+            color: var(--gold-light);
+        }
+        .card-detail-drawer {
+            display: none;
+            padding: 10px 12px 12px;
+            border-top: 1px solid var(--border-subtle);
+            background: rgba(0,0,0,0.16);
+            flex-direction: column;
+            gap: 9px;
+        }
+        .lead-card.expanded .card-detail-drawer {
+            display: flex;
         }
         .route-hint {
             background: rgba(212,175,55,0.08);
             border: 1px solid rgba(212,175,55,0.22);
             color: var(--text-muted);
-            font-size: 0.76rem;
-            padding: 8px 12px;
-            border-radius: 10px;
-            margin-bottom: 12px;
+            font-size: 0.74rem;
+            padding: 7px 11px;
+            border-radius: 9px;
+            margin-bottom: 10px;
             display: none;
             align-items: center;
             gap: 8px;
         }
         .route-hint strong { color: var(--gold-light); }
-        .route-bar {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            gap: 8px;
-            background: rgba(212,175,55,0.07);
-            border: 1px solid rgba(212,175,55,0.2);
-            border-radius: 9px;
-            padding: 5px 8px;
-        }
-        .route-left {
-            display: flex;
-            align-items: center;
-            gap: 7px;
-            cursor: grab;
-        }
-        .drag-grip {
-            color: var(--text-muted);
-            font-size: 0.85rem;
-            padding: 2px 3px;
-        }
-        .route-label {
-            font-size: 0.68rem;
-            font-weight: 800;
-            text-transform: uppercase;
-            letter-spacing: 0.4px;
-            color: var(--text-muted);
-        }
-        .route-select {
-            background: #0a0f18;
-            border: 1px solid var(--gold);
-            color: var(--gold-light);
-            font-family: 'JetBrains Mono', monospace;
-            font-weight: 800;
-            font-size: 0.78rem;
-            padding: 3px 7px;
-            border-radius: 7px;
-            cursor: pointer;
-        }
-        .route-btns {
-            display: flex;
-            align-items: center;
-            gap: 4px;
-        }
-        .route-move-btn {
-            background: rgba(255,255,255,0.06);
-            border: 1px solid var(--border-subtle);
-            color: var(--text-main);
-            width: 30px;
-            height: 28px;
-            border-radius: 7px;
-            cursor: pointer;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            font-size: 0.78rem;
-        }
-        .route-move-btn:hover:not(:disabled) {
-            border-color: var(--gold);
-            color: var(--gold-light);
-            background: rgba(212,175,55,0.16);
-        }
-        .route-move-btn:disabled {
-            opacity: 0.28;
-            cursor: not-allowed;
-        }
-        .due-alert-banner {
-            background: rgba(245, 158, 11, 0.14);
-            border: 1px solid rgba(245, 158, 11, 0.45);
-            color: #fde68a;
-            border-radius: 12px;
-            padding: 10px 14px;
-            margin-bottom: 14px;
-            display: none;
-            align-items: center;
-            justify-content: space-between;
-            gap: 10px;
-            cursor: pointer;
-            font-size: 0.82rem;
-            font-weight: 700;
-        }
-        .due-alert-banner:hover { background: rgba(245, 158, 11, 0.22); }
         .subfilter-row {
             display: none;
             gap: 6px;
@@ -967,6 +989,7 @@
     let isMutating = false;
     let mutationQueue = Promise.resolve();
     let draggedLeadId = null;
+    let expandedLeadIds = new Set();
     let pollTimer = null;
 
     const COLD_STAGES = ['target', 'revisit'];
@@ -1438,35 +1461,29 @@
 
             const detailsText = encodeURIComponent(buildDetailsMessage(item));
 
-            let routeBarHtml = '';
+            let compactRouteHtml = '';
             if (isRouteTab) {
                 const posOptions = Array.from({ length: totalShown }, (_, i) =>
                     `<option value="${i + 1}" ${i === visIdx ? 'selected' : ''}>#${i + 1}</option>`
                 ).join('');
-                routeBarHtml = `
-                    <div class="route-bar">
-                        <div class="route-left" title="Drag card to reorder">
-                            <span class="drag-grip"><i class="fa-solid fa-grip-vertical"></i></span>
-                            <span class="route-label">Stop</span>
-                            <select class="route-select" aria-label="Visit order position" onchange="moveTargetToPos('${escapeHtml(item.id)}', this.value)">
-                                ${posOptions}
-                            </select>
-                            <span class="route-label" style="font-weight:600; text-transform:none;">of ${totalShown}${visIdx === 0 ? ' (First)' : visIdx === totalShown - 1 && totalShown > 1 ? ' (Last)' : ''}</span>
-                        </div>
-                        <div class="route-btns">
-                            <button type="button" class="route-move-btn" title="Move Up (Visit Earlier)" onclick="stepTargetOrder('${escapeHtml(item.id)}', -1)" ${visIdx === 0 ? 'disabled' : ''}>
-                                <i class="fa-solid fa-arrow-up"></i>
-                            </button>
-                            <button type="button" class="route-move-btn" title="Move Down (Visit Later)" onclick="stepTargetOrder('${escapeHtml(item.id)}', 1)" ${visIdx === totalShown - 1 ? 'disabled' : ''}>
-                                <i class="fa-solid fa-arrow-down"></i>
-                            </button>
-                        </div>
+                compactRouteHtml = `
+                    <div class="sum-route-ctrl" onclick="event.stopPropagation();">
+                        <select class="sum-stop-sel" aria-label="Stop position" onchange="moveTargetToPos('${escapeHtml(item.id)}', this.value)">
+                            ${posOptions}
+                        </select>
+                        <button type="button" class="sum-arrow-btn" title="Move Up" onclick="stepTargetOrder('${escapeHtml(item.id)}', -1)" ${visIdx === 0 ? 'disabled' : ''}>
+                            <i class="fa-solid fa-arrow-up"></i>
+                        </button>
+                        <button type="button" class="sum-arrow-btn" title="Move Down" onclick="stepTargetOrder('${escapeHtml(item.id)}', 1)" ${visIdx === totalShown - 1 ? 'disabled' : ''}>
+                            <i class="fa-solid fa-arrow-down"></i>
+                        </button>
                     </div>
                 `;
             }
 
             const card = document.createElement('div');
-            card.className = 'lead-card';
+            const isExpanded = expandedLeadIds.has(item.id);
+            card.className = 'lead-card' + (isExpanded ? ' expanded' : '');
             if (isRouteTab) {
                 card.draggable = true;
                 card.dataset.leadId = item.id;
@@ -1513,13 +1530,16 @@
             ` : '';
 
             let followUpBadgeHtml = '';
+            let slimDueChip = '';
             if (isActiveFollowUpStage(item.stage)) {
                 if (dueNow) {
                     const overLbl = (daysDiff !== null && daysDiff < 0) ? `OVERDUE ${Math.abs(daysDiff)}d` : 'DUE TODAY';
                     followUpBadgeHtml = `<span class="fu-pill fu-due">🔥 ${overLbl}</span>${inlineSnoozeHtml}`;
+                    slimDueChip = `<span class="due-dot">DUE</span>`;
                 } else if (item.followUpDate) {
                     const inLbl = (daysDiff !== null && daysDiff > 0) ? `in ${daysDiff}d` : '';
                     followUpBadgeHtml = `<span class="fu-pill fu-soon">⏳ ${escapeHtml(item.followUpDate)}${inLbl ? ' (' + inLbl + ')' : ''}</span>${inlineSnoozeHtml}`;
+                    if (daysDiff !== null && daysDiff > 0) slimDueChip = `<span class="due-dot" style="background:rgba(56,189,248,0.14);color:#7dd3fc;">${daysDiff}d</span>`;
                 }
             } else if (item.followUpDate) {
                 followUpBadgeHtml = `<span style="color:#f59e0b;">${escapeHtml(item.followUpDate)}</span>${inlineSnoozeHtml}`;
@@ -1556,26 +1576,39 @@
                     </div>
                 `;
 
+            const slimSubParts = [
+                `${item.city === 'Mumbai' ? '🏙️' : '🌴'} ${escapeHtml(item.area || item.city)}`,
+                item.contact ? escapeHtml(item.contact) : '',
+                item.phone ? escapeHtml(item.phone) : '',
+                (!isColdCard && hasPhone) ? (touches === 0 ? 'Uncontacted' : `Touch #${touches}`) : ''
+            ].filter(Boolean).join(' · ');
+
             card.innerHTML = `
-                ${routeBarHtml}
-                <div class="lead-head">
-                    <div style="min-width:0;">
-                        <div class="lead-title">${escapeHtml(item.name)}</div>
-                        <div class="lead-area">${item.city === 'Mumbai' ? '🏙️' : '🌴'} ${escapeHtml(item.city)} · ${escapeHtml(item.area || 'Cafe')}</div>
+                <div class="card-summary" onclick="toggleCardExpand('${escapeHtml(item.id)}', this.parentElement)">
+                    <div class="sum-left">
+                        ${compactRouteHtml}
+                        <div class="sum-info">
+                            <div class="sum-title">${escapeHtml(item.name)}</div>
+                            <div class="sum-sub">${slimSubParts}</div>
+                        </div>
                     </div>
-                    <span class="stage-select-pill" style="background:${st.bg}; color:${st.color}; border-color:${st.color}44; cursor:default;">${st.label}</span>
+                    <div class="sum-right">
+                        ${slimDueChip}
+                        <span class="stage-select-pill" style="background:${st.bg}; color:${st.color}; border-color:${st.color}44; padding:3px 7px; font-size:0.68rem;">${st.label}</span>
+                        <i class="fa-solid fa-chevron-down chev-icon"></i>
+                    </div>
                 </div>
 
-                ${stageControlHtml}
+                <div class="card-detail-drawer">
+                    ${stageControlHtml}
 
-                <div class="lead-meta">
-                    <div><strong style="color:#fff;">${escapeHtml(item.contact || 'Owner/Manager')}</strong>${item.phone ? ` · <span style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">${escapeHtml(item.phone)}</span>` : ''}${touchTagHtml}</div>
-                    ${followUpBadgeHtml ? `<div><strong style="color:#94a3b8;">Next:</strong> ${followUpBadgeHtml}</div>` : ''}
-                    ${item.bestTime ? `<div><strong style="color:#94a3b8;">Best Time:</strong> ${escapeHtml(item.bestTime)}</div>` : ''}
-                    ${item.notes ? `<div style="color:#94a3b8;">"${escapeHtml(item.notes)}"</div>` : ''}
-                </div>
+                    <div class="lead-meta">
+                        <div><strong style="color:#fff;">${escapeHtml(item.contact || 'Owner/Manager')}</strong>${item.phone ? ` · <span style="color:#38bdf8;font-family:'JetBrains Mono',monospace;">${escapeHtml(item.phone)}</span>` : ''}${touchTagHtml}</div>
+                        ${followUpBadgeHtml ? `<div><strong style="color:#94a3b8;">Next:</strong> ${followUpBadgeHtml}</div>` : ''}
+                        ${item.bestTime ? `<div><strong style="color:#94a3b8;">Best Time:</strong> ${escapeHtml(item.bestTime)}</div>` : ''}
+                        ${item.notes ? `<div style="color:#94a3b8;">"${escapeHtml(item.notes)}"</div>` : ''}
+                    </div>
 
-                <div class="card-footer">
                     <div class="lead-actions">
                         ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> Send Details</a>` : ''}
                         ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${openerText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}')" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.25);"><i class="fa-regular fa-comment-dots"></i> Quick Ping</a>` : ''}
@@ -1590,6 +1623,16 @@
             `;
             wrap.appendChild(card);
         });
+    }
+
+    function toggleCardExpand(leadId, cardEl) {
+        if (expandedLeadIds.has(leadId)) {
+            expandedLeadIds.delete(leadId);
+            if (cardEl) cardEl.classList.remove('expanded');
+        } else {
+            expandedLeadIds.add(leadId);
+            if (cardEl) cardEl.classList.add('expanded');
+        }
     }
 
     function buildDetailsMessage(item) {
