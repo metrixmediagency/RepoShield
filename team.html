@@ -712,21 +712,21 @@
             <img src="metrix_logo.jpg" alt="METRIX">
             <div>
                 <h2>METRIX Field CRM <span id="activeRoleBadge" style="font-size:0.72rem; background:rgba(212,175,55,0.16); color:var(--gold-light); padding:2px 8px; border-radius:99px; margin-left:6px;">Goa HQ</span></h2>
-                <div class="sync-pill"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span> <span id="syncStatusText">Live Cloud Sync Active</span> <span style="opacity:0.65;">· v2.7</span></div>
+                <div class="sync-pill"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span> <span id="syncStatusText">Live Cloud Sync Active</span> <span style="opacity:0.65;">· v2.8</span></div>
             </div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
             <button type="button" class="btn-outline" onclick="openAssignModal()"><i class="fa-solid fa-bullseye" style="color:var(--gold);"></i> Assign / Quotas</button>
             <button type="button" class="btn-gold" onclick="openLeadModal()"><i class="fa-solid fa-plus"></i> Log Cafe</button>
-            <button type="button" class="btn-outline" onclick="toggleRoleView()" title="Switch Rep View"><i class="fa-solid fa-repeat"></i> Switch City</button>
+            <button type="button" id="switchCityBtn" class="btn-outline" onclick="toggleRoleView()" title="Switch City Dashboard"><i class="fa-solid fa-repeat"></i> Switch City</button>
             <button type="button" class="btn-outline" onclick="logoutCRM()" style="color:#ef4444;"><i class="fa-solid fa-lock"></i></button>
         </div>
     </header>
 
     <div class="container">
-        <!-- DAILY PROGRESS BARS -->
+        <!-- DAILY PROGRESS BARS (ISOLATED PER ACTIVE CITY) -->
         <div class="quota-grid">
-            <div class="quota-card">
+            <div class="quota-card" id="mumbaiQuotaCard">
                 <div class="quota-top">
                     <div class="quota-city"><i class="fa-solid fa-city" style="color:#38bdf8;"></i> Mumbai · Shehzad (CMO)</div>
                     <div class="quota-num" id="mumbaiProgressText">0 / 10</div>
@@ -738,9 +738,9 @@
                 </div>
             </div>
 
-            <div class="quota-card">
+            <div class="quota-card" id="goaQuotaCard">
                 <div class="quota-top">
-                    <div class="quota-city"><i class="fa-solid fa-umbrella-beach" style="color:#d4af37;"></i> Goa Daily Target</div>
+                    <div class="quota-city"><i class="fa-solid fa-umbrella-beach" style="color:#d4af37;"></i> Goa · Sunny (CEO)</div>
                     <div class="quota-num" id="goaProgressText">0 / 5</div>
                 </div>
                 <div class="progress-track"><div class="progress-fill" id="goaProgressBar" style="width: 0%;"></div></div>
@@ -783,11 +783,10 @@
             </button>
         </div>
 
-        <!-- FILTERS -->
+        <!-- WORKSPACE SWITCHER & SEARCH -->
         <div class="filter-bar" id="filterBar">
-            <button type="button" class="filter-chip active" data-city="all" onclick="setCityFilter('all')">All Cities</button>
-            <button type="button" class="filter-chip" data-city="Mumbai" onclick="setCityFilter('Mumbai')">Mumbai</button>
-            <button type="button" class="filter-chip" data-city="Goa" onclick="setCityFilter('Goa')">Goa</button>
+            <button type="button" class="filter-chip" data-city="Goa" onclick="switchCityDashboard('Goa')">🌴 Goa Dashboard</button>
+            <button type="button" class="filter-chip" data-city="Mumbai" onclick="switchCityDashboard('Mumbai')">🏙️ Mumbai Dashboard</button>
             <select id="stageFilterSel" class="inp" onchange="renderCRM()" style="width: auto; padding: 6px 10px; font-size: 0.78rem;">
                 <option value="all">All Stages</option>
                 <option value="target">🎯 Target (Cold)</option>
@@ -978,9 +977,9 @@
     const TEAM_PASSKEY = 'metrix2026';
     const SUPABASE_URL = window.SUPABASE_URL || '';
     const SUPABASE_KEY = window.SUPABASE_ANON_KEY || '';
-    let loginRole = localStorage.getItem('metrix_crm_role') || 'Goa';
+    let loginRole = localStorage.getItem('metrix_crm_role') === 'Mumbai' ? 'Mumbai' : 'Goa';
     let activeTab = 'targets';
-    let cityFilter = 'all';
+    let cityFilter = loginRole;
     let coldSubfilter = 'all';
     let funnelSubfilter = 'all';
     let isModalOpen = false;
@@ -1073,17 +1072,26 @@
         location.reload();
     }
 
-    function toggleRoleView() {
-        loginRole = (loginRole === 'Goa') ? 'Mumbai' : 'Goa';
-        localStorage.setItem('metrix_crm_role', loginRole);
+    function switchCityDashboard(city) {
+        const nextCity = (city === 'Mumbai') ? 'Mumbai' : 'Goa';
+        loginRole = nextCity;
+        localStorage.setItem('metrix_crm_role', nextCity);
+        closeDetailModal();
         updateRoleHeader();
-        if (loginRole === 'Mumbai') setCityFilter('Mumbai');
-        else setCityFilter('all');
+        setCityFilter(nextCity);
+    }
+
+    function toggleRoleView() {
+        switchCityDashboard(loginRole === 'Goa' ? 'Mumbai' : 'Goa');
     }
 
     function updateRoleHeader() {
         const badge = document.getElementById('activeRoleBadge');
         if (badge) badge.textContent = loginRole === 'Mumbai' ? 'Shehzad · CMO & Sales Officer (Mumbai)' : 'Sunny · CEO & Founder (Goa)';
+        const btn = document.getElementById('switchCityBtn');
+        if (btn) btn.innerHTML = loginRole === 'Mumbai'
+            ? '<i class="fa-solid fa-repeat"></i> Goa Dashboard'
+            : '<i class="fa-solid fa-repeat"></i> Mumbai Dashboard';
     }
 
     function getSeedLeads() {
@@ -1240,8 +1248,8 @@
     }
 
     function setCityFilter(city) {
-        cityFilter = city;
-        document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-city') === city));
+        cityFilter = (city === 'Mumbai') ? 'Mumbai' : 'Goa';
+        document.querySelectorAll('.filter-chip').forEach(c => c.classList.toggle('active', c.getAttribute('data-city') === cityFilter));
         renderCRM();
     }
 
@@ -1305,7 +1313,8 @@
             });
         }
 
-        if (cityFilter !== 'all') list = list.filter(l => l.city === cityFilter);
+        const activeCity = (cityFilter === 'Mumbai') ? 'Mumbai' : 'Goa';
+        list = list.filter(l => l.city === activeCity);
         if (tabName === 'all') {
             const stFilter = document.getElementById('stageFilterSel')?.value || 'all';
             if (stFilter !== 'all') list = list.filter(l => l.stage === stFilter);
@@ -1378,7 +1387,13 @@
         const leads = crmState.leads || [];
         const quotas = crmState.quotas || { Mumbai: 10, Goa: 5 };
 
-        // City KPI progress bars
+        const activeCity = (cityFilter === 'Mumbai') ? 'Mumbai' : 'Goa';
+        const mumbaiCard = document.getElementById('mumbaiQuotaCard');
+        const goaCard = document.getElementById('goaQuotaCard');
+        if (mumbaiCard) mumbaiCard.style.display = (activeCity === 'Mumbai') ? 'block' : 'none';
+        if (goaCard) goaCard.style.display = (activeCity === 'Goa') ? 'block' : 'none';
+
+        // Active City KPI progress bar
         ['Mumbai', 'Goa'].forEach(city => {
             const cityLeads = leads.filter(l => l.city === city);
             const visitedToday = cityLeads.filter(l => l.visitedDate === today && l.stage !== 'target').length;
@@ -1394,8 +1409,8 @@
             document.getElementById(`${pre}NumbersCount`).textContent = `${gotNoToday} numbers today`;
         });
 
-        // Scoped Counters (strictly separated: Cold Targets vs Sales Funnel)
-        const scopedLeads = (cityFilter === 'all') ? leads : leads.filter(l => l.city === cityFilter);
+        // Scoped Counters (strictly isolated to active city: Cold Targets vs Sales Funnel)
+        const scopedLeads = leads.filter(l => l.city === activeCity);
         const coldList = scopedLeads.filter(l => COLD_STAGES.includes(l.stage));
         const funnelList = scopedLeads.filter(l => FUNNEL_STAGES.includes(l.stage));
         const gotNosToSend = coldList.filter(l => l.stage === 'out_number' || l.stage === 'number');
@@ -1412,20 +1427,18 @@
         document.getElementById('cntAll').textContent = scopedLeads.length;
 
         if (activeTab === 'report') {
-            const mVis = leads.filter(l => l.city === 'Mumbai' && l.visitedDate === today && l.stage !== 'target').length;
-            const mNum = leads.filter(l => l.city === 'Mumbai' && l.visitedDate === today && (l.phone || '').trim().length >= 8).length;
-            const gVis = leads.filter(l => l.city === 'Goa' && l.visitedDate === today && l.stage !== 'target').length;
-            const gNum = leads.filter(l => l.city === 'Goa' && l.visitedDate === today && (l.phone || '').trim().length >= 8).length;
+            const cVis = scopedLeads.filter(l => l.visitedDate === today && l.stage !== 'target').length;
+            const cNum = scopedLeads.filter(l => l.visitedDate === today && (l.phone || '').trim().length >= 8).length;
+            const cQuota = quotas[activeCity] || (activeCity === 'Mumbai' ? 10 : 5);
             document.getElementById('dailyReportText').value =
-                `METRIX FIELD REPORT (${today})\n` +
-                `-----------------------------\n` +
-                `MUMBAI: ${mVis}/${quotas.Mumbai || 10} Visited | ${mNum} Owner Nos. Captured Today\n` +
-                `GOA:    ${gVis}/${quotas.Goa || 5} Visited | ${gNum} Owner Nos. Captured Today\n\n` +
-                `SALES FUNNEL:\n` +
+                `METRIX FIELD REPORT — ${activeCity.toUpperCase()} (${today})\n` +
+                `------------------------------------------\n` +
+                `${activeCity.toUpperCase()}: ${cVis}/${cQuota} Visited | ${cNum} Owner Nos. Captured Today\n\n` +
+                `SALES FUNNEL (${activeCity.toUpperCase()}):\n` +
                 `- Cold Targets Left: ${coldList.length} (${gotNosToSend.length} Got No. waiting to send)\n` +
                 `- Active Sales Funnel: ${funnelList.length} (${dueNowList.length} Due Today)\n` +
-                `- Active 7-Day Trials: ${leads.filter(l => l.stage === 'trial').length}\n` +
-                `- Paid Clients: ${leads.filter(l => l.stage === 'paid').length}`;
+                `- Active 7-Day Trials: ${scopedLeads.filter(l => l.stage === 'trial').length}\n` +
+                `- Paid Clients: ${scopedLeads.filter(l => l.stage === 'paid').length}`;
             return;
         }
 
@@ -1971,6 +1984,7 @@
         isModalOpen = true;
         document.getElementById('qMumbai').value = crmState.quotas?.Mumbai || 10;
         document.getElementById('qGoa').value = crmState.quotas?.Goa || 5;
+        document.getElementById('bulkCity').value = (cityFilter === 'Mumbai') ? 'Mumbai' : 'Goa';
         document.getElementById('assignModal').classList.add('active');
     }
 
@@ -2017,8 +2031,7 @@
     function startCRMApp() {
         document.getElementById('authGate').style.display = 'none';
         document.getElementById('crmMain').style.display = 'block';
-        updateRoleHeader();
-        if (loginRole === 'Mumbai') setCityFilter('Mumbai');
+        switchCityDashboard(loginRole);
         setActiveTab(activeTab);
         loadCRM(false);
         if (pollTimer) clearInterval(pollTimer);
