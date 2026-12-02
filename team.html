@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>METRIX // Live Field Sales CRM (Goa &amp; Mumbai)</title>
     <link rel="icon" type="image/jpeg" href="metrix_logo.jpg">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -709,7 +712,7 @@
             <img src="metrix_logo.jpg" alt="METRIX">
             <div>
                 <h2>METRIX Field CRM <span id="activeRoleBadge" style="font-size:0.72rem; background:rgba(212,175,55,0.16); color:var(--gold-light); padding:2px 8px; border-radius:99px; margin-left:6px;">Goa HQ</span></h2>
-                <div class="sync-pill"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span> <span id="syncStatusText">Live Cloud Sync Active</span></div>
+                <div class="sync-pill"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span> <span id="syncStatusText">Live Cloud Sync Active</span> <span style="opacity:0.65;">· v2.7</span></div>
             </div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -1565,56 +1568,32 @@
         return Math.max(0, (item.touchCount || 0) - 1);
     }
 
-    function getSmartPingPlan(item) {
+    function getFuMessages(item) {
         const firstName = item.contact ? ' ' + item.contact.split(/\s+/)[0] : '';
         const rep = (item.city === 'Mumbai') ? 'Shehzad' : 'Sunny';
         const demoUrl = getLeadDemoUrl(item);
-        const step = getEffectiveFuStep(item);
-
-        if (item.stage === 'trial') {
-            return {
-                btnLabel: 'Quick Ping (Trial)',
-                nextDays: 3,
-                text: (
-                    `Hi${firstName}, ${rep} from *METRIX* — checking in on how our METRIX QR standees are performing on *${item.name}*'s tables so far.\n\n` +
-                    `Let me know when is a good time to share how many guest WhatsApps & Birthdays have been collected during the trial.`
-                )
-            };
-        }
-
-        if (step >= 2) {
-            return {
-                btnLabel: step >= 3 ? 'Quick Ping (3/3 ✓)' : 'Quick Ping (FU #3)',
-                nextDays: 0,
-                text: (
-                    `Hi${firstName}, ${rep} from *METRIX* — last message from me so I don't crowd your WhatsApp 🙂\n\n` +
-                    `Ads and delivery apps only rent attention — the day you stop paying, orders stop. Putting *our METRIX QR table standees* at *${item.name}* turns today's walk-ins into a *permanent WhatsApp database you own for life*, so you never start a slow month from zero again.\n\n` +
-                    `Whenever you want to put 3 free sample standees on your tables for a weekend and see real numbers come in, just reply *"Ready"* here.`
-                )
-            };
-        }
-
-        if (step === 1) {
-            return {
-                btnLabel: 'Quick Ping (FU #2)',
-                nextDays: 4,
-                text: (
-                    `Hey${firstName}, ${rep} from *METRIX* again — quick note on how *our METRIX QR table standees* stop *${item.name}* from losing high-bill repeat tables.\n\n` +
-                    `Right now, great guests walk out every week without leaving their *WhatsApp or Birthday*. Next month when it's their birthday, they book a 5–6 friend table at another cafe simply because you had no way to reach them.\n\n` +
-                    `*Our METRIX QR standees* grow your VIP Birthday & Guest list on autopilot — so those high-bill celebration tables come back to *${item.name}* first, with zero aggregator cuts or ad fees.\n\n` +
-                    `Here's your live phone preview: ${demoUrl} — shall we test 3 tables this weekend?`
-                )
-            };
-        }
 
         return {
-            btnLabel: 'Quick Ping (FU #1)',
-            nextDays: 3,
-            text: (
+            fu1: (
                 `Hi${firstName}, ${rep} from *METRIX* — reaching back out about placing *our METRIX QR table standees* at *${item.name}*.\n\n` +
                 `Most cafe owners face the same headache: weekends stay busy, *Mon–Wed tables sit half empty*, and Instagram ads keep burning cash on people who never walk in.\n\n` +
                 `*Our METRIX QR standees* automatically save walk-in guests' *WhatsApps & Birthdays* while they wait — once you have even 300–400 local guests saved, one 2-minute WhatsApp offer fills slow weekdays for *₹0 marketing cost*.\n\n` +
                 `Want me to drop 3 sample standees on your tables for a free weekend test?`
+            ),
+            fu2: (
+                `Hey${firstName}, ${rep} from *METRIX* again — quick note on how *our METRIX QR table standees* stop *${item.name}* from losing high-bill repeat tables.\n\n` +
+                `Right now, great guests walk out every week without leaving their *WhatsApp or Birthday*. Next month when it's their birthday, they book a 5–6 friend table at another cafe simply because you had no way to reach them.\n\n` +
+                `*Our METRIX QR standees* grow your VIP Birthday & Guest list on autopilot — so those high-bill celebration tables come back to *${item.name}* first, with zero aggregator cuts or ad fees.\n\n` +
+                `Here's your live phone preview: ${demoUrl} — shall we test 3 tables this weekend?`
+            ),
+            fu3: (
+                `Hi${firstName}, ${rep} from *METRIX* — last message from me so I don't crowd your WhatsApp 🙂\n\n` +
+                `Ads and delivery apps only rent attention — the day you stop paying, orders stop. Putting *our METRIX QR table standees* at *${item.name}* turns today's walk-ins into a *permanent WhatsApp database you own for life*, so you never start a slow month from zero again.\n\n` +
+                `Whenever you want to put 3 free sample standees on your tables for a weekend and see real numbers come in, just reply *"Ready"* here.`
+            ),
+            trial: (
+                `Hi${firstName}, ${rep} from *METRIX* — checking in on how our METRIX QR standees are performing on *${item.name}*'s tables so far.\n\n` +
+                `Let me know when is a good time to share how many guest WhatsApps & Birthdays have been collected during the trial.`
             )
         };
     }
@@ -1633,8 +1612,12 @@
         const briefUrl = `https://metrixmedia.agency/client_brief.html`;
         const demoUrl = getLeadDemoUrl(item);
         const detailsText = encodeURIComponent(buildDetailsMessage(item));
-        const pingPlan = getSmartPingPlan(item);
-        const pingText = encodeURIComponent(pingPlan.text);
+        const fuMsgs = getFuMessages(item);
+        const fu1Text = encodeURIComponent(fuMsgs.fu1);
+        const fu2Text = encodeURIComponent(fuMsgs.fu2);
+        const fu3Text = encodeURIComponent(fuMsgs.fu3);
+        const trialText = encodeURIComponent(fuMsgs.trial);
+        const doneStep = getEffectiveFuStep(item);
 
         const dueNow = isLeadDueToday(item, today);
         const daysDiff = item.followUpDate ? diffDaysISO(today, item.followUpDate) : null;
@@ -1654,8 +1637,8 @@
             } else if (item.followUpDate) {
                 const inLbl = (daysDiff !== null && daysDiff > 0) ? `in ${daysDiff}d` : '';
                 followUpBadgeHtml = `<span class="fu-pill fu-soon">⏳ ${escapeHtml(item.followUpDate)}${inLbl ? ' (' + inLbl + ')' : ''}</span>${inlineSnoozeHtml}`;
-            } else if (getEffectiveFuStep(item) >= 3) {
-                followUpBadgeHtml = `<span class="fu-pill fu-soon">✓ 3 Follow-Ups Complete</span>${inlineSnoozeHtml}`;
+            } else if (doneStep >= 3) {
+                followUpBadgeHtml = `<span class="fu-pill fu-soon">✓ 3 Follow-Ups Sent</span>${inlineSnoozeHtml}`;
             }
         } else if (item.followUpDate) {
             followUpBadgeHtml = `<span style="color:#f59e0b;">${escapeHtml(item.followUpDate)}</span>${inlineSnoozeHtml}`;
@@ -1718,8 +1701,11 @@
 
             <div class="lead-actions" style="padding-top:10px;">
                 ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${detailsText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}', 'details')" class="btn-outline" style="color:#25d366;border-color:rgba(37,211,102,0.45);background:rgba(37,211,102,0.08);"><i class="fa-brands fa-whatsapp"></i> Send Details</a>` : ''}
-                ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${pingText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}', 'ping')" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.35);background:rgba(37,211,102,0.05);"><i class="fa-regular fa-comment-dots"></i> ${escapeHtml(pingPlan.btnLabel)}</a>` : ''}
                 <button type="button" class="btn-outline" onclick="copyLeadWaDetails('${escapeHtml(item.id)}')" title="Copy Option A details to paste with standee photo"><i class="fa-regular fa-copy" style="color:#34d399;"></i> Copy WA</button>
+                ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${fu1Text}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}', 'fu1')" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.35);background:rgba(37,211,102,0.05);" title="FU #1: Empty Mon-Wed Tables (+3d next)">FU #1${doneStep >= 1 ? ' ✓' : ''}</a>` : ''}
+                ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${fu2Text}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}', 'fu2')" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.35);background:rgba(37,211,102,0.05);" title="FU #2: Birthday Tables + Demo Link (+4d next)">FU #2${doneStep >= 2 ? ' ✓' : ''}</a>` : ''}
+                ${waNumber ? `<a href="https://wa.me/${waNumber}?text=${fu3Text}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}', 'fu3')" class="btn-outline" style="color:#a7f3d0;border-color:rgba(37,211,102,0.35);background:rgba(37,211,102,0.05);" title="FU #3: Permanent Asset + Clean Close">FU #3${doneStep >= 3 ? ' ✓' : ''}</a>` : ''}
+                ${(waNumber && item.stage === 'trial') ? `<a href="https://wa.me/${waNumber}?text=${trialText}" target="_blank" onclick="onSendWhatsApp('${escapeHtml(item.id)}', 'trial')" class="btn-outline" style="color:#34d399;border-color:rgba(16,185,129,0.45);">Trial Check</a>` : ''}
                 ${digits ? `<a href="tel:${escapeHtml(item.phone)}" class="btn-outline"><i class="fa-solid fa-phone"></i> Call</a>` : ''}
                 <a href="${briefUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-file-pdf" style="color:#f59e0b;"></i> 5-Pg Brief</a>
                 <a href="${demoUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-mobile-screen" style="color:#38bdf8;"></i> Demo</a>
@@ -1788,30 +1774,27 @@
                 }
                 lead.visitedDate = lead.visitedDate || today;
 
-                if (mode === 'ping') {
-                    const prevStep = getEffectiveFuStep(lead);
-                    if (lead.stage === 'trial') {
-                        lead.followUpDate = addDaysISO(3);
-                        toastMsg = 'Trial check logged (+3d)';
-                    } else if (prevStep === 0) {
-                        lead.fuStep = 1;
-                        lead.followUpDate = addDaysISO(3);
-                        toastMsg = 'FU #1 sent · Next FU #2 in +3d';
-                    } else if (prevStep === 1) {
-                        lead.fuStep = 2;
-                        lead.followUpDate = addDaysISO(4);
-                        toastMsg = 'FU #2 sent · Final FU #3 in +4d';
-                    } else {
-                        lead.fuStep = 3;
-                        lead.followUpDate = '';
-                        toastMsg = 'Final FU #3 sent · Sequence complete';
-                    }
+                if (mode === 'trial') {
+                    lead.followUpDate = addDaysISO(3);
+                    toastMsg = 'Trial check opened · Next in +3d';
+                } else if (mode === 'fu1') {
+                    lead.fuStep = Math.max(lead.fuStep || 0, 1);
+                    lead.followUpDate = addDaysISO(3);
+                    toastMsg = 'FU #1 opened · Next FU #2 in +3d';
+                } else if (mode === 'fu2') {
+                    lead.fuStep = Math.max(lead.fuStep || 0, 2);
+                    lead.followUpDate = addDaysISO(4);
+                    toastMsg = 'FU #2 opened · Final FU #3 in +4d';
+                } else if (mode === 'fu3') {
+                    lead.fuStep = 3;
+                    lead.followUpDate = '';
+                    toastMsg = 'Final FU #3 opened · Sequence complete';
                 } else {
                     if (typeof lead.fuStep !== 'number') lead.fuStep = 0;
                     if (!lead.followUpDate || lead.followUpDate <= today) {
                         lead.followUpDate = addDaysISO(2);
                     }
-                    toastMsg = 'Details sent · Next FU #1 in +2d';
+                    toastMsg = 'Details opened · Next FU #1 in +2d';
                 }
                 lead.updatedAt = Date.now();
             }).then(() => {
