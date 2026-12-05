@@ -14,7 +14,7 @@
     const flyerText = urlParams.get('flyerText') || '';
     let bizEmail = urlParams.get('email') || 'owner@business.com';
     const rawCategory = urlParams.get('category') || 'dining';
-    const logoUrl = urlParams.get('logo') || '';
+    let logoUrl = urlParams.get('logo') || '';
     const font = urlParams.get('font') || 'Outfit';
     let webhookUrl = urlParams.get('webhook') || '';
     let ntfyTopic = urlParams.get('ntfy') || '';
@@ -427,19 +427,22 @@
 
     // Logo / Category Icon
     const logoContainer = document.getElementById('logo-container');
-    const categoryIcon = document.getElementById('category-icon');
-    if (logoUrl && logoContainer) {
-        const img = document.createElement('img');
-        img.src = logoUrl;
-        img.alt = `${bizName} Logo`;
-        img.onerror = () => {
-            logoContainer.innerHTML = `<i class="${currentProfile.tableIcon}"></i>`;
-        };
-        logoContainer.innerHTML = '';
-        logoContainer.appendChild(img);
-    } else if (categoryIcon) {
-        categoryIcon.className = currentProfile.tableIcon;
+    function renderPortalLogo(srcUrl) {
+        if (!logoContainer) return;
+        if (srcUrl && srcUrl.trim()) {
+            const img = document.createElement('img');
+            img.src = srcUrl.trim();
+            img.alt = `${bizName} Logo`;
+            img.onerror = () => {
+                logoContainer.innerHTML = `<i class="${currentProfile.tableIcon}" id="category-icon"></i>`;
+            };
+            logoContainer.innerHTML = '';
+            logoContainer.appendChild(img);
+        } else {
+            logoContainer.innerHTML = `<i class="${currentProfile.tableIcon}" id="category-icon"></i>`;
+        }
     }
+    renderPortalLogo(logoUrl);
 
     // Hub Screen Action Card 1: VIP Club & Returning Guest Recognition
     function getVipStorageKey() {
@@ -555,6 +558,10 @@
                     if (el) el.textContent = bizName;
                 }
                 if (cfg.email) bizEmail = cfg.email;
+                if (typeof cfg.logo === 'string' && cfg.logo.trim()) {
+                    logoUrl = cfg.logo.trim();
+                    renderPortalLogo(logoUrl);
+                }
                 if (cfg.gmbUrl) gmbUrl = cfg.gmbUrl;
                 if (cfg.menuUrl) menuUrl = cfg.menuUrl;
                 if (cfg.ntfyTopic) ntfyTopic = cfg.ntfyTopic;

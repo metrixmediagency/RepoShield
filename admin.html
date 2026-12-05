@@ -822,19 +822,37 @@
 
             <input type="hidden" id="overrideVenueId">
 
-            <div class="form-group">
-                <label>Venue Display Name</label>
-                <div class="form-input-wrap">
-                    <i class="fa-solid fa-store"></i>
-                    <input type="text" id="overrideBizName" class="form-control" required>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Venue Display Name</label>
+                    <div class="form-input-wrap">
+                        <i class="fa-solid fa-store"></i>
+                        <input type="text" id="overrideBizName" class="form-control" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Owner Login Email</label>
+                    <div class="form-input-wrap">
+                        <i class="fa-solid fa-envelope"></i>
+                        <input type="email" id="overrideEmail" class="form-control" placeholder="owner@venue.com">
+                    </div>
                 </div>
             </div>
 
-            <div class="form-group">
-                <label>Floor WhatsApp Alert Number</label>
-                <div class="form-input-wrap">
-                    <i class="fa-brands fa-whatsapp" style="color: #25d366;"></i>
-                    <input type="tel" id="overrideWhatsapp" class="form-control" placeholder="+971 50 123 4567" required>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div class="form-group">
+                    <label>Floor WhatsApp Alert Number</label>
+                    <div class="form-input-wrap">
+                        <i class="fa-brands fa-whatsapp" style="color: #25d366;"></i>
+                        <input type="tel" id="overrideWhatsapp" class="form-control" placeholder="+971 50 123 4567" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Phone Portal Logo URL (Optional)</label>
+                    <div class="form-input-wrap">
+                        <i class="fa-solid fa-image" style="color: var(--gold-primary);"></i>
+                        <input type="url" id="overrideLogo" class="form-control" placeholder="https://.../logo.png">
+                    </div>
                 </div>
             </div>
 
@@ -1219,7 +1237,9 @@
             document.getElementById('overrideVenueId').value = venue.id;
             document.getElementById('overrideModalTitle').textContent = `Manage Venue & Tier: ${venue.venueName}`;
             document.getElementById('overrideBizName').value = venue.venueName || venue.name || '';
+            document.getElementById('overrideEmail').value = venue.email || '';
             document.getElementById('overrideWhatsapp').value = venue.whatsapp || venue.phone || '';
+            document.getElementById('overrideLogo').value = venue.logo || '';
             document.getElementById('overrideGoogleReview').value = venue.gmbUrl || venue.destination || '';
             document.getElementById('overrideMenuUrl').value = venue.menuUrl || '';
             document.getElementById('overrideTier').value = venue.tier || 'starter';
@@ -1246,7 +1266,9 @@
             const venueId = document.getElementById('overrideVenueId').value;
             const existing = masterCloudVenues.find(v => v.id === venueId) || { id: venueId };
             const biz = document.getElementById('overrideBizName').value.trim();
+            const email = document.getElementById('overrideEmail').value.trim().toLowerCase() || existing.email || '';
             const wa = document.getElementById('overrideWhatsapp').value.trim();
+            const logo = document.getElementById('overrideLogo').value.trim();
             const gmb = document.getElementById('overrideGoogleReview').value.trim();
             const menu = document.getElementById('overrideMenuUrl').value.trim();
             const tier = document.getElementById('overrideTier').value;
@@ -1271,7 +1293,9 @@
                 ...existing,
                 id: venueId,
                 name: biz,
+                email,
                 whatsapp: wa,
+                logo,
                 gmbUrl: gmb,
                 destination: gmb,
                 menuUrl: menu,
