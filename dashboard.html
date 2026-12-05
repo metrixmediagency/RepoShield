@@ -1074,9 +1074,9 @@
                         <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Download bespoke 300 DPI vector PDF assets engineered for 100mm × 155mm acrylic standees.</p>
                     </div>
                     <div>
-                        <a href="/flyer.html" target="_blank" class="btn-gold">
+                        <button type="button" onclick="openVenuePrintStudio(false)" class="btn-gold">
                             <i class="fa-solid fa-print"></i> Launch Print Studio (100mm × 155mm)
-                        </a>
+                        </button>
                     </div>
                 </div>
 
@@ -1096,12 +1096,13 @@
                                 <input type="number" id="genTableNumber" value="1" min="1" max="100" style="width: 90px; background: #0d131f; border: 1px solid var(--border-subtle); color: #fff; padding: 8px 10px; border-radius: 6px;">
                                 <input type="text" id="genTableUrlOutput" readonly style="flex: 1; min-width: 180px; background: #0d131f; border: 1px solid var(--border-subtle); color: #38bdf8; font-family: var(--font-mono); font-size: 0.78rem; padding: 8px 10px; border-radius: 6px;">
                                 <button type="button" class="btn-outline" onclick="copyGeneratedTableLink()"><i class="fa-solid fa-copy"></i> Copy</button>
+                                <button type="button" class="btn-outline" onclick="openVenuePrintStudio(true)" style="border-color: rgba(212,175,55,0.45); color: var(--gold-primary);"><i class="fa-solid fa-print"></i> Print Table</button>
                             </div>
                         </div>
 
-                        <a href="/flyer.html" target="_blank" class="btn-gold" style="width: 100%; justify-content: center; padding: 14px;">
+                        <button type="button" onclick="openVenuePrintStudio(false)" class="btn-gold" style="width: 100%; justify-content: center; padding: 14px;">
                             <i class="fa-solid fa-print"></i> Open Standee Print Studio
-                        </a>
+                        </button>
                     </div>
                 </div>
             </div>
@@ -1569,6 +1570,28 @@
         function copyGeneratedTableLink() {
             const val = document.getElementById('genTableUrlOutput')?.value;
             if (val) navigator.clipboard.writeText(val).then(() => showToast('Table QR link copied!'));
+        }
+
+        function openVenuePrintStudio(withTable = false) {
+            if (!currentUser) {
+                window.open('/flyer.html', '_blank');
+                return;
+            }
+            const cfg = currentUser.cloudConfig || {};
+            const params = new URLSearchParams();
+            params.set('id', currentUser.id);
+            params.set('name', currentUser.venueName || cfg.name || 'Venue');
+            params.set('category', cfg.type || cfg.category || 'dining');
+            if (cfg.flyerBg) params.set('flyerBg', cfg.flyerBg);
+            if (cfg.flyerAccent) params.set('flyerAccent', cfg.flyerAccent);
+            if (cfg.flyerText) params.set('flyerText', cfg.flyerText);
+            if (cfg.logo) params.set('logo', cfg.logo);
+            if (cfg.font) params.set('font', cfg.font);
+            if (withTable) {
+                const tableNum = document.getElementById('genTableNumber')?.value || 1;
+                params.set('table', `Table ${String(tableNum).padStart(2, '0')}`);
+            }
+            window.open(`/flyer.html?${params.toString()}`, '_blank');
         }
 
         function loadAuthenticatedApp(user) {
