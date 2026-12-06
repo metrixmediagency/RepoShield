@@ -501,9 +501,14 @@
         const menuText = document.getElementById('hub-menu-text');
         const menuIcon = document.getElementById('hub-menu-icon');
 
+        const hasRealGmb = Boolean(gmbUrl && gmbUrl.trim() && gmbUrl.trim() !== '#');
         if (gmbLink) {
-            gmbLink.style.display = 'none';
-            if (gmbUrl) gmbLink.href = gmbUrl;
+            if (hasRealGmb) {
+                gmbLink.href = gmbUrl.trim();
+                gmbLink.style.display = 'flex';
+            } else {
+                gmbLink.style.display = 'none';
+            }
         }
 
         if (menuLink) {
@@ -528,7 +533,7 @@
             wifiBtn.style.display = venueFeatures.wifi !== false ? 'flex' : 'none';
         }
         if (quickWrap) {
-            const showAny = (venueFeatures.menu !== false) || (venueFeatures.wifi !== false);
+            const showAny = hasRealGmb || (venueFeatures.menu !== false) || (venueFeatures.wifi !== false);
             quickWrap.style.display = showAny ? 'flex' : 'none';
         }
 

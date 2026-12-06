@@ -181,8 +181,8 @@ window.MetrixCloud = {
         try {
             let queryPath = '';
             if (id) queryPath = `campaigns?id=eq.${encodeURIComponent(id)}&limit=1`;
-            else if (email) queryPath = `campaigns?email=ilike.${encodeURIComponent(email.trim())}&limit=1`;
-            else if (name) queryPath = `campaigns?name=ilike.${encodeURIComponent(name.trim())}&limit=1`;
+            else if (email) queryPath = `campaigns?email=ilike.${encodeURIComponent(email.trim())}&order=id.desc&limit=1`;
+            else if (name) queryPath = `campaigns?name=ilike.${encodeURIComponent(name.trim())}&order=id.desc&limit=1`;
             else return null;
 
             const data = await sbFetch(queryPath);

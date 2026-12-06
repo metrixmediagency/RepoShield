@@ -3,6 +3,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
     <title>METRIX // Client Venue Cockpit &amp; VIP Vault</title>
     <link rel="icon" type="image/jpeg" href="/metrix_logo.jpg">
     <!-- Typography & Icons -->
@@ -1118,8 +1121,8 @@
                 <p style="color: var(--text-muted); max-width: 580px; margin: 0 auto 24px; font-size: 0.92rem; line-height: 1.6;">
                     Turn your captured VIP diner list into automated repeat revenue: <strong>Upcoming Birthday Radar</strong>, <strong>1-Click WhatsApp VIP Broadcasts</strong>, <strong>Post-Meal Google Review Pings</strong>, and <strong>Digital VIP Stamp Cards</strong>.
                 </p>
-                <a href="https://wa.me/919999999999?text=Hi%20Sunny%2C%20I%20would%20like%20to%20upgrade%20our%20venue%20to%20METRIX%20Tier%202%20Growth!" target="_blank" class="btn-gold" style="padding: 13px 26px; font-size: 0.95rem;">
-                    <i class="fa-brands fa-whatsapp"></i> Request Upgrade to Tier 2 (₹4,500/mo)
+                <a href="mailto:billing@metrixmedia.agency?subject=Upgrade%20Request%20%E2%80%94%20Tier%202%20Growth" class="btn-gold" style="padding: 13px 26px; font-size: 0.95rem;">
+                    <i class="fa-solid fa-envelope"></i> Request Upgrade to Tier 2 (₹4,500/mo)
                 </a>
             </div>
             <div class="panel-box" id="growthUnlockedContent" style="display: none;">
@@ -1138,8 +1141,8 @@
                 <p style="color: var(--text-muted); max-width: 580px; margin: 0 auto 24px; font-size: 0.92rem; line-height: 1.6;">
                     Stop paying 25–30% aggregator commissions. Launch your own branded <strong>Direct Menu &amp; Ordering Cart</strong> inside every guest's WhatsApp &amp; tabletop portal with instant UPI settlement.
                 </p>
-                <a href="https://wa.me/919999999999?text=Hi%20Sunny%2C%20I%20would%20like%20to%20upgrade%20our%20venue%20to%20METRIX%20Tier%203%20Pro!" target="_blank" class="btn-gold" style="padding: 13px 26px; font-size: 0.95rem;">
-                    <i class="fa-brands fa-whatsapp"></i> Request Upgrade to Tier 3 (₹7,500/mo)
+                <a href="mailto:billing@metrixmedia.agency?subject=Upgrade%20Request%20%E2%80%94%20Tier%203%20Pro" class="btn-gold" style="padding: 13px 26px; font-size: 0.95rem;">
+                    <i class="fa-solid fa-envelope"></i> Request Upgrade to Tier 3 (₹7,500/mo)
                 </a>
             </div>
             <div class="panel-box" id="proUnlockedContent" style="display: none;">
@@ -1404,11 +1407,18 @@
                 return;
             }
 
-            // Check if already registered
+            // Check if already registered (cloud + local)
             let accounts = JSON.parse(localStorage.getItem('metrix_registered_venues')) || [];
             if (accounts.some(a => a.email.toLowerCase() === email)) {
                 showAlert("An account with this email already exists. Please Sign In.");
                 return;
+            }
+            if (window.MetrixCloud) {
+                const existingCloud = await window.MetrixCloud.getVenueConfig({ email });
+                if (existingCloud) {
+                    showAlert("A cloud venue account with this email already exists. Please Sign In.");
+                    return;
+                }
             }
 
             const newId = Date.now().toString();
@@ -1772,6 +1782,10 @@
             }
         }
 
+        function escapeHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
         function renderLiveRadar(alerts) {
             const grid = document.getElementById('radarAlertsGrid');
             const emptyState = document.getElementById('radarEmptyState');
@@ -1802,8 +1816,8 @@
                             <span style="font-size:0.72rem; font-weight:800; color:${borderColor}; letter-spacing:0.5px;">${pillText}</span>
                             <span style="font-size:0.75rem; color:var(--text-muted); font-family:var(--font-mono);">${timeAgoText(a.timestamp)}</span>
                         </div>
-                        <div style="font-size:1.15rem; font-weight:800; color:#fff;">${a.guestName}</div>
-                        <div style="font-size:0.9rem; color:#e2e8f0; background:rgba(0,0,0,0.28); padding:10px 12px; border-radius:8px; line-height:1.45;">${a.message}</div>
+                        <div style="font-size:1.15rem; font-weight:800; color:#fff;">${escapeHtml(a.guestName)}</div>
+                        <div style="font-size:0.9rem; color:#e2e8f0; background:rgba(0,0,0,0.28); padding:10px 12px; border-radius:8px; line-height:1.45;">${escapeHtml(a.message)}</div>
                         <div style="display:flex; gap:8px; margin-top:4px;">
                             <button type="button" class="btn-gold" style="flex:1; justify-content:center; padding:8px 12px; font-size:0.82rem;" onclick="resolveAlert('${a.key.replace(/'/g, "\\'")}')">
                                 <i class="fa-solid fa-check"></i> Mark Attended
@@ -2019,11 +2033,11 @@
                     : '';
                 const row = document.createElement('tr');
                 row.innerHTML = `
-                    <td><div style="font-weight: 700; color: #fff;"><i class="fa-solid fa-user-circle" style="color: var(--gold-primary); margin-right: 6px;"></i>${item.name}</div></td>
-                    <td><a href="https://wa.me/${item.phone.replace(/[^0-9]/g, '')}" target="_blank" style="color: #38bdf8; text-decoration: none; font-family: var(--font-mono); font-size: 0.85rem;"><i class="fa-brands fa-whatsapp" style="color: #25d366; margin-right: 4px;"></i>${item.phone}</a></td>
-                    <td><span style="font-family: var(--font-mono); font-size: 0.85rem;">${item.dob}</span>${celPill}</td>
-                    <td><span style="font-size: 0.8rem; color: var(--text-muted);">${item.date}</span></td>
-                    <td><span style="font-weight: 700; color: ${item.isRepeat ? '#f59e0b' : '#10b981'};">${item.status}</span></td>
+                    <td><div style="font-weight: 700; color: #fff;"><i class="fa-solid fa-user-circle" style="color: var(--gold-primary); margin-right: 6px;"></i>${escapeHtml(item.name)}</div></td>
+                    <td><a href="https://wa.me/${escapeHtml(item.phone.replace(/[^0-9]/g, ''))}" target="_blank" style="color: #38bdf8; text-decoration: none; font-family: var(--font-mono); font-size: 0.85rem;"><i class="fa-brands fa-whatsapp" style="color: #25d366; margin-right: 4px;"></i>${escapeHtml(item.phone)}</a></td>
+                    <td><span style="font-family: var(--font-mono); font-size: 0.85rem;">${escapeHtml(item.dob)}</span>${celPill}</td>
+                    <td><span style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(item.date)}</span></td>
+                    <td><span style="font-weight: 700; color: ${item.isRepeat ? '#f59e0b' : '#10b981'};">${escapeHtml(item.status)}</span></td>
                 `;
                 tbody.appendChild(row);
             });
