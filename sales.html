@@ -3349,7 +3349,7 @@ Happy to send over your venue's bespoke 300 DPI vector tabletop assets today so 
                 btn.addEventListener('click', function() {
                     segmentBtns.forEach(b => b.classList.remove('active'));
                     this.classList.add('active');
-                    currentCampaignType = this.getAttribute('data-type');
+                    currentCampaignType = this.getAttribute('data-type'); setTimeout(() => { if (typeof updateSimulators === 'function') updateSimulators(); }, 0);
                     
                     const categorySelect = document.getElementById('biz-category');
 
@@ -3359,6 +3359,10 @@ Happy to send over your venue's bespoke 300 DPI vector tabletop assets today so 
                         destLabel.innerText = "Target Google Maps / Review URL";
                         destIcon.className = "fa-brands fa-google input-icon";
                         if (destTip) destTip.innerHTML = '<i class="fa-solid fa-circle-info"></i> Paste their direct Google Review prompt link.';
+                        const hlEl = document.getElementById('flyer-headline'); const subEl = document.getElementById('flyer-sub'); const ftEl = document.getElementById('flyer-footer');
+                        if (hlEl && (hlEl.value === 'Scan for 20% Off Direct!' || hlEl.value === 'Activate Your Warranty')) hlEl.value = 'How was your experience today?';
+                        if (subEl && (subEl.value.includes('aggregator') || subEl.value.includes('warranty'))) subEl.value = 'Scan to share your feedback and unlock VIP privileges.';
+                        if (ftEl && ftEl.value === 'Scan before tossing your bag') ftEl.value = 'Help us serve you better!';
                         
                         if (categorySelect) {
                             categorySelect.innerHTML = `
@@ -3376,6 +3380,9 @@ Happy to send over your venue's bespoke 300 DPI vector tabletop assets today so 
                         destLabel.innerText = "Target Product / Trustpilot URL";
                         destIcon.className = "fa-solid fa-cart-shopping input-icon";
                         if (destTip) destTip.innerHTML = '<i class="fa-solid fa-circle-info"></i> Paste their Trustpilot or specific product review page link.';
+                        const hlEl = document.getElementById('flyer-headline'); const subEl = document.getElementById('flyer-sub');
+                        if (hlEl && (hlEl.value === 'How was your experience today?' || hlEl.value === 'Scan for 20% Off Direct!')) hlEl.value = 'Activate Your Warranty';
+                        if (subEl) subEl.value = 'Scan to register warranty & unlock VIP perks!';
                         
                         if (categorySelect) {
                             categorySelect.innerHTML = `
@@ -3393,6 +3400,10 @@ Happy to send over your venue's bespoke 300 DPI vector tabletop assets today so 
                         destLabel.innerText = "Target Zomato / Swiggy URL";
                         destIcon.className = "fa-solid fa-motorcycle input-icon";
                         if (destTip) destTip.innerHTML = '<i class="fa-solid fa-circle-info"></i> Paste their direct Zomato or Swiggy restaurant link.';
+                        const hlEl = document.getElementById('flyer-headline'); const subEl = document.getElementById('flyer-sub'); const ftEl = document.getElementById('flyer-footer');
+                        if (hlEl && (hlEl.value === 'How was your experience today?' || hlEl.value === 'Activate Your Warranty')) hlEl.value = 'Scan for 20% Off Direct!';
+                        if (subEl && subEl.value.includes('feedback')) subEl.value = 'Unlock VIP perks & reorder direct — zero aggregator markups.';
+                        if (ftEl && ftEl.value === 'Help us serve you better!') ftEl.value = 'Scan before tossing your bag';
                         
                         if (categorySelect) {
                             categorySelect.innerHTML = `
@@ -3564,7 +3575,7 @@ Your In-Store Tabletop Cockpit is now LIVE (${tierLabel}):
 📲 Live Standee Link: ${origin}/live.html?id=${newVenue.id}
 🔔 Instant Phone Push Topic (ntfy app): ${newVenue.ntfyTopic}`;
 
-                        document.getElementById('cloud-creds-text').textContent = credsSummary; const pf = document.getElementById('btn-cloud-print-flyer'); if (pf) pf.href = `flyer.html?v=6.4&id=${encodeURIComponent(newVenue.id)}&name=${encodeURIComponent(newVenue.name)}&flyerBg=${encodeURIComponent(newVenue.flyerBg || '#0a0a0a')}&flyerAccent=${encodeURIComponent(newVenue.flyerAccent || '#d4af37')}&flyerText=${encodeURIComponent(newVenue.flyerText || '#ffffff')}`; const inF = document.getElementById('inline-link-flyer'); if (inF && pf) inF.href = pf.href;
+                        document.getElementById('cloud-creds-text').textContent = credsSummary; const pf = document.getElementById('btn-cloud-print-flyer'); if (pf) pf.href = `flyer.html?v=6.4&id=${encodeURIComponent(newVenue.id)}&name=${encodeURIComponent(newVenue.name)}&type=${encodeURIComponent(currentCampaignType)}&flyerBg=${encodeURIComponent(newVenue.flyerBg || '#0a0a0a')}&flyerAccent=${encodeURIComponent(newVenue.flyerAccent || '#d4af37')}&flyerText=${encodeURIComponent(newVenue.flyerText || '#ffffff')}`; const inF = document.getElementById('inline-link-flyer'); if (inF && pf) inF.href = pf.href;
                         document.getElementById('cloud-onboard-modal').style.display = 'flex';
                         showToastNotification(`"${newVenue.name}" onboarded on ${tierLabel}!`);
 
@@ -3902,7 +3913,7 @@ Your In-Store Tabletop Cockpit is now LIVE (${tierLabel}):
                 if (webhook) {
                     demoPortalUrl += `&webhook=${encodeURIComponent(webhook)}`;
                 }
-                const demoFlyerUrl = `flyer.html?v=6.4&id=${window.currentCampaignId}&name=${encodeURIComponent(bizName)}&portalUrl=${encodeURIComponent(demoPortalUrl)}&color=${encodeURIComponent(color)}&category=${encodeURIComponent(category)}&font=${encodeURIComponent(font)}&theme=${encodeURIComponent(theme)}&qrDot=${encodeURIComponent(qrDot)}&qrCorner=${encodeURIComponent(qrCorner)}&flyerHeadline=${encodeURIComponent(flyerHeadline)}&flyerSub=${encodeURIComponent(flyerSub)}&flyerFooter=${encodeURIComponent(flyerFooter)}&flyerTextStyle=${encodeURIComponent(flyerTextStyle)}&validity=${encodeURIComponent(validity)}&flyerBg=${encodeURIComponent(flyerBg)}&flyerAccent=${encodeURIComponent(flyerAccent)}&flyerText=${encodeURIComponent(flyerText)}`;
+                const demoFlyerUrl = `flyer.html?v=6.4&id=${window.currentCampaignId}&name=${encodeURIComponent(bizName)}&type=${encodeURIComponent(currentCampaignType)}&portalUrl=${encodeURIComponent(demoPortalUrl)}&color=${encodeURIComponent(color)}&category=${encodeURIComponent(category)}&font=${encodeURIComponent(font)}&theme=${encodeURIComponent(theme)}&qrDot=${encodeURIComponent(qrDot)}&qrCorner=${encodeURIComponent(qrCorner)}&flyerHeadline=${encodeURIComponent(flyerHeadline)}&flyerSub=${encodeURIComponent(flyerSub)}&flyerFooter=${encodeURIComponent(flyerFooter)}&flyerTextStyle=${encodeURIComponent(flyerTextStyle)}&validity=${encodeURIComponent(validity)}&flyerBg=${encodeURIComponent(flyerBg)}&flyerAccent=${encodeURIComponent(flyerAccent)}&flyerText=${encodeURIComponent(flyerText)}`;
                 const demoLandingUrl = `demo.html?name=${encodeURIComponent(bizName)}&color=${encodeURIComponent(color)}&category=${encodeURIComponent(category)}&font=${encodeURIComponent(font)}&qrDot=${encodeURIComponent(qrDot)}&qrCorner=${encodeURIComponent(qrCorner)}&portalUrl=${encodeURIComponent(demoPortalUrl)}&flyerHeadline=${encodeURIComponent(flyerHeadline)}&flyerSub=${encodeURIComponent(flyerSub)}&flyerFooter=${encodeURIComponent(flyerFooter)}&validity=${encodeURIComponent(validity)}&flyerBg=${encodeURIComponent(flyerBg)}&flyerAccent=${encodeURIComponent(flyerAccent)}&flyerText=${encodeURIComponent(flyerText)}`;
 
                 const iframe1 = document.getElementById('mobile-live-flyer');
