@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MetrixMedia | Client Onboarding</title>
+    <title>METRIX | Client Onboarding</title>
     
     <!-- Google Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
@@ -337,6 +337,7 @@
         </div>
     </div>
 
+    <script src="supabase_config.js"></script>
     <script>
         // File Upload UI Update
         const fileInput = document.getElementById('ob-logo');
@@ -389,25 +390,69 @@
             colorHex.innerText = e.target.value.toUpperCase();
         });
 
-        // Form Submit Simulation
+        // Form Submit -> Persist onboarding details & logo filename to Supabase
         const form = document.getElementById('onboarding-form');
         const formContainer = document.getElementById('onboarding-form-container');
         const successScreen = document.getElementById('success-screen');
         const submitBtn = document.getElementById('submit-btn');
 
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
             e.preventDefault();
-            
-            // Simulate processing
             const originalText = submitBtn.innerHTML;
-            submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Transmitting...';
+            submitBtn.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin"></i> Saving Onboarding Details...';
             submitBtn.disabled = true;
 
-            setTimeout(() => {
+            const venueName = document.getElementById('ob-name').value.trim();
+            const platform = document.getElementById('ob-platform').value;
+            const targetUrl = document.getElementById('ob-url').value.trim();
+            const accentColor = document.getElementById('ob-color').value;
+            const manager = document.getElementById('ob-manager').value.trim();
+            const phone = document.getElementById('ob-phone').value.trim();
+            const address = document.getElementById('ob-address').value.trim();
+            const logoFileName = fileInput.files && fileInput.files[0] ? fileInput.files[0].name : '';
+
+            try {
+                const sbUrl = window.SUPABASE_URL || '';
+                const sbKey = window.SUPABASE_ANON_KEY || '';
+                if (sbUrl && sbKey) {
+                    await fetch(`${sbUrl}/rest/v1/feedback`, {
+                        method: 'POST',
+                        headers: {
+                            'apikey': sbKey,
+                            'Authorization': `Bearer ${sbKey}`,
+                            'Content-Type': 'application/json',
+                            'Prefer': 'return=minimal'
+                        },
+                        body: JSON.stringify({
+                            business_name: '__METRIX_ONBOARDING__',
+                            business_email: 'support@metrixmedia.agency',
+                            rating: 5,
+                            client_name: `${venueName} (${manager})`,
+                            client_phone: phone,
+                            client_dob: platform,
+                            client_message: JSON.stringify({
+                                venueName,
+                                platform,
+                                targetUrl,
+                                accentColor,
+                                manager,
+                                phone,
+                                address,
+                                logoFileName
+                            }),
+                            submitted_at: new Date().toISOString()
+                        })
+                    });
+                }
                 formContainer.style.display = 'none';
                 successScreen.style.display = 'block';
                 window.scrollTo(0, 0);
-            }, 1500);
+            } catch (err) {
+                console.error('Onboarding submit error:', err);
+                alert('Could not save onboarding right now. Please retry or message support@metrixmedia.agency.');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
         });
     </script>
 </body>

@@ -525,7 +525,7 @@
                             <li style="margin-bottom: 12px; color: #cbd5e1; font-size: 0.95rem;"><i class="fa-solid fa-circle-check" style="color: #d4af37; margin-right: 8px;"></i> <strong>Instant Floor WhatsApp Alert Gateway (&lt;3s speed)</strong></li>
                             <li style="margin-bottom: 12px; color: #cbd5e1; font-size: 0.95rem;"><i class="fa-solid fa-circle-check" style="color: #d4af37; margin-right: 8px;"></i> <strong>VIP Guest Loyalty &amp; Birthday Capture Engine</strong></li>
                             <li style="margin-bottom: 12px; color: #cbd5e1; font-size: 0.95rem;"><i class="fa-solid fa-circle-check" style="color: #d4af37; margin-right: 8px;"></i> <strong>Direct 5-Star Google Review Acceleration</strong></li>
-                            <li style="margin-bottom: 12px; color: #cbd5e1; font-size: 0.95rem;"><i class="fa-solid fa-circle-check" style="color: #d4af37; margin-right: 8px;"></i> <strong>Sovereign VIP Data Vault (100% Owned, 1-Click CSV Export)</strong></li>
+                            <li style="margin-bottom: 12px; color: #cbd5e1; font-size: 0.95rem;"><i class="fa-solid fa-circle-check" style="color: #d4af37; margin-right: 8px;"></i> <strong>Sovereign VIP Data Vault (100% Owned First-Party Data)</strong></li>
                             <li style="margin-bottom: 12px; color: #cbd5e1; font-size: 0.95rem;"><i class="fa-solid fa-circle-check" style="color: #d4af37; margin-right: 8px;"></i> <strong>Dynamic Cloud QR Routing &amp; Menu Architecture</strong></li>
                             <li style="margin-bottom: 12px; color: #cbd5e1; font-size: 0.95rem;"><i class="fa-solid fa-circle-check" style="color: #d4af37; margin-right: 8px;"></i> <strong>7-Day Risk-Free In-Store Pilot</strong></li>
                         </ul>
@@ -632,7 +632,7 @@
                         <span class="qa-sign"></span>
                     </summary>
                     <div class="fx-qa__content">
-                        <p>You own 100% of the customer data. Every customer name, WhatsApp number, and birthday captured at your tables belongs exclusively to your venue. You can export your full database via CSV with a single click at any time.</p>
+                        <p>You own 100% of the customer data. Every customer name, WhatsApp number, and birthday captured at your tables belongs exclusively to your venue inside your live VIP Vault, and full records are always yours upon request.</p>
                     </div>
                 </details>
             </div>
@@ -733,6 +733,7 @@
     </div>
 
     <!-- SCRIPTS -->
+    <script src="supabase_config.js"></script>
     <script>
         // 1. Mobile Menu Burger Navigation Toggle
         const burgerBtn = document.getElementById('fxBurgerBtn');
@@ -829,20 +830,63 @@
             }
         });
 
-        // Form Submission Event Handler
+        // Form Submission Event Handler (Persists Pilot Inquiries to Supabase)
         const auditForm = document.getElementById('fxAuditForm');
-        auditForm.addEventListener('submit', (e) => {
+        auditForm.addEventListener('submit', async (e) => {
             e.preventDefault();
-            const clientName = document.getElementById('auditName').value;
-            const clientBiz = document.getElementById('auditBusiness').value;
-            
+            const clientName = document.getElementById('auditName').value.trim();
+            const clientBiz = document.getElementById('auditBusiness').value.trim();
+            const clientPhone = document.getElementById('auditPhone').value.trim();
+            const clientEmail = document.getElementById('auditEmail').value.trim();
+            const clientLoc = document.getElementById('auditLocation').value;
+            const submitBtn = auditForm.querySelector('button[type="submit"]');
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Submitting Pilot Request...</span>';
+            }
+
+            try {
+                const sbUrl = window.SUPABASE_URL || '';
+                const sbKey = window.SUPABASE_ANON_KEY || '';
+                if (sbUrl && sbKey) {
+                    await fetch(`${sbUrl}/rest/v1/feedback`, {
+                        method: 'POST',
+                        headers: {
+                            'apikey': sbKey,
+                            'Authorization': `Bearer ${sbKey}`,
+                            'Content-Type': 'application/json',
+                            'Prefer': 'return=minimal'
+                        },
+                        body: JSON.stringify({
+                            business_name: '__METRIX_PILOT_LEAD__',
+                            business_email: clientEmail,
+                            rating: 5,
+                            client_name: `${clientName} · ${clientBiz}`,
+                            client_phone: clientPhone,
+                            client_dob: clientLoc,
+                            client_message: JSON.stringify({
+                                source: 'index_pilot_modal',
+                                venue: clientBiz,
+                                contact: clientName,
+                                phone: clientPhone,
+                                email: clientEmail,
+                                market: clientLoc
+                            }),
+                            submitted_at: new Date().toISOString()
+                        })
+                    });
+                }
+            } catch (err) {
+                console.warn('Pilot lead save error:', err);
+            }
+
             popupCard.innerHTML = `
                 <button class="fx-popup-close" onclick="location.reload()">&times;</button>
                 <div style="text-align: center; padding: 25px 10px;">
                     <i class="fa-solid fa-shield-halved" style="font-size: 4rem; color: #d4af37; margin-bottom: 20px; text-shadow: 0 0 25px rgba(212, 175, 55, 0.4);"></i>
                     <h2 style="margin-bottom: 12px; font-size: 1.75rem; color: #fff;">Digital Pilot Initiated</h2>
                     <p style="color: #e2e8f0; font-weight: 600; margin-bottom: 8px;">Thank you, ${clientName}.</p>
-                    <p style="color: #94a3b8; font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;">Our engineering team is preparing the portal configuration and vector print assets for <strong>${clientBiz}</strong>. Your dedicated account specialist will reach out on WhatsApp within 2 hours with your cloud dashboard link and print-ready files.</p>
+                    <p style="color: #94a3b8; font-size: 0.95rem; line-height: 1.6; margin-bottom: 24px;">Our team has logged your 7-day pilot request for <strong>${clientBiz}</strong>. We will reach out on WhatsApp within 2 hours with your cloud dashboard access and print-ready assets.</p>
                     <button class="fx-btn-grad" onclick="location.reload()" style="width: 100%;">Close Window</button>
                 </div>
             `;

@@ -263,10 +263,10 @@
                 
                 <div class="summary-item">
                     <div>
-                        <div class="summary-title" id="plan-name">GMB Booster Plan</div>
-                        <div class="summary-desc" id="plan-desc">Guest Intelligence &amp; Feedback Operations</div>
+                        <div class="summary-title" id="plan-name">Onyx Tabletop</div>
+                        <div class="summary-desc" id="plan-desc">In-Store Guest Intelligence, VIP Loyalty &amp; Floor Alerts</div>
                     </div>
-                    <div class="summary-price" id="plan-price">₹4,999</div>
+                    <div class="summary-price" id="plan-price">₹4,500</div>
                 </div>
 
                 <div class="summary-item">
@@ -287,7 +287,7 @@
 
                 <div class="total-row">
                     <div class="total-title">Total Today</div>
-                    <div class="total-price" id="total-price">₹4,999</div>
+                    <div class="total-price" id="total-price">₹4,500</div>
                 </div>
                 <div style="text-align: right; font-size: 0.8rem; color: var(--text-muted); margin-top: 0.5rem;">
                     Billed <span id="billing-cycle-text">monthly</span> thereafter.
@@ -334,7 +334,7 @@
             
             <div style="margin-top: auto; text-align: center; padding-top: 2rem;">
                 <p style="font-size: 0.75rem; color: var(--text-muted);">
-                    By confirming your subscription, you allow MetrixMedia to charge your card for this payment and future payments in accordance with their terms.
+                    By confirming your subscription, you allow METRIX Technologies (A ONEGRV Enterprise) to charge your card for this payment and future payments in accordance with our terms.
                 </p>
             </div>
         </div>
@@ -348,22 +348,23 @@
         document.addEventListener('DOMContentLoaded', () => {
             // 1. Parse URL Parameters
             const urlParams = new URLSearchParams(window.location.search);
-            const planCode = urlParams.get('plan') || 'gmb';
+            const planCode = urlParams.get('plan') || 'starter';
             const cycleCode = urlParams.get('cycle') || 'monthly';
             const agentCode = urlParams.get('agent') || 'direct';
 
-            // 2. Pricing Dictionary (Display mapping)
+            // 2. Pricing Dictionary (Aligned with METRIX tiers + legacy code aliases)
             const planDisplayMap = {
-                'gmb': { name: 'Local GMB Booster', price_monthly: '₹4,999', price_annual: '₹49,999' },
-                'delivery': { name: 'Zomato/Swiggy Booster', price_monthly: '₹5,999', price_annual: '₹59,999' },
-                'ecom_basic': { name: 'E-Com Basic', price_monthly: '₹7,999', price_annual: '₹79,999' },
-                'ecom_starter': { name: 'E-Com Starter', price_monthly: '₹14,999', price_annual: '₹1,49,999' },
-                'ecom_growth': { name: 'E-Com Growth', price_monthly: '₹24,999', price_annual: '₹2,49,999' },
-                'ecom_enterprise': { name: 'E-Com Enterprise', price_monthly: '₹49,999', price_annual: '₹4,99,999' }
+                'starter': { name: 'Tier 1 — Starter (Onyx Tabletop)', rzpKey: 'gmb', price_monthly: '₹3,500', price_annual: '₹35,000' },
+                'growth': { name: 'Tier 2 — Growth (Onyx Tabletop)', rzpKey: 'ecom_starter', price_monthly: '₹4,500', price_annual: '₹45,000' },
+                'pro': { name: 'Tier 3 — Pro (Sovereign Enterprise)', rzpKey: 'ecom_growth', price_monthly: '₹7,500', price_annual: '₹75,000' },
+                'gmb': { name: 'Onyx Tabletop', rzpKey: 'gmb', price_monthly: '₹4,500', price_annual: '₹45,000' },
+                'delivery': { name: 'Tier 2 — Growth (Delivery)', rzpKey: 'delivery', price_monthly: '₹4,500', price_annual: '₹45,000' },
+                'ecom_starter': { name: 'Tier 2 — Growth', rzpKey: 'ecom_starter', price_monthly: '₹4,500', price_annual: '₹45,000' },
+                'ecom_growth': { name: 'Tier 3 — Pro', rzpKey: 'ecom_growth', price_monthly: '₹7,500', price_annual: '₹75,000' }
             };
 
             // 3. Update DOM with selected plan info
-            const planInfo = planDisplayMap[planCode] || planDisplayMap['gmb'];
+            const planInfo = planDisplayMap[planCode] || planDisplayMap['starter'];
             const displayPrice = cycleCode === 'annual' ? planInfo.price_annual : planInfo.price_monthly;
 
             document.getElementById('plan-name').textContent = planInfo.name;
@@ -371,59 +372,67 @@
             document.getElementById('total-price').textContent = displayPrice;
             document.getElementById('billing-cycle-text').textContent = cycleCode === 'annual' ? 'annually' : 'monthly';
 
-            // 4. Handle Razorpay Checkout
+            // 4. Handle Razorpay Checkout via /api/create-subscription
             const form = document.getElementById('checkout-form');
-            
-            form.addEventListener('submit', (e) => {
+            const payBtn = document.getElementById('btn-pay');
+
+            form.addEventListener('submit', async (e) => {
                 e.preventDefault();
-                
-                // Fetch correct Razorpay Plan ID from the global config
+                const rzpKey = planInfo.rzpKey || planCode;
                 let razorpayPlanId = window.DEFAULT_PLAN_ID;
-                if (window.RAZORPAY_PLANS && window.RAZORPAY_PLANS[planCode] && window.RAZORPAY_PLANS[planCode][cycleCode]) {
-                    razorpayPlanId = window.RAZORPAY_PLANS[planCode][cycleCode];
+                if (window.RAZORPAY_PLANS && window.RAZORPAY_PLANS[rzpKey] && window.RAZORPAY_PLANS[rzpKey][cycleCode]) {
+                    razorpayPlanId = window.RAZORPAY_PLANS[rzpKey][cycleCode];
                 }
 
-                const name = document.getElementById('client-name').value;
-                const email = document.getElementById('client-email').value;
-                const phone = document.getElementById('client-phone').value;
+                const name = document.getElementById('client-name').value.trim();
+                const email = document.getElementById('client-email').value.trim();
+                const phone = document.getElementById('client-phone').value.trim();
 
-                var options = {
-                    "key": window.RAZORPAY_KEY_ID, 
-                    "subscription_id": "", // In a real app, this is generated via backend API
-                    "name": "METRIX",
-                    "description": planInfo.name + " (" + cycleCode + ")",
-                    "image": "https://metrixmedia.agency/metrix_logo.jpg",
-                    "handler": function (response){
-                        // Payment successful
-                        alert("Payment successful! Subscription ID: " + response.razorpay_subscription_id);
-                        // Redirect to thank you page or portal
-                        window.location.href = `thank-you.html?sub=${response.razorpay_subscription_id}&agent=${agentCode}`;
-                    },
-                    "prefill": {
-                        "name": name,
-                        "email": email,
-                        "contact": phone
-                    },
-                    "notes": {
-                        "agent": agentCode,
-                        "plan": planCode
-                    },
-                    "theme": {
-                        "color": "#6366f1"
-                    }
-                };
-                
-                // If we don't have a backend to create the subscription ID right now, 
-                // Razorpay checkout modal will fail to open without a valid order_id or subscription_id.
-                // For demonstration purposes, we alert if no backend exists, OR we could use standard payment logic.
-                
-                // Simulating checkout open (it will fail without a valid ID from the server, but the UI triggers correctly)
+                if (payBtn) {
+                    payBtn.disabled = true;
+                    payBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Preparing Secure Checkout...';
+                }
+
                 try {
-                    var rzp1 = new Razorpay(options);
+                    const subRes = await fetch('/api/create-subscription', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({
+                            planId: razorpayPlanId,
+                            setupFee: 0,
+                            businessName: name,
+                            customerEmail: email
+                        })
+                    });
+                    const subData = await subRes.json().catch(() => ({}));
+                    if (!subRes.ok || !subData.subscriptionId) {
+                        throw new Error(subData.error || 'Could not initialize subscription.');
+                    }
+
+                    const options = {
+                        "key": window.RAZORPAY_KEY_ID,
+                        "subscription_id": subData.subscriptionId,
+                        "name": "METRIX",
+                        "description": `${planInfo.name} (${cycleCode})`,
+                        "image": "https://metrixmedia.agency/metrix_logo.jpg",
+                        "handler": function (response) {
+                            window.location.href = `/onboard.html?sub=${encodeURIComponent(response.razorpay_subscription_id || subData.subscriptionId)}&plan=${encodeURIComponent(planCode)}&agent=${encodeURIComponent(agentCode)}`;
+                        },
+                        "prefill": { "name": name, "email": email, "contact": phone },
+                        "notes": { "agent": agentCode, "plan": planCode },
+                        "theme": { "color": "#d4af37" }
+                    };
+
+                    const rzp1 = new Razorpay(options);
                     rzp1.open();
-                } catch(err) {
-                    console.error(err);
-                    alert("Razorpay requires a backend server to generate a valid Subscription ID before opening the modal. UI Logic is complete!");
+                } catch (err) {
+                    console.error('Checkout init error:', err);
+                    alert('Checkout setup error: ' + err.message + '. Contact billing@metrixmedia.agency for an instant payment link.');
+                } finally {
+                    if (payBtn) {
+                        payBtn.disabled = false;
+                        payBtn.innerHTML = '<i class="fa-solid fa-lock"></i> Complete Secure Checkout';
+                    }
                 }
             });
         });

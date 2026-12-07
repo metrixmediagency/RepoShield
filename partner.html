@@ -1124,7 +1124,11 @@
             loadAuthenticatedPartner(partner);
         }
 
-        function loadAuthenticatedPartner(partner) {
+        function escapeHtml(s) {
+            return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m]));
+        }
+
+        async function loadAuthenticatedPartner(partner) {
             document.getElementById('partnerAuthGate').style.display = 'none';
             document.getElementById('partnerHeader').style.display = 'flex';
             document.getElementById('partnerContent').style.display = 'block';
@@ -1132,9 +1136,32 @@
             document.getElementById('partnerTitle').textContent = `${partner.partnerName} Workspace`;
             document.getElementById('partnerEmailBadge').textContent = `(${partner.email})`;
 
-            // Load venues strictly owned by this partner account
+            // Load venues strictly owned by this partner account (merge local + Supabase Cloud)
             const storageKey = `metrix_venues_for_${partner.id}`;
-            partnerVenues = JSON.parse(localStorage.getItem(storageKey)) || [];
+            const localList = JSON.parse(localStorage.getItem(storageKey)) || [];
+            const partnerKeys = [partner.id, partner.email, partner.partnerName].filter(Boolean).map(s => String(s).toLowerCase());
+            let cloudMatched = [];
+            if (window.MetrixCloud) {
+                const allCloud = await window.MetrixCloud.listVenues();
+                cloudMatched = (allCloud || [])
+                    .filter(c => c.referredBy && partnerKeys.includes(String(c.referredBy).toLowerCase()))
+                    .map(c => ({
+                        id: c.id,
+                        partner_id: partner.id,
+                        name: c.name,
+                        location: c.area || 'Active Venue',
+                        tables: c.tables || 10,
+                        phone: c.whatsapp || '',
+                        gmb: c.gmbUrl || '',
+                        menu: c.menuUrl || '',
+                        vips: 0,
+                        status: c.status === 'active' ? 'Live Cloud' : '7-Day Pilot'
+                    }));
+            }
+            const byId = new Map();
+            cloudMatched.forEach(v => byId.set(String(v.id), v));
+            localList.forEach(v => { if (!byId.has(String(v.id))) byId.set(String(v.id), v); });
+            partnerVenues = Array.from(byId.values());
             renderVenueGrid(partnerVenues);
         }
 
@@ -1178,19 +1205,19 @@
                     <div>
                         <div class="venue-top">
                             <div class="venue-title">
-                                <h3>${v.name}</h3>
-                                <div class="venue-location"><i class="fa-solid fa-location-dot" style="color: var(--gold-primary);"></i> ${v.location}</div>
+                                <h3>${escapeHtml(v.name)}</h3>
+                                <div class="venue-location"><i class="fa-solid fa-location-dot" style="color: var(--gold-primary);"></i> ${escapeHtml(v.location)}</div>
                             </div>
-                            <span class="status-badge">${v.status || '7-Day Pilot'}</span>
+                            <span class="status-badge">${escapeHtml(v.status || '7-Day Pilot')}</span>
                         </div>
 
                         <div class="venue-metrics" style="margin-top: 18px;">
                             <div>
-                                <div class="v-metric-val">${v.tables}</div>
+                                <div class="v-metric-val">${escapeHtml(v.tables)}</div>
                                 <div class="v-metric-label">Tables</div>
                             </div>
                             <div>
-                                <div class="v-metric-val" style="color: var(--gold-primary);">${v.vips || 0}</div>
+                                <div class="v-metric-val" style="color: var(--gold-primary);">${escapeHtml(v.vips || 0)}</div>
                                 <div class="v-metric-label">VIP Diners</div>
                             </div>
                             <div>
@@ -1201,13 +1228,13 @@
                     </div>
 
                     <div class="venue-actions">
-                        <a href="/dashboard.html?venue=${encodeURIComponent(v.name)}" target="_blank" class="btn-action-primary">
+                        <a href="/dashboard.html?impersonate_venue=${encodeURIComponent(v.name)}&venue_id=${encodeURIComponent(v.id)}" target="_blank" class="btn-action-primary">
                             <i class="fa-solid fa-gauge"></i> Open Client Cockpit
                         </a>
-                        <button class="btn-outline" onclick="copyClientLink('${v.name}')" title="Copy Client Login Link">
+                        <button type="button" class="btn-outline" onclick="copyClientLink('${escapeHtml(v.id)}', '${escapeHtml(v.name).replace(/'/g, "\\'")}')" title="Copy Client Login Link">
                             <i class="fa-solid fa-link"></i> Copy Client Link
                         </button>
-                        <a href="/flyer.html" target="_blank" class="btn-outline" title="Print Standees">
+                        <a href="/flyer.html?id=${encodeURIComponent(v.id)}&name=${encodeURIComponent(v.name)}" target="_blank" class="btn-outline" title="Print Standees">
                             <i class="fa-solid fa-print"></i>
                         </a>
                     </div>
@@ -1228,16 +1255,17 @@
             document.getElementById('onboardModal').classList.remove('active');
         }
 
-        function copyClientLink(venue) {
-            const link = `${window.location.origin}/dashboard.html?venue=${encodeURIComponent(venue)}`;
+        function copyClientLink(venueId, venueName) {
+            const nameArg = venueName || venueId;
+            const link = `${window.location.origin}/dashboard.html?impersonate_venue=${encodeURIComponent(nameArg)}&venue_id=${encodeURIComponent(venueId)}`;
             navigator.clipboard.writeText(link).then(() => {
-                showToast(`Copied Client Dashboard link for ${venue}! Send this to the client.`);
+                showToast(`Copied Client Dashboard link for ${nameArg}! Send this to the client.`);
             }).catch(() => {
                 showToast(`Client Link: ${link}`);
             });
         }
 
-        function submitOnboard() {
+        async function submitOnboard() {
             if (!currentPartner) return;
             const name = document.getElementById('obName').value.trim();
             const location = document.getElementById('obLocation').value.trim();
@@ -1245,9 +1273,12 @@
             const phone = document.getElementById('obPhone').value.trim();
             const gmb = document.getElementById('obGmb').value.trim();
             const menu = document.getElementById('obMenu').value.trim();
+            const venueId = Date.now().toString();
+            const slug = name.toLowerCase().replace(/[^a-z0-9]/g, '').slice(0, 12) || 'venue';
+            const ntfyTopic = `metrix-${slug}-${venueId.slice(-4)}`;
 
             const newVenue = {
-                id: `venue_${Date.now()}`,
+                id: venueId,
                 partner_id: currentPartner.id,
                 name,
                 location,
@@ -1260,6 +1291,25 @@
                 created_at: new Date().toISOString()
             };
 
+            if (window.MetrixCloud) {
+                await window.MetrixCloud.upsertVenueConfig({
+                    id: venueId,
+                    name,
+                    category: 'dining',
+                    email: `${slug}@partner.metrix`,
+                    whatsapp: phone,
+                    gmbUrl: gmb,
+                    destination: gmb,
+                    menuUrl: menu,
+                    ownerPassword: 'metrix123',
+                    tier: 'starter',
+                    plan: 'starter',
+                    status: 'active',
+                    referredBy: currentPartner.email || currentPartner.partnerName || currentPartner.id,
+                    ntfyTopic
+                });
+            }
+
             partnerVenues.unshift(newVenue);
 
             const storageKey = `metrix_venues_for_${currentPartner.id}`;
@@ -1267,7 +1317,7 @@
 
             renderVenueGrid(partnerVenues);
             closeOnboardModal();
-            showToast(`Venue "${name}" provisioned! Standees & Client Cockpit ready.`);
+            showToast(`Venue "${name}" synced to Cloud! Standees & Client Cockpit ready.`);
         }
 
         function filterVenues() {
