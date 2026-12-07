@@ -1,6 +1,6 @@
 # METRIX Technologies — Product Roadmap & Feature Backlog
 
-> **Last Updated:** November 2026  
+> **Last Updated:** December 2026  
 > **Core Rule:** Never build Phase 2 or Phase 3 features before closing the first 10 paying clients on the Phase 1 product.
 
 ---
@@ -26,14 +26,15 @@ The 3-tier structure follows a **Capture → Retain → Monetize** progression. 
 ## ✅ PHASE 1 — Live & Deployed (Core MVP)
 Features actively selling to restaurants and cafes today:
 
-- **VIP Guest Capture:** Diner scans QR → enters Name, WhatsApp, Birthday → joins VIP Dining Club in <3 seconds.
-- **3-Second Floor Shield:** Diner taps "Call Server / Water / Bill" → instant WhatsApp ping to floor manager with table number.
-- **Google Review Routing:** Happy diners get 1-tap redirect to Google Maps review page.
-- **Dynamic Metallic Flyer Generator:** 3-color customizable 100mm × 155mm standee PDF, print-ready, branded per venue.
-- **Client Dashboard:** Venue operator view — live VIP database, CSV export, floor alert routing, Google URL config.
-- **Partner Portal:** Agency partner onboarding, multi-venue portfolio management.
-- **Admin Console (God Mode):** Founder impersonation, emergency overrides, global Supabase telemetry.
-- **Live Demo Redirector (`live.html`):** Scanned standees hit this URL, pulls latest campaign from Supabase, redirects to custom branded portal instantly.
+- **VIP Guest Capture:** Diner scans QR → enters Name, WhatsApp, Birthday (+ optional Anniversary) → joins VIP Dining Club in <3 seconds, plus VIP-gated Guest Wi-Fi unlock.
+- **3-Second Floor Shield & Table Service:** Diner taps "Water Refill / Call Waiter / Request Bill / Complaint" → triggers Live Floor Radar, `ntfy.sh` push alerts, and `/api/whatsapp-alert` via verified Meta WhatsApp Cloud API (`Metrix` / `+91 83296 28293` configured in Vercel; pending final `metrix_table_alert` template submission).
+- **Direct Google Review Link:** Transparent unconditional "Review on Google" quick action (`#hub-gmb-link`) when configured by the venue.
+- **Dynamic Metallic Flyer Generator:** 3-color customizable 100mm × 155mm standee PDF, print-ready, branded per venue (`flyer.html`).
+- **Client Dashboard (`dashboard.html`):** Venue operator view — deduplicated live VIP Vault (New vs Repeat visit tags, view-only without bulk CSV export), floor alert routing, Visual Menu uploader, Guest Wi-Fi controls, and branded Standee Print launcher.
+- **Field Sales CRM (`team.html`):** City-isolated Goa & Mumbai pipelines separating `Cold Targets` from active `Sales Funnel` talks with `#1 -> Last` visit ordering and 3 separate value-driven follow-up triggers (`FU #1 / #2 / #3`).
+- **Partner Portal (`partner.html`):** Supabase-synced agency partner onboarding and multi-venue portfolio management.
+- **Admin Console (`admin.html`):** Founder impersonation, remote Email / Portal Logo / Wi-Fi / WhatsApp / Tier overrides, and global Supabase telemetry.
+- **Live Router (`live.html`):** Scanned standees hit `live.html?id=<venueId>`, pulling `portal_url` from Supabase and redirecting to the custom branded venue portal with optional `&table=` tag.
 
 ---
 

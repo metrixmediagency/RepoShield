@@ -13,19 +13,21 @@ This document serves as the permanent memory, architectural blueprint, and stric
 
 ## 2. Core Project Files & Data Pipeline
 The frontend infrastructure allows the user to generate, preview, and download custom digital assets.
-* **`sales.html`**: The monolithic control center. Configures campaigns (business name, styling) and pushes generated campaigns directly into the Supabase database. Features a "Master Standee" button in the top navigation that opens a generic `flyer.html` in a new tab, where the QR code is hardcoded to route to `live.html` (the Master Demo Redirector).
-* **`portal.html`**: The interactive "Digital Demo" portal that simulates the client's mobile experience. Features a premium "Unlock VIP Privileges 🥂" gate for 5-star ratings and a private negative feedback gate for 1-3 stars. BOTH gates capture Name, Phone, and Date of Birth (DOB) and send this data to custom Google Sheets webhooks.
-* **`live.html`**: The Master Demo redirector. Scanned physical standees hit this URL, which queries the Supabase `campaigns` table for the most recent entry and dynamically redirects the user to the custom generated `portal_url`. The loading screen mirrors the premium portal UI to ensure a seamless transition.
+* **`sales.html`**: Internal campaign builder & instant cloud onboarding portal. Supports `Onboard Client to Cloud (Instant)` with direct `Print Standee` modal launch tied cleanly to the newly provisioned venue ID.
+* **`portal.html` (`portal.js?v=6.6`)**: Non-gating in-store tabletop companion supporting VIP Club capture (`+91` / `+971` / global A–Z + Birthday/Anniversary), VIP-gated Guest Wi-Fi unlock, instant `<3s` Table Service & Floor Shield calls, transparent direct Google Review button (`#hub-gmb-link`), visual menu (`menu.html`), remote cloud Logo hydration (`cfg.logo`), and desktop/mobile live passes.
+* **`live.html`**: Dynamic QR redirector (`live.html?id=<venueId>&table=<Table>`), querying Supabase `campaigns` for `portal_url` and forwarding guests directly to their venue portal.
 * **`flyer.html`**: The physical print asset generator. Strictly sized for 100mm x 155mm acrylic standees. It utilizes a resilient `@media print` layout that rotates the vertical standees -90 degrees and stacks them vertically on standard A4 portrait paper to completely bypass printer hardware clipping.
 * **`assets_generator.html`**: The 12-carousel direct-response design studio. Generates uncompressed 1080p slide carousels across the 4 psychological funnel stages (Attention/Problem, Future Imagination, Threshold Engineering, Action/CTA) with copy-pasteable marketing captions.
-* **`demo.html`**: The live interactive simulation sandbox. Allows clients to test both positive (VIP handshake) and negative (instant manager WhatsApp alert) feedback flows.
+* **`demo.html`**: The live interactive simulation sandbox showcasing VIP club capture and floor service escalations.
 * **`client_brief.html`**: The universal **5-Page Visual Owner Sales Deck & Printable PDF** (`https://metrixmedia.agency/client_brief.html`). Zero pricing shown, mobile-readable A4 portrait deck (`Page 1: Intro Cover + Standee Photo`, `Page 2: 3-Step How It Works`, `Page 3: 4 Core Features`, `Page 4: 4 Business Benefits`, `Page 5: Live Portal Screen Preview + Demo CTA`). Works universally as-is for any venue owner, or auto-personalizes via `?name=<Venue+Name>`.
-* **`dashboard.html`**: The authenticated Client Venue Cockpit & VIP Vault. Allows individual venue operators (e.g., Cafe Noir) to manage tabletop operational settings (floor WhatsApp alert routing, Google review URL, digital menu URL, Guest Wi-Fi & VIP-Gated lock, custom VIP offer copy, Visual Menu photos, and 8 instant feature toggles), monitor real-time seated diner engagement via Live Floor Radar, view live deduplicated VIP databases with New vs Repeat visit tags (NO bulk CSV export for venue accounts), and launch table standee vector generation. Enforces strict single-venue tenant isolation with zero access to partner infrastructure.
+* **`dashboard.html`**: The authenticated Client Venue Cockpit & VIP Vault. Allows individual venue operators to manage tabletop operational settings (floor WhatsApp alert routing, Google review URL, digital menu URL, Guest Wi-Fi & VIP-Gated lock, custom VIP offer copy, Visual Menu photos, `ntfy` push topic, and 8 instant feature toggles), monitor real-time seated diner engagement via Live Floor Radar, view live deduplicated VIP databases with New vs Repeat visit tags (NO bulk CSV export for venue accounts), and launch venue-branded / per-table standees (`openVenuePrintStudio`). Enforces strict single-venue tenant isolation with zero access to partner infrastructure.
 * **`menu.html`**: Dedicated visual food & drink menu gallery showcase supporting dashboard-uploaded dish photos (`__METRIX_MENU_GALLERY__`) and instant fallback visual dishes.
 * **`api/whatsapp-alert.js`**: Strict server-side Vercel serverless route bridging Table Service and Floor Shield alerts via Meta WhatsApp Cloud API (`v21.0`). Resolves target staff WhatsApp numbers strictly from Supabase by unique `venueId` (supporting up to 3 comma-separated numbers per venue).
-* **`partner.html`**: The authenticated Authorized Partner Portfolio Hub. Designed for growth agencies, marketing partners, and regional distributors (e.g., Blurb Goa, GrowthGravy). Enables rapid onboarding of new dining venues, table provisioning, standalone Client Dashboard link distribution, and multi-venue portfolio tracking under strict, cryptographically segregated partner accounts.
-* **`studio.html`**: The F&B & Dining Tabletop Demo Studio. Enables agency partners or the founder to configure and preview customized in-store tabletop companions strictly tailored for Dining & F&B venues (Cocktail & Tapas Bar, Fine Dining & Bistro, Specialty Cafe & Roastery, High-Energy Pub & Lounge, Heritage & Coastal Kitchen) in 15 seconds. Features 1-click Panjim F&B presets (Miguel's, Soho, Praça Prazeres, The Caravela Cafe, Miski Bar & Kitchen), real-time interactive mobile phone mockup simulator, ready-to-send WhatsApp pitch message generator with 1-tap clipboard copying, and direct links to print standees (`flyer.html`).
-* **`admin.html`**: The Sovereign Master Operations Console (God-Mode HQ). Gated behind the Founder Master Passkey (`metrix2026`). Empowers executive support with: (1) 1-click "Log In As" client impersonation into `dashboard.html` and partner impersonation into `partner.html`, (2) live emergency floor overrides for WhatsApp routing and Google review URLs, (3) global Supabase VIP guest telemetry across all venues, and (4) instant direct provisioning for venues and partner orgs. Sales team features will be integrated here in future phases.
+* **`partner.html`**: The authenticated Authorized Partner Portfolio Hub. Saves partner-onboarded venues directly to Supabase (`MetrixCloud.upsertVenueConfig`), syncs cloud/local partner portfolios, and links directly to `dashboard.html?impersonate_venue=...&venue_id=...` and branded `flyer.html` standees.
+* **`team.html` (`v2.8`)**: Live Field Sales CRM for Goa (`Sunny`) and Mumbai (`Shehzad`). Strictly isolates Goa vs. Mumbai dashboards, separates uncontacted **`🎯 Cold Targets`** (`target`, `revisit`, `out_number`) from active **`🚀 Sales Funnel`** talks (`sent`, `pitched`, `waiting`, `trial`, `paid`), supports manual `#1 -> Last` visit route ordering, and provides 3 separate value-driven follow-up triggers (**`FU #1`**, **`FU #2`**, **`FU #3`**) with automated `+2d -> +3d -> +4d` scheduling and `no-cache` headers in `vercel.json`.
+* **`checkout.html` & `onboard.html`**: Subscription checkout wired to `/api/create-subscription` (Razorpay) and persistent Supabase onboarding intake (`__METRIX_ONBOARDING__`), alongside live landing-page trial persistence (`__METRIX_PILOT_LEAD__`) in `index.html`.
+* **`studio.html`**: The F&B & Dining Tabletop Demo Studio. Enables agency partners or the founder to configure and preview customized in-store tabletop companions strictly tailored for Dining & F&B venues in 15 seconds.
+* **`admin.html`**: The Sovereign Master Operations Console (God-Mode HQ). Gated behind the Founder Master Passkey (`metrix2026`). Empowers executive support with: (1) 1-click "Log In As" client impersonation into `dashboard.html` and partner impersonation into `partner.html`, (2) live remote overrides for Email (`overrideEmail`), Portal Logo URL (`overrideLogo`), WhatsApp routing, Wi-Fi, VIP Offer, Tier, and Google review URLs, (3) global Supabase VIP guest telemetry, and (4) instant direct provisioning for venues and partner orgs.
 
 ## 3. The Telegram Bot Engine (`bot-engine/`)
 To automate prospecting and lead generation, a custom Telegram bot was built natively in Python for Linux compatibility.
@@ -221,7 +223,7 @@ To transform METRIX into a production-grade B2B SaaS platform that supports both
 2. **`partner.html` (Marketing Agencies Only):** Strictly for agency partners managing their own client portfolios.
 3. **`dashboard.html` (Restaurant Owners / Floor Team):** Isolated single-venue cockpit featuring Live Floor Radar, deduplicated VIP Vault (no bulk CSV export), Visual Menu photo uploader, Guest Wi-Fi controls, custom VIP offer copy, 8 instant feature toggles, and locked Tier 2/3 upgrade previews.
 4. **`admin.html` (Founder Superior Control HQ):** Global venue management, Tier upgrades/downgrades, suspension controls, and emergency setting/feature overrides (no extra Tab 4).
-5. **`portal.html` + `menu.html` (Seated Diner Experience):** Mobile-locked (`Portal v6.3`, `CSS v4.0` zero horizontal overflow) tabletop companion.
+5. **`portal.html` + `menu.html` (Seated Diner Experience):** Mobile-locked (`Portal v6.6`, `CSS v4.0` zero horizontal overflow) tabletop companion. Also enforces transparent unconditional Google Review access (`#hub-gmb-link`) and remote cloud Logo support (`cfg.logo`).
 
 ### B. Tier 1 — Final Production Capture & Tabletop Rules (LOCKED)
 - **VIP Club Offer & Overrides:** Default copy is **Option 1**: *"Claim Free Birthday & VIP Perks 🎁"* / *"Get complimentary birthday treats & secret chef offers"* (safe high-converting lure without obligating free food on the spot). Owners/Admin can customize `vipOffer` & `vipSub` via `dashboard.html` / `admin.html` (`supabase_config.js`).
@@ -230,24 +232,26 @@ To transform METRIX into a production-grade B2B SaaS platform that supports both
 - **Clean Table Service & Escalation:** Contains strictly service tiles (`Water Refill`, `Call Waiter`, `Request Bill`, `Special Note`) plus `Call Manager` and `Complaint` (no `Food Delay` / `Food Issue` / `Wrong Item` clutter).
 - **Wi-Fi & Feature Toggles:** Includes `Free Wi-Fi` alongside `Browse Menu` (`menu.html`), defaulting to **VIP-Gated Wi-Fi Lock** (`wifiGate: true`) to prevent non-customers outside from reading the password. All 8 tabletop features toggle ON/OFF per venue in cloud config.
 
-### C. How to Activate Live WhatsApp Table Alerts (`api/whatsapp-alert.js`)
-Zero per-client SIM cards needed: **one central METRIX sender number** serves all onboarded restaurants forever.
-1. **Pick 1 Dedicated SIM for METRIX Bot (`From`):** Use a fresh SIM or spare number where you can deactivate the regular WhatsApp/WhatsApp Business mobile app (Meta Cloud API numbers cannot remain active inside the phone app; after the 1-time OTP, the SIM does not need to stay inside your daily phone—only keep validity recharged).
-2. **Meta Developer Setup (`developers.facebook.com`):**
-   - Create/open your Meta App ➔ Add **WhatsApp** product ➔ Link your dedicated METRIX number under **API Setup / Phone Numbers** and verify via 1-time SMS/call OTP.
-   - Generate a **Permanent System User Access Token** (`whatsapp_business_messaging` permission) and copy your **Phone Number ID**.
-3. **Create Approved Utility Template (`Message Templates`):**
-   - Name: `metrix_table_alert` | Category: `Utility` | Language: `en`
-   - Body (3 parameters): `🛎️ *{{1}}* — {{2}}` / `Request: {{3}}`
-     - `{{1}}` = Venue Name (prefixed `URGENT · ` for Floor Shield)
-     - `{{2}}` = Table Label (e.g., `Table 04`)
-     - `{{3}}` = Service Call or Complaint (+ Guest phone if entered)
-4. **Configure Vercel Environment Variables (`vercel.com` Project Settings ➔ Environment Variables):**
-   - `WHATSAPP_PHONE_NUMBER_ID` = `<your Meta Phone Number ID>`
-   - `WHATSAPP_ACCESS_TOKEN` = `<your permanent Meta System User Token>`
-   - Optional overrides: `WHATSAPP_TEMPLATE_SERVICE`, `WHATSAPP_TEMPLATE_SHIELD`, `WHATSAPP_TEMPLATE_LANG` (defaults `metrix_table_alert` / `en`), or set `WHATSAPP_USE_TEXT=true` only while testing inside an open 24h Meta test session.
-   - *(Optional security hardening: `SUPABASE_SERVICE_ROLE_KEY` if RLS restricts anonymous reads later.)*
-5. **Redeploy & Test:** Redeploy once in Vercel, ensure each venue’s `#cfgWhatsapp` in `dashboard.html` is saved (supports up to 3 comma-separated staff numbers, e.g., Manager + Counter), and click **`Test WA`** right beside the WhatsApp field in `dashboard.html`.
+### C. Live WhatsApp Cloud API Infrastructure (`api/whatsapp-alert.js` — CONFIGURED DEC 7, 2026)
+Zero per-client SIM cards needed: **one central METRIX sender number** serves all onboarded restaurants forever (floor alerts, future VIP welcomes, birthday pings, broadcasts, and direct orders).
+1. **Verified Meta Account & Sender Identity (LIVE):**
+   - **Meta App:** `Metrix` (`developers.facebook.com`, Integration: `Integrate with API`)
+   - **Business Verification:** `Complete` (linked via Indian MSME Udyam under **`ONEGRV`** · DBA: **`MetrixMedia`** · Display Name: **`Metrix`** · Category: `Professional Services` · Website: `https://www.metrixmedia.agency`)
+   - **Registered API Phone Number:** `+91 83296 28293` (dedicated customer support number freed from mobile WhatsApp app)
+   - **Billing Wallet:** Active prepaid balance funded via Slice UPI (`₹100` initial top-up; ~₹0.14 INR per Utility template alert delivered in India)
+2. **Vercel Production Environment Variables (DEPLOYED):**
+   - `WHATSAPP_PHONE_NUMBER_ID` = `1438624709340324` (set as Secret in Vercel)
+   - `WHATSAPP_ACCESS_TOKEN` = Permanent access token stored strictly in Vercel Secret Env Vars *(never commit tokens to Git)*
+   - Optional overrides: `WHATSAPP_TEMPLATE_SERVICE`, `WHATSAPP_TEMPLATE_SHIELD`, `WHATSAPP_TEMPLATE_LANG` (defaults `metrix_table_alert` / `en`), or `WHATSAPP_USE_TEXT=true` only inside open 24h test windows.
+3. **Final Template Activation Step (To Complete at Venue Setup):**
+   - Create approved Utility template in Meta WhatsApp Manager (`business.facebook.com/wa/manage/message-templates`):
+     - Name: `metrix_table_alert` | Category: `Utility` | Language: `en` *(if `English (US)` is chosen instead, set `WHATSAPP_TEMPLATE_LANG=en_US` in Vercel and redeploy)*
+     - Body (3 parameters):
+       `🛎️ METRIX Floor Alert` / `Venue: {{1}}` / `Table: {{2}}` / `Request: {{3}}`
+       - `{{1}}` = Venue Name (`URGENT · ` prefix for Floor Shield)
+       - `{{2}}` = Table Label (e.g., `Table 04` or `Table Guest`)
+       - `{{3}}` = Request or Complaint details (+ Guest phone if provided)
+   - Save each venue's `#cfgWhatsapp` in `dashboard.html` (supports up to 3 comma-separated floor staff numbers, e.g., Management + Floor Lead) and verify via **`Test Alert`** (`sendTestWhatsApp()`). Free **`ntfy.sh`** push notifications + **Live Floor Radar** also run in parallel immediately on every venue.
 
 ### D. Planned Passive Revenue Layer: METRIX Ad Coins (`Cross-Tier Dashboard Wallet`)
 - **Non-Marketplace Rule (Anti-Zomato Principle):** Never cross-advertise competing restaurants to another venue's customers. Ad Coins strictly allow each venue to message **its own captured VIPs only**.
@@ -255,6 +259,9 @@ Zero per-client SIM cards needed: **one central METRIX sender number** serves al
 - **Coin Pricing (`1 Coin = ₹1`):**
   - WhatsApp Marketing Ad = **2 Coins (`₹2.00`) per guest** (covers Meta Marketing ~₹0.80–₹0.92 INR fee + ~2% Razorpay fee ➔ `~₹1.05–₹1.10` / ~50%+ pure margin).
   - Companion App Push / Close-By Geo Ad = **1 Coin per 5 pushes (`₹0.20`)** (`~98%` margin once App launches).
+
+### E. Live Production Milestones (Dec 2026)
+- **First Mumbai 7-Day Trial Account Provisioned:** **Cafe Delight - Borivali (E)** (`Venue ID: 1796457423545`, Google Place ID `ChIJ1-LETxmx5zsR7hjV7prSTMM`, Direct Review URL `https://search.google.com/local/writereview?placeid=ChIJ1-LETxmx5zsR7hjV7prSTMM`, warm white `#FAF5EB` / `#FAF3E3` & matte black `#111113` / `#141416` palette options matched to venue decor). Scheduled for Tuesday standee installation after collecting outlet Wi-Fi, Menu, Staff WhatsApp, and Owner Email.
 
 
 
