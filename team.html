@@ -660,6 +660,147 @@
         }
         .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 
+        /* VISIT CONTEXT BADGE & TIMELINE LOG */
+        .visit-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            font-size: 0.65rem;
+            font-weight: 800;
+            padding: 2px 7px;
+            border-radius: 99px;
+            border: 1px solid;
+            white-space: nowrap;
+        }
+        .timeline-box {
+            background: rgba(0,0,0,0.32);
+            border: 1px solid var(--border-subtle);
+            border-radius: 11px;
+            padding: 11px 12px;
+        }
+        .timeline-hdr {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.74rem;
+            font-weight: 800;
+            color: var(--gold-light);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 9px;
+        }
+        .tl-note-row {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 10px;
+        }
+        .tl-note-row .inp {
+            padding: 7px 10px;
+            font-size: 0.78rem;
+        }
+        .timeline-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0;
+            max-height: 220px;
+            overflow-y: auto;
+            padding-left: 6px;
+        }
+        .tl-item {
+            position: relative;
+            padding-left: 16px;
+            padding-bottom: 10px;
+            border-left: 2px solid rgba(212, 175, 55, 0.25);
+        }
+        .tl-item:last-child { border-left-color: transparent; padding-bottom: 2px; }
+        .tl-dot {
+            position: absolute;
+            left: -5px;
+            top: 3px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--gold);
+            box-shadow: 0 0 0 2px var(--bg-card);
+        }
+        .tl-item.is-exec .tl-dot { background: #10b981; }
+        .tl-item.is-created .tl-dot { background: #38bdf8; }
+        .tl-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            gap: 8px;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: #f8fafc;
+        }
+        .tl-time {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.67rem;
+            color: var(--text-muted);
+            flex-shrink: 0;
+        }
+        .tl-detail {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* DAILY EXECUTED TRACKER IN REPORT */
+        .daily-date-bar {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin-bottom: 14px;
+        }
+        .daily-table-wrap {
+            overflow-x: auto;
+            margin-bottom: 14px;
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+        }
+        .daily-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.76rem;
+        }
+        .daily-table th {
+            text-align: left;
+            padding: 8px 10px;
+            background: rgba(255,255,255,0.04);
+            color: var(--text-muted);
+            font-weight: 700;
+            font-size: 0.68rem;
+            text-transform: uppercase;
+        }
+        .daily-table td {
+            padding: 8px 10px;
+            border-top: 1px solid var(--border-subtle);
+            color: #e2e8f0;
+        }
+        .daily-row { cursor: pointer; transition: background 0.12s; }
+        .daily-row:hover { background: rgba(212,175,55,0.08); }
+        .daily-row.active-day { background: rgba(212,175,55,0.16); }
+        .daily-log-list {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+            margin-bottom: 16px;
+        }
+        .daily-log-item {
+            background: rgba(255,255,255,0.03);
+            border: 1px solid var(--border-subtle);
+            border-radius: 10px;
+            padding: 9px 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+        }
+        .daily-log-item:hover { border-color: var(--gold); }
+
         .toast {
             position: fixed;
             bottom: 20px;
@@ -712,7 +853,7 @@
             <img src="metrix_logo.jpg" alt="METRIX">
             <div>
                 <h2>METRIX Field CRM <span id="activeRoleBadge" style="font-size:0.72rem; background:rgba(212,175,55,0.16); color:var(--gold-light); padding:2px 8px; border-radius:99px; margin-left:6px;">Goa HQ</span></h2>
-                <div class="sync-pill"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span> <span id="syncStatusText">Live Cloud Sync Active</span> <span style="opacity:0.65;">· v2.8</span></div>
+                <div class="sync-pill"><span style="width:7px;height:7px;border-radius:50%;background:#10b981;display:inline-block;"></span> <span id="syncStatusText">Live Cloud Sync Active</span> <span style="opacity:0.65;">· v3.0</span></div>
             </div>
         </div>
         <div style="display: flex; gap: 8px; flex-wrap: wrap;">
@@ -815,6 +956,8 @@
         <div id="funnelSubfilterBar" class="subfilter-row">
             <button type="button" class="subfilter-chip active" data-fu="all" onclick="setFunnelSubfilter('all')">All Talks</button>
             <button type="button" class="subfilter-chip" data-fu="due_now" onclick="setFunnelSubfilter('due_now')">🔥 Due Today</button>
+            <button type="button" class="subfilter-chip" data-fu="met_owner" onclick="setFunnelSubfilter('met_owner')">🤝 Met Owner</button>
+            <button type="button" class="subfilter-chip" data-fu="not_met" onclick="setFunnelSubfilter('not_met')">📲 Owner Out · Got No.</button>
             <button type="button" class="subfilter-chip" data-fu="sent" onclick="setFunnelSubfilter('sent')">📩 Details Sent</button>
             <button type="button" class="subfilter-chip" data-fu="pitched" onclick="setFunnelSubfilter('pitched')">🗣️ Pitched</button>
             <button type="button" class="subfilter-chip" data-fu="waiting" onclick="setFunnelSubfilter('waiting')">⏳ Asked Time</button>
@@ -833,8 +976,41 @@
 
         <!-- REPORT PANEL -->
         <div id="reportWrap" style="display: none; background: var(--bg-card); border: 1px solid var(--border); border-radius: 14px; padding: 18px;">
-            <h3 style="font-family:'Outfit',sans-serif; color:var(--gold-light); margin-bottom: 8px;">Daily Sync Report (Ready to Copy / Share)</h3>
-            <p style="font-size:0.82rem; color:var(--text-muted); margin-bottom:12px;">Live rollup of today’s Mumbai &amp; Goa walk-ins, owner contacts captured, and active trials.</p>
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+                <div>
+                    <h3 style="font-family:'Outfit',sans-serif; color:var(--gold-light); margin-bottom:2px;">Daily Executed Targets &amp; Log</h3>
+                    <p style="font-size:0.78rem; color:var(--text-muted);">Track exact targets executed per day across Goa &amp; Mumbai — nothing resets at midnight.</p>
+                </div>
+                <div class="daily-date-bar" style="margin-bottom:0;">
+                    <button type="button" class="filter-chip" data-rcity="Goa" onclick="switchCityDashboard('Goa')">🌴 Goa</button>
+                    <button type="button" class="filter-chip" data-rcity="Mumbai" onclick="switchCityDashboard('Mumbai')">🏙️ Mumbai</button>
+                    <button type="button" class="btn-outline" onclick="setReportDate(todayISO())">Today</button>
+                    <button type="button" class="btn-outline" onclick="setReportDate(addDaysISO(-1))">Yesterday</button>
+                    <input type="date" id="reportDateInput" class="inp" style="width:auto; padding:6px 10px; font-size:0.78rem;" onchange="setReportDate(this.value)">
+                </div>
+            </div>
+
+            <div class="daily-table-wrap">
+                <table class="daily-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Executed / Quota</th>
+                            <th>🤝 Met Owner</th>
+                            <th>📲 Got No.</th>
+                            <th>🔁 Owner Out</th>
+                            <th>📩 Details / FU</th>
+                            <th>🧪 Trials</th>
+                        </tr>
+                    </thead>
+                    <tbody id="dailyHistoryBody"></tbody>
+                </table>
+            </div>
+
+            <h4 id="dailyExecutedHeading" style="font-family:'Outfit',sans-serif; color:#fff; font-size:0.9rem; margin-bottom:8px;">Executed Targets</h4>
+            <div id="dailyExecutedList" class="daily-log-list"></div>
+
+            <h4 style="font-family:'Outfit',sans-serif; color:var(--gold-light); font-size:0.9rem; margin-bottom:6px;">WhatsApp Sync Summary (Ready to Share)</h4>
             <textarea id="dailyReportText" class="inp" rows="10" readonly style="font-family:'JetBrains Mono',monospace; font-size:0.8rem; margin-bottom:12px;"></textarea>
             <button type="button" class="btn-gold" onclick="copyDailyReport()"><i class="fa-solid fa-copy"></i> Copy Daily Report</button>
         </div>
@@ -891,8 +1067,23 @@
                     </select>
                 </div>
                 <div class="f-grp">
+                    <label>Owner Visit Status (Permanent)</label>
+                    <select id="fVisitOutcome" class="inp">
+                        <option value="">— Not Visited Yet</option>
+                        <option value="pitched_owner">🤝 Owner Met &amp; Pitched</option>
+                        <option value="out_got_no">📲 Owner Out · Got Contact</option>
+                        <option value="out_no_no">🔁 Owner Out · No Contact</option>
+                    </select>
+                </div>
+            </div>
+            <div class="grid-2">
+                <div class="f-grp">
                     <label>Next Follow-Up Date</label>
                     <input type="date" id="fFollowUp" class="inp">
+                </div>
+                <div class="f-grp">
+                    <label>Best Time to Visit</label>
+                    <input type="text" id="fBestTime" class="inp" placeholder="e.g. After 6:15 PM">
                 </div>
             </div>
             <div class="grid-2">
@@ -905,15 +1096,9 @@
                     <input type="tel" id="fPhone" class="inp" placeholder="e.g. +91 98XXXXXXXX">
                 </div>
             </div>
-            <div class="grid-2">
-                <div class="f-grp">
-                    <label>Best Time to Visit</label>
-                    <input type="text" id="fBestTime" class="inp" placeholder="e.g. After 6:15 PM">
-                </div>
-                <div class="f-grp">
-                    <label>Google Maps Link (Optional)</label>
-                    <input type="url" id="fMaps" class="inp" placeholder="https://maps.google.com/...">
-                </div>
+            <div class="f-grp">
+                <label>Google Maps Link (Optional)</label>
+                <input type="url" id="fMaps" class="inp" placeholder="https://maps.google.com/...">
             </div>
             <div class="f-grp">
                 <label>Notes / Outcome</label>
@@ -988,6 +1173,7 @@
     let draggedLeadId = null;
     let activeDetailLeadId = null;
     let pollTimer = null;
+    let reportSelectedDate = '';
 
     const COLD_STAGES = ['target', 'revisit', 'out_number', 'number'];
     const FUNNEL_STAGES = ['sent', 'pitched', 'waiting', 'trial', 'paid'];
@@ -1010,6 +1196,12 @@
         dropped:    { label: '❌ Dropped',          bg: 'rgba(239,68,68,0.16)',  color: '#fca5a5' }
     };
 
+    const VISIT_META = {
+        pitched_owner: { label: '🤝 Owner Pitched',       short: '🤝 Met Owner',  bg: 'rgba(16,185,129,0.15)',  color: '#34d399', border: 'rgba(16,185,129,0.38)' },
+        out_got_no:    { label: '📲 Owner Out · Got No.', short: '📲 Out·Got No.', bg: 'rgba(236,72,153,0.15)', color: '#f472b6', border: 'rgba(236,72,153,0.38)' },
+        out_no_no:     { label: '🔁 Owner Out · No No.',  short: '🔁 Out',        bg: 'rgba(245,158,11,0.15)', color: '#fbbf24', border: 'rgba(245,158,11,0.38)' }
+    };
+
     function todayISO() {
         const d = new Date();
         return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -1019,6 +1211,102 @@
         const d = new Date();
         d.setDate(d.getDate() + days);
         return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    function nowTimeHM() {
+        const d = new Date();
+        return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;
+    }
+
+    function formatShortDate(iso) {
+        if (!iso || typeof iso !== 'string') return '';
+        const parts = iso.split('-');
+        if (parts.length !== 3) return iso;
+        const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+        const m = parseInt(parts[1], 10) - 1;
+        return `${parts[2]} ${months[m] || parts[1]}`;
+    }
+
+    function appendLeadHistory(lead, entry) {
+        if (!lead) return;
+        if (!Array.isArray(lead.history)) lead.history = [];
+        const item = {
+            id: 'h_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
+            date: entry.date || todayISO(),
+            time: entry.time || nowTimeHM(),
+            ts: entry.ts || Date.now(),
+            type: entry.type || 'note',
+            label: entry.label || 'Updated',
+            detail: entry.detail || '',
+            exec: Boolean(entry.exec)
+        };
+        lead.history.push(item);
+        if (lead.history.length > 50) {
+            lead.history = [lead.history[0], ...lead.history.slice(-49)];
+        }
+    }
+
+    function inferVisitOutcome(stage, existingOutcome = '') {
+        if (existingOutcome && VISIT_META[existingOutcome]) return existingOutcome;
+        if (stage === 'pitched') return 'pitched_owner';
+        if (stage === 'out_number' || stage === 'number') return 'out_got_no';
+        if (stage === 'revisit') return 'out_no_no';
+        return '';
+    }
+
+    function normalizeLead(l) {
+        if (!l || typeof l !== 'object') return l;
+        const copy = { ...l };
+        if (!copy.visitOutcome) {
+            copy.visitOutcome = inferVisitOutcome(copy.stage, '');
+        }
+        if (!Array.isArray(copy.history) || copy.history.length === 0) {
+            const createDate = copy.targetDate || copy.visitedDate || todayISO();
+            copy.history = [{
+                id: 'h_init_' + (copy.id || Date.now()),
+                date: createDate,
+                time: '--:--',
+                ts: copy.updatedAt || Date.now(),
+                type: 'created',
+                label: 'Target Created',
+                detail: `${copy.city || ''} · ${copy.area || 'Lead logged'}`,
+                exec: false
+            }];
+            if (copy.stage && copy.stage !== 'target') {
+                const execDate = copy.visitedDate || copy.lastTouchDate || createDate;
+                const stLbl = (STAGE_META[copy.stage]?.label || copy.stage).replace(/^[^\w]+/, '').trim();
+                copy.history.push({
+                    id: 'h_seed_' + (copy.id || Date.now()),
+                    date: execDate,
+                    time: '--:--',
+                    ts: (copy.updatedAt || Date.now()) + 1,
+                    type: 'stage',
+                    label: STAGE_META[copy.stage]?.label || stLbl,
+                    detail: copy.visitOutcome ? (VISIT_META[copy.visitOutcome]?.label || '') : '',
+                    exec: true
+                });
+            }
+        }
+        return copy;
+    }
+
+    function normalizeState(st) {
+        if (!st || typeof st !== 'object') return st;
+        if (!st.quotas) st.quotas = { Mumbai: 10, Goa: 5 };
+        st.leads = Array.isArray(st.leads) ? st.leads.map(normalizeLead) : [];
+        return st;
+    }
+
+    function isLeadExecutedOnDate(lead, dateStr) {
+        if (!lead || !dateStr) return false;
+        const hist = Array.isArray(lead.history) ? lead.history : [];
+        if (hist.some(ev => ev.date === dateStr && ev.exec)) return true;
+        return (lead.visitedDate === dateStr && lead.stage !== 'target') || lead.lastTouchDate === dateStr;
+    }
+
+    function getLeadEventsOnDate(lead, dateStr) {
+        const hist = Array.isArray(lead.history) ? lead.history : [];
+        return hist.filter(ev => ev.date === dateStr && ev.type !== 'created');
     }
 
     function diffDaysISO(fromISO, toISO) {
@@ -1172,11 +1460,12 @@
 
             try {
                 const remote = await fetchLatestCloudState();
-                let nextState = remote ? JSON.parse(JSON.stringify(remote)) : JSON.parse(JSON.stringify(crmState));
+                let nextState = remote ? normalizeState(JSON.parse(JSON.stringify(remote))) : normalizeState(JSON.parse(JSON.stringify(crmState)));
                 if (!nextState.quotas) nextState.quotas = { Mumbai: 10, Goa: 5 };
                 if (!Array.isArray(nextState.leads)) nextState.leads = [];
 
                 mutatorFn(nextState);
+                nextState = normalizeState(nextState);
                 crmState = nextState;
                 localStorage.setItem('metrix_crm_cache', JSON.stringify(crmState));
 
@@ -1217,14 +1506,14 @@
         const remote = await fetchLatestCloudState();
         if (isMutating && silent) return;
         if (remote) {
-            crmState = remote;
+            crmState = normalizeState(remote);
             localStorage.setItem('metrix_crm_cache', JSON.stringify(crmState));
         } else if (!silent) {
             const cached = JSON.parse(localStorage.getItem('metrix_crm_cache') || 'null');
             if (cached && Array.isArray(cached.leads)) {
-                crmState = cached;
+                crmState = normalizeState(cached);
             } else {
-                crmState = { quotas: { Mumbai: 10, Goa: 5 }, leads: getSeedLeads() };
+                crmState = normalizeState({ quotas: { Mumbai: 10, Goa: 5 }, leads: getSeedLeads() });
                 await mutateCloudState(() => {});
                 return;
             }
@@ -1299,6 +1588,10 @@
             list = list.filter(l => FUNNEL_STAGES.includes(l.stage));
             if (funnelSubfilter === 'due_now') {
                 list = list.filter(l => isLeadDueToday(l, today));
+            } else if (funnelSubfilter === 'met_owner') {
+                list = list.filter(l => l.visitOutcome === 'pitched_owner' || l.stage === 'pitched');
+            } else if (funnelSubfilter === 'not_met') {
+                list = list.filter(l => l.visitOutcome === 'out_got_no' || l.visitOutcome === 'out_no_no');
             } else if (funnelSubfilter !== 'all') {
                 list = list.filter(l => l.stage === funnelSubfilter);
             }
@@ -1396,9 +1689,9 @@
         // Active City KPI progress bar
         ['Mumbai', 'Goa'].forEach(city => {
             const cityLeads = leads.filter(l => l.city === city);
-            const visitedToday = cityLeads.filter(l => l.visitedDate === today && l.stage !== 'target').length;
+            const visitedToday = cityLeads.filter(l => isLeadExecutedOnDate(l, today)).length;
             const pendingTargets = cityLeads.filter(l => l.stage === 'target').length;
-            const gotNoToday = cityLeads.filter(l => l.visitedDate === today && (l.phone || '').trim().length >= 8).length;
+            const gotNoToday = cityLeads.filter(l => isLeadExecutedOnDate(l, today) && (l.phone || '').trim().length >= 8).length;
             const q = quotas[city] || (city === 'Mumbai' ? 10 : 5);
             const pct = Math.min(100, Math.round((visitedToday / q) * 100));
 
@@ -1426,19 +1719,12 @@
         document.getElementById('cntFunnel').textContent = funnelList.length;
         document.getElementById('cntAll').textContent = scopedLeads.length;
 
+        document.querySelectorAll('[data-rcity]').forEach(btn => {
+            btn.classList.toggle('active', btn.getAttribute('data-rcity') === activeCity);
+        });
+
         if (activeTab === 'report') {
-            const cVis = scopedLeads.filter(l => l.visitedDate === today && l.stage !== 'target').length;
-            const cNum = scopedLeads.filter(l => l.visitedDate === today && (l.phone || '').trim().length >= 8).length;
-            const cQuota = quotas[activeCity] || (activeCity === 'Mumbai' ? 10 : 5);
-            document.getElementById('dailyReportText').value =
-                `METRIX FIELD REPORT — ${activeCity.toUpperCase()} (${today})\n` +
-                `------------------------------------------\n` +
-                `${activeCity.toUpperCase()}: ${cVis}/${cQuota} Visited | ${cNum} Owner Nos. Captured Today\n\n` +
-                `SALES FUNNEL (${activeCity.toUpperCase()}):\n` +
-                `- Cold Targets Left: ${coldList.length} (${gotNosToSend.length} Got No. waiting to send)\n` +
-                `- Active Sales Funnel: ${funnelList.length} (${dueNowList.length} Due Today)\n` +
-                `- Active 7-Day Trials: ${scopedLeads.filter(l => l.stage === 'trial').length}\n` +
-                `- Paid Clients: ${scopedLeads.filter(l => l.stage === 'paid').length}`;
+            renderDailyReport(scopedLeads, activeCity, quotas, coldList, funnelList, gotNosToSend, dueNowList);
             return;
         }
 
@@ -1526,11 +1812,21 @@
             const touches = item.touchCount || 0;
             const hasPhone = (item.phone || '').trim().length >= 8;
             const isColdCard = COLD_STAGES.includes(item.stage);
+            const vm = (item.visitOutcome && VISIT_META[item.visitOutcome]) ? VISIT_META[item.visitOutcome] : null;
+            const showVisitPill = vm && (
+                (item.stage !== 'pitched' && item.stage !== 'out_number' && item.stage !== 'number' && item.stage !== 'revisit') ||
+                (item.stage === 'sent')
+            );
+            const visitPillHtml = showVisitPill
+                ? `<span class="visit-pill" style="background:${vm.bg}; color:${vm.color}; border-color:${vm.border};">${vm.short}</span>`
+                : '';
+            const histCount = Array.isArray(item.history) ? item.history.length : 0;
             const slimSubParts = [
                 `${item.city === 'Mumbai' ? '🏙️' : '🌴'} ${escapeHtml(item.area || item.city)}`,
                 item.contact ? escapeHtml(item.contact) : '',
                 item.phone ? escapeHtml(item.phone) : '',
-                (!isColdCard && hasPhone) ? (touches === 0 ? 'Uncontacted' : `Touch #${touches}`) : ''
+                (!isColdCard && hasPhone) ? (touches === 0 ? 'Uncontacted' : `Touch #${touches}`) : '',
+                histCount > 1 ? `🕒 ${histCount} logs` : ''
             ].filter(Boolean).join(' · ');
 
             card.innerHTML = `
@@ -1544,6 +1840,7 @@
                     </div>
                     <div class="sum-right">
                         ${slimDueChip}
+                        ${visitPillHtml}
                         <span class="stage-select-pill" style="background:${st.bg}; color:${st.color}; border-color:${st.color}44; padding:3px 7px; font-size:0.68rem;">${st.label}</span>
                         <i class="fa-solid fa-chevron-right open-icon"></i>
                     </div>
@@ -1555,6 +1852,123 @@
         if (activeDetailLeadId) {
             renderDetailModal(activeDetailLeadId);
         }
+    }
+
+    function setReportDate(iso) {
+        reportSelectedDate = iso || todayISO();
+        renderCRM();
+    }
+
+    function summarizeDayStats(scopedLeads, dateStr) {
+        const executedLeads = scopedLeads.filter(l => isLeadExecutedOnDate(l, dateStr));
+        let pitchedCnt = 0;
+        let gotNoCnt = 0;
+        let outCnt = 0;
+        let sentFuCnt = 0;
+        let trialPaidCnt = 0;
+
+        executedLeads.forEach(l => {
+            const evs = getLeadEventsOnDate(l, dateStr).filter(e => e.exec);
+            const evTypes = evs.map(e => e.type);
+            const evLabels = evs.map(e => (e.label || '').toLowerCase()).join(' | ');
+            if (evTypes.includes('visit_pitched') || l.visitOutcome === 'pitched_owner' && evLabels.includes('pitched')) pitchedCnt++;
+            else if (l.stage === 'pitched' && evs.length === 0) pitchedCnt++;
+
+            if (evLabels.includes('got contact') || evLabels.includes('got no') || evTypes.includes('visit_got_no')) gotNoCnt++;
+            if (evLabels.includes('no contact') || evLabels.includes('owner out (no') || evTypes.includes('visit_out_no')) outCnt++;
+            if (evTypes.includes('wa') || evTypes.includes('fu') || evLabels.includes('details sent')) sentFuCnt++;
+            if (l.stage === 'trial' || l.stage === 'paid' || evLabels.includes('trial') || evLabels.includes('paid')) trialPaidCnt++;
+        });
+
+        return { executedLeads, pitchedCnt, gotNoCnt, outCnt, sentFuCnt, trialPaidCnt };
+    }
+
+    function renderDailyReport(scopedLeads, activeCity, quotas, coldList, funnelList, gotNosToSend, dueNowList) {
+        const today = todayISO();
+        const selDate = reportSelectedDate || today;
+        const dateInp = document.getElementById('reportDateInput');
+        if (dateInp && dateInp.value !== selDate) dateInp.value = selDate;
+
+        const cQuota = quotas[activeCity] || (activeCity === 'Mumbai' ? 10 : 5);
+
+        // Last 7 days rollup table
+        const dayDates = [];
+        for (let i = 0; i < 7; i++) dayDates.push(addDaysISO(-i));
+        if (!dayDates.includes(selDate)) dayDates.unshift(selDate);
+
+        const bodyEl = document.getElementById('dailyHistoryBody');
+        if (bodyEl) {
+            bodyEl.innerHTML = dayDates.map(dStr => {
+                const stats = summarizeDayStats(scopedLeads, dStr);
+                const isSel = dStr === selDate;
+                const dLabel = dStr === today ? `${formatShortDate(dStr)} (Today)` : (dStr === addDaysISO(-1) ? `${formatShortDate(dStr)} (Yest.)` : formatShortDate(dStr));
+                return `
+                    <tr class="daily-row ${isSel ? 'active-day' : ''}" onclick="setReportDate('${escapeHtml(dStr)}')">
+                        <td><strong>${escapeHtml(dLabel)}</strong></td>
+                        <td><span style="color:${stats.executedLeads.length >= cQuota ? '#34d399' : '#f3e5ab'}; font-weight:800;">${stats.executedLeads.length} / ${cQuota}</span></td>
+                        <td>${stats.pitchedCnt}</td>
+                        <td>${stats.gotNoCnt}</td>
+                        <td>${stats.outCnt}</td>
+                        <td>${stats.sentFuCnt}</td>
+                        <td>${stats.trialPaidCnt}</td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        // Exact Executed Targets List for Selected Date
+        const selStats = summarizeDayStats(scopedLeads, selDate);
+        const headEl = document.getElementById('dailyExecutedHeading');
+        if (headEl) {
+            headEl.textContent = `Executed Targets on ${formatShortDate(selDate)} (${selStats.executedLeads.length} / ${cQuota} · ${activeCity})`;
+        }
+
+        const listEl = document.getElementById('dailyExecutedList');
+        if (listEl) {
+            if (selStats.executedLeads.length === 0) {
+                listEl.innerHTML = `<div style="padding:14px; border:1px dashed var(--border-subtle); border-radius:10px; font-size:0.78rem; color:var(--text-muted); text-align:center;">No targets executed on ${escapeHtml(selDate)} for ${escapeHtml(activeCity)}.</div>`;
+            } else {
+                listEl.innerHTML = selStats.executedLeads.map(l => {
+                    const st = STAGE_META[l.stage] || STAGE_META.target;
+                    const vm = (l.visitOutcome && VISIT_META[l.visitOutcome]) ? VISIT_META[l.visitOutcome] : null;
+                    const dayEvs = getLeadEventsOnDate(l, selDate).filter(e => e.exec);
+                    const evSummary = dayEvs.length
+                        ? dayEvs.map(e => `${e.time && e.time !== '--:--' ? e.time + ' · ' : ''}${e.label}`).join(' → ')
+                        : st.label;
+                    return `
+                        <div class="daily-log-item" onclick="openDetailModal('${escapeHtml(l.id)}')">
+                            <div style="min-width:0; flex:1;">
+                                <div style="font-weight:800; color:#fff; font-size:0.86rem;">${escapeHtml(l.name)} <span style="font-weight:500; color:var(--text-muted); font-size:0.74rem;">· ${escapeHtml(l.area || l.city)}</span></div>
+                                <div style="font-size:0.72rem; color:#94a3b8; margin-top:2px;">${escapeHtml(evSummary)}</div>
+                            </div>
+                            <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+                                ${vm ? `<span class="visit-pill" style="background:${vm.bg}; color:${vm.color}; border-color:${vm.border};">${vm.short}</span>` : ''}
+                                <span class="stage-select-pill" style="background:${st.bg}; color:${st.color}; border-color:${st.color}44; padding:2px 7px; font-size:0.67rem;">${st.label}</span>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        const cNum = selStats.executedLeads.filter(l => (l.phone || '').trim().length >= 8).length;
+        const lines = selStats.executedLeads.map((l, idx) => {
+            const vm = (l.visitOutcome && VISIT_META[l.visitOutcome]) ? `[${VISIT_META[l.visitOutcome].short}] ` : '';
+            const st = STAGE_META[l.stage]?.label || l.stage;
+            return `${idx + 1}. ${l.name} (${l.area || l.city}) — ${vm}${st}`;
+        }).join('\n');
+
+        document.getElementById('dailyReportText').value =
+            `METRIX FIELD REPORT — ${activeCity.toUpperCase()} (${selDate})\n` +
+            `------------------------------------------\n` +
+            `${activeCity.toUpperCase()}: ${selStats.executedLeads.length}/${cQuota} Executed | ${cNum} Owner Nos.\n` +
+            `Breakdown: ${selStats.pitchedCnt} Met Owner | ${selStats.gotNoCnt} Got No. | ${selStats.outCnt} Owner Out | ${selStats.sentFuCnt} WA/FU\n\n` +
+            (lines ? `EXECUTED CAFES (${selDate}):\n${lines}\n\n` : '') +
+            `OVERALL FUNNEL (${activeCity.toUpperCase()}):\n` +
+            `- Cold Targets Left: ${coldList.length} (${gotNosToSend.length} Got No. waiting to send)\n` +
+            `- Active Sales Funnel: ${funnelList.length} (${dueNowList.length} Due Today)\n` +
+            `- Active 7-Day Trials: ${scopedLeads.filter(l => l.stage === 'trial').length}\n` +
+            `- Paid Clients: ${scopedLeads.filter(l => l.stage === 'paid').length}`;
     }
 
     function openDetailModal(leadId) {
@@ -1664,8 +2078,19 @@
             : '';
 
         const isColdCard = COLD_STAGES.includes(item.stage);
+        const vm = (item.visitOutcome && VISIT_META[item.visitOutcome]) ? VISIT_META[item.visitOutcome] : null;
+        const visitStatusRowHtml = `
+            <div style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:-4px;">Owner Meeting Status (Permanent):</div>
+            <div class="cold-outcome-row">
+                <button type="button" class="q-pill ${item.visitOutcome === 'pitched_owner' ? 'selected' : ''}" onclick="quickSetVisitOutcome('${escapeHtml(item.id)}', 'pitched_owner')">🤝 Owner Pitched</button>
+                <button type="button" class="q-pill ${item.visitOutcome === 'out_got_no' ? 'selected' : ''}" onclick="quickSetVisitOutcome('${escapeHtml(item.id)}', 'out_got_no')">📲 Out · Got No.</button>
+                <button type="button" class="q-pill ${item.visitOutcome === 'out_no_no' ? 'selected' : ''}" onclick="quickSetVisitOutcome('${escapeHtml(item.id)}', 'out_no_no')">🔁 Owner Out</button>
+            </div>
+        `;
+
         const stageControlHtml = isColdCard
             ? `
+                <div style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:-4px;">Cold Stage / Move to Funnel:</div>
                 <div class="funnel-stage-row">
                     <button type="button" class="q-pill ${item.stage === 'target' ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}', 'target')">🎯 Target</button>
                     <button type="button" class="q-pill ${item.stage === 'revisit' ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}', 'revisit')">🔁 Owner Out</button>
@@ -1675,6 +2100,7 @@
                 </div>
             `
             : `
+                <div style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:-4px;">Pipeline Stage:</div>
                 <div class="funnel-stage-row">
                     ${[
                         { k: 'sent', lbl: '📩 Sent' },
@@ -1691,18 +2117,38 @@
                 </div>
             `;
 
+        const historyArr = Array.isArray(item.history) ? item.history : [];
+        const timelineItemsHtml = historyArr.length
+            ? historyArr.map((ev, i) => {
+                const cls = ev.type === 'created' ? 'is-created' : (ev.exec ? 'is-exec' : '');
+                const when = `${formatShortDate(ev.date)}${ev.time && ev.time !== '--:--' ? ' · ' + ev.time : ''}`;
+                return `
+                    <div class="tl-item ${cls}">
+                        <span class="tl-dot"></span>
+                        <div class="tl-head">
+                            <span>${i + 1}. ${escapeHtml(ev.label)}</span>
+                            <span class="tl-time">${escapeHtml(when)}</span>
+                        </div>
+                        ${ev.detail ? `<div class="tl-detail">${escapeHtml(ev.detail)}</div>` : ''}
+                    </div>
+                `;
+            }).join('')
+            : `<div style="font-size:0.74rem; color:var(--text-muted);">No timeline events yet.</div>`;
+
         container.innerHTML = `
             <div class="modal-head" style="margin-bottom:0;">
                 <div style="min-width:0;">
                     <h3 style="font-family:'Outfit',sans-serif; color:#fff; font-size:1.15rem; margin-bottom:2px;">${escapeHtml(item.name)}</h3>
                     <div style="font-size:0.76rem; color:var(--text-muted);">${item.city === 'Mumbai' ? '🏙️' : '🌴'} ${escapeHtml(item.city)} · ${escapeHtml(item.area || 'Cafe')}</div>
                 </div>
-                <div style="display:flex; align-items:center; gap:8px;">
+                <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                    ${vm ? `<span class="visit-pill" style="background:${vm.bg}; color:${vm.color}; border-color:${vm.border};">${vm.label}</span>` : ''}
                     <span class="stage-select-pill" style="background:${st.bg}; color:${st.color}; border-color:${st.color}44; cursor:default;">${st.label}</span>
                     <button type="button" class="btn-outline" onclick="closeDetailModal()" style="padding:4px 9px;">&times;</button>
                 </div>
             </div>
 
+            ${visitStatusRowHtml}
             ${stageControlHtml}
 
             <div class="lead-meta">
@@ -1724,6 +2170,20 @@
                 <a href="${demoUrl}" target="_blank" class="btn-outline"><i class="fa-solid fa-mobile-screen" style="color:#38bdf8;"></i> Demo</a>
                 ${item.mapsUrl ? `<a href="${escapeHtml(item.mapsUrl)}" target="_blank" class="btn-outline"><i class="fa-solid fa-location-dot" style="color:#ef4444;"></i> Maps</a>` : ''}
                 <button type="button" class="btn-outline" onclick="closeDetailModal(); openLeadModal('${escapeHtml(item.id)}');"><i class="fa-solid fa-pen"></i> Edit Info</button>
+            </div>
+
+            <div class="timeline-box">
+                <div class="timeline-hdr">
+                    <span><i class="fa-solid fa-clock-rotate-left"></i> Target Timeline History</span>
+                    <span>${historyArr.length} event${historyArr.length === 1 ? '' : 's'}</span>
+                </div>
+                <div class="tl-note-row">
+                    <input type="text" id="quickTlNoteInp" class="inp" placeholder="Log quick update (e.g. Called owner, busy till 6 PM)..." onkeydown="if(event.key==='Enter'){event.preventDefault(); addQuickTimelineNote('${escapeHtml(item.id)}');}">
+                    <button type="button" class="btn-outline" onclick="addQuickTimelineNote('${escapeHtml(item.id)}')">+ Log</button>
+                </div>
+                <div class="timeline-list">
+                    ${timelineItemsHtml}
+                </div>
             </div>
         `;
     }
@@ -1770,6 +2230,56 @@
         showToast('Moved into Sales Funnel!');
     }
 
+    async function quickSetVisitOutcome(leadId, outcome) {
+        await mutateCloudState(state => {
+            const idx = state.leads.findIndex(l => l.id === leadId);
+            if (idx === -1) return;
+            const prev = state.leads[idx];
+            prev.visitOutcome = outcome;
+            prev.visitedDate = todayISO();
+            const vMeta = VISIT_META[outcome];
+            if (outcome === 'pitched_owner' && COLD_STAGES.includes(prev.stage)) {
+                prev.stage = 'pitched';
+                if (!prev.followUpDate) prev.followUpDate = defaultFollowUpForStage('pitched', prev.touchCount || 0);
+            } else if (outcome === 'out_got_no' && ['target', 'revisit'].includes(prev.stage)) {
+                prev.stage = 'out_number';
+                prev.followUpDate = defaultFollowUpForStage('out_number', prev.touchCount || 0);
+            } else if (outcome === 'out_no_no' && prev.stage === 'target') {
+                prev.stage = 'revisit';
+                prev.followUpDate = defaultFollowUpForStage('revisit', prev.touchCount || 0);
+            }
+            const evType = outcome === 'pitched_owner' ? 'visit_pitched' : (outcome === 'out_got_no' ? 'visit_got_no' : 'visit_out_no');
+            appendLeadHistory(prev, {
+                type: evType,
+                label: vMeta ? vMeta.label : outcome,
+                detail: prev.stage !== 'target' ? `Current stage: ${STAGE_META[prev.stage]?.label || prev.stage}` : '',
+                exec: true
+            });
+            prev.updatedAt = Date.now();
+        });
+        showToast('Owner visit status saved to timeline!');
+    }
+
+    async function addQuickTimelineNote(leadId) {
+        const inp = document.getElementById('quickTlNoteInp');
+        const txt = (inp?.value || '').trim();
+        if (!txt) return;
+        await mutateCloudState(state => {
+            const idx = state.leads.findIndex(l => l.id === leadId);
+            if (idx === -1) return;
+            const lead = state.leads[idx];
+            appendLeadHistory(lead, {
+                type: 'note',
+                label: 'Field Note',
+                detail: txt,
+                exec: true
+            });
+            lead.visitedDate = todayISO();
+            lead.updatedAt = Date.now();
+        });
+        showToast('Note logged in timeline!');
+    }
+
     function onSendWhatsApp(leadId, mode = 'details') {
         setTimeout(() => {
             let toastMsg = 'WhatsApp opened · Touch logged (+2d)';
@@ -1778,6 +2288,12 @@
                 if (idx === -1) return;
                 const lead = state.leads[idx];
                 const today = todayISO();
+
+                // Preserve permanent owner visit status before moving stage to 'sent'
+                if (!lead.visitOutcome) {
+                    lead.visitOutcome = inferVisitOutcome(lead.stage, '');
+                }
+
                 if (lead.lastTouchDate !== today) {
                     lead.touchCount = (lead.touchCount || 0) + 1;
                 }
@@ -1785,23 +2301,33 @@
                 if (['target', 'revisit', 'out_number', 'number'].includes(lead.stage)) {
                     lead.stage = 'sent';
                 }
-                lead.visitedDate = lead.visitedDate || today;
+                lead.visitedDate = today;
 
+                let evLabel = 'WhatsApp Details Sent';
+                let evType = 'wa';
                 if (mode === 'trial') {
                     lead.followUpDate = addDaysISO(3);
                     toastMsg = 'Trial check opened · Next in +3d';
+                    evLabel = 'Trial Check Sent (WA)';
+                    evType = 'fu';
                 } else if (mode === 'fu1') {
                     lead.fuStep = Math.max(lead.fuStep || 0, 1);
                     lead.followUpDate = addDaysISO(3);
                     toastMsg = 'FU #1 opened · Next FU #2 in +3d';
+                    evLabel = 'Follow-Up #1 Sent (WA)';
+                    evType = 'fu';
                 } else if (mode === 'fu2') {
                     lead.fuStep = Math.max(lead.fuStep || 0, 2);
                     lead.followUpDate = addDaysISO(4);
                     toastMsg = 'FU #2 opened · Final FU #3 in +4d';
+                    evLabel = 'Follow-Up #2 Sent (WA)';
+                    evType = 'fu';
                 } else if (mode === 'fu3') {
                     lead.fuStep = 3;
                     lead.followUpDate = '';
                     toastMsg = 'Final FU #3 opened · Sequence complete';
+                    evLabel = 'Follow-Up #3 Sent (WA)';
+                    evType = 'fu';
                 } else {
                     if (typeof lead.fuStep !== 'number') lead.fuStep = 0;
                     if (!lead.followUpDate || lead.followUpDate <= today) {
@@ -1809,6 +2335,16 @@
                     }
                     toastMsg = 'Details opened · Next FU #1 in +2d';
                 }
+
+                const vmNote = lead.visitOutcome && VISIT_META[lead.visitOutcome]
+                    ? `Owner status: ${VISIT_META[lead.visitOutcome].label}`
+                    : '';
+                appendLeadHistory(lead, {
+                    type: evType,
+                    label: evLabel,
+                    detail: vmNote,
+                    exec: true
+                });
                 lead.updatedAt = Date.now();
             }).then(() => {
                 showToast(toastMsg);
@@ -1821,8 +2357,18 @@
             const idx = state.leads.findIndex(l => l.id === leadId);
             if (idx === -1) return;
             const prev = state.leads[idx];
+            const oldStage = prev.stage;
+
+            // Preserve previous meeting status before changing stage
+            if (!prev.visitOutcome) {
+                prev.visitOutcome = inferVisitOutcome(oldStage, '');
+            }
+            if (newStage === 'pitched') prev.visitOutcome = 'pitched_owner';
+            else if (newStage === 'out_number' && !prev.visitOutcome) prev.visitOutcome = 'out_got_no';
+            else if (newStage === 'revisit' && !prev.visitOutcome) prev.visitOutcome = 'out_no_no';
+
             prev.stage = newStage;
-            if (newStage !== 'target') prev.visitedDate = prev.visitedDate || todayISO();
+            if (newStage !== 'target') prev.visitedDate = todayISO();
             if (newStage === 'out_number' || newStage === 'waiting') {
                 prev.followUpDate = defaultFollowUpForStage(newStage, prev.touchCount || 0);
             } else if (newStage === 'paid' || newStage === 'dropped') {
@@ -1830,9 +2376,27 @@
             } else if (isActiveFollowUpStage(newStage) && !prev.followUpDate) {
                 prev.followUpDate = defaultFollowUpForStage(newStage, prev.touchCount || 0);
             }
+
+            const stLbl = STAGE_META[newStage]?.label || newStage;
+            const vmNote = prev.visitOutcome && VISIT_META[prev.visitOutcome]
+                ? `${VISIT_META[prev.visitOutcome].short}`
+                : '';
+            const evType = newStage === 'pitched' ? 'visit_pitched'
+                : (newStage === 'out_number' ? 'visit_got_no'
+                : (newStage === 'revisit' ? 'visit_out_no'
+                : (newStage === 'sent' ? 'wa' : 'stage')));
+
+            appendLeadHistory(prev, {
+                type: evType,
+                label: stLbl,
+                detail: (oldStage && oldStage !== newStage)
+                    ? `Moved from ${STAGE_META[oldStage]?.label || oldStage}${vmNote ? ' · ' + vmNote : ''}`
+                    : vmNote,
+                exec: newStage !== 'target'
+            });
             prev.updatedAt = Date.now();
         });
-        showToast('Stage & follow-up synced!');
+        showToast('Stage & timeline synced!');
     }
 
     async function quickLogTouch(leadId, nextDays = 2) {
@@ -1840,13 +2404,20 @@
             const idx = state.leads.findIndex(l => l.id === leadId);
             if (idx === -1) return;
             const lead = state.leads[idx];
+            if (!lead.visitOutcome) lead.visitOutcome = inferVisitOutcome(lead.stage, '');
             lead.touchCount = (lead.touchCount || 0) + 1;
             lead.lastTouchDate = todayISO();
             if (['target', 'revisit', 'out_number', 'number'].includes(lead.stage)) {
                 lead.stage = 'sent';
             }
-            lead.visitedDate = lead.visitedDate || todayISO();
+            lead.visitedDate = todayISO();
             lead.followUpDate = addDaysISO(nextDays);
+            appendLeadHistory(lead, {
+                type: 'fu',
+                label: `Follow-Up #${lead.touchCount} Logged`,
+                detail: `Next follow-up set for ${lead.followUpDate}`,
+                exec: true
+            });
             lead.updatedAt = Date.now();
         });
         showToast(`Touch logged! Follow-up set for +${nextDays}d.`);
@@ -1857,9 +2428,16 @@
             const idx = state.leads.findIndex(l => l.id === leadId);
             if (idx === -1) return;
             const lead = state.leads[idx];
+            if (!lead.visitOutcome) lead.visitOutcome = inferVisitOutcome(lead.stage, '');
             lead.stage = 'waiting';
-            lead.visitedDate = lead.visitedDate || todayISO();
+            lead.visitedDate = todayISO();
             lead.followUpDate = addDaysISO(days);
+            appendLeadHistory(lead, {
+                type: 'stage',
+                label: '⏳ Asked for Time',
+                detail: `Check back on ${lead.followUpDate}`,
+                exec: true
+            });
             lead.updatedAt = Date.now();
         });
         showToast(`Marked Asked for Time · Check back in ${days}d.`);
@@ -1869,8 +2447,15 @@
         await mutateCloudState(state => {
             const idx = state.leads.findIndex(l => l.id === leadId);
             if (idx === -1) return;
-            state.leads[idx].followUpDate = addDaysISO(days);
-            state.leads[idx].updatedAt = Date.now();
+            const lead = state.leads[idx];
+            lead.followUpDate = addDaysISO(days);
+            appendLeadHistory(lead, {
+                type: 'note',
+                label: `Snoozed +${days}d`,
+                detail: `Moved next follow-up to ${lead.followUpDate}`,
+                exec: false
+            });
+            lead.updatedAt = Date.now();
         });
         showToast(`Follow-up moved +${days} day.`);
     }
@@ -1880,6 +2465,11 @@
         const suggested = defaultFollowUpForStage(st, 0);
         if (suggested) document.getElementById('fFollowUp').value = suggested;
         else if (st === 'target' || st === 'paid' || st === 'dropped') document.getElementById('fFollowUp').value = '';
+        const voEl = document.getElementById('fVisitOutcome');
+        if (voEl && !voEl.value) {
+            const inferred = inferVisitOutcome(st, '');
+            if (inferred) voEl.value = inferred;
+        }
     }
 
     function closeModal(id) {
@@ -1900,6 +2490,7 @@
             document.getElementById('fArea').value = item.area || '';
             document.getElementById('fName').value = item.name || '';
             document.getElementById('fStage').value = effectiveStage;
+            document.getElementById('fVisitOutcome').value = item.visitOutcome || inferVisitOutcome(effectiveStage, '');
             document.getElementById('fFollowUp').value = presetStage
                 ? defaultFollowUpForStage(effectiveStage, item.touchCount || 0)
                 : (item.followUpDate || '');
@@ -1917,6 +2508,7 @@
             document.getElementById('fArea').value = '';
             document.getElementById('fName').value = '';
             document.getElementById('fStage').value = defaultStage;
+            document.getElementById('fVisitOutcome').value = inferVisitOutcome(defaultStage, '');
             document.getElementById('fFollowUp').value = defaultFollowUpForStage(defaultStage, 0);
             document.getElementById('fContact').value = '';
             document.getElementById('fPhone').value = '';
@@ -1934,6 +2526,8 @@
         const area = document.getElementById('fArea').value.trim();
         const name = document.getElementById('fName').value.trim();
         const stage = document.getElementById('fStage').value;
+        let visitOutcome = document.getElementById('fVisitOutcome').value;
+        if (!visitOutcome) visitOutcome = inferVisitOutcome(stage, '');
         const followUpDate = document.getElementById('fFollowUp').value;
         const contact = document.getElementById('fContact').value.trim();
         const phone = document.getElementById('fPhone').value.trim();
@@ -1947,22 +2541,55 @@
                 const idx = state.leads.findIndex(l => l.id === idVal);
                 if (idx !== -1) {
                     const prev = state.leads[idx];
-                    state.leads[idx] = {
+                    const stageChanged = prev.stage !== stage;
+                    const outcomeChanged = (prev.visitOutcome || '') !== visitOutcome;
+                    const phoneAdded = !(prev.phone || '').trim() && Boolean(phone);
+                    const updated = {
                         ...prev,
-                        city, area, name, stage, followUpDate, contact, phone, bestTime, mapsUrl, notes,
-                        visitedDate: stage !== 'target' ? (prev.visitedDate || todayISO()) : prev.visitedDate,
+                        city, area, name, stage, visitOutcome, followUpDate, contact, phone, bestTime, mapsUrl, notes,
+                        visitedDate: stage !== 'target' ? todayISO() : prev.visitedDate,
                         updatedAt: Date.now()
                     };
+                    const changes = [];
+                    if (stageChanged) changes.push(`Stage: ${STAGE_META[stage]?.label || stage}`);
+                    if (outcomeChanged && VISIT_META[visitOutcome]) changes.push(VISIT_META[visitOutcome].label);
+                    if (phoneAdded) changes.push(`Added Phone: ${phone}`);
+                    if (changes.length > 0 || (prev.notes || '') !== notes) {
+                        appendLeadHistory(updated, {
+                            type: stage === 'pitched' ? 'visit_pitched' : (stage === 'out_number' ? 'visit_got_no' : 'note'),
+                            label: changes[0] || 'Details Updated',
+                            detail: changes.slice(1).join(' · ') || (notes !== (prev.notes || '') ? notes : ''),
+                            exec: stageChanged || outcomeChanged || phoneAdded
+                        });
+                    }
+                    state.leads[idx] = updated;
                 }
             } else {
-                state.leads.unshift({
+                const t = todayISO();
+                const createdLead = {
                     id: 'crm_' + Date.now() + '_' + Math.floor(Math.random() * 1000),
-                    city, area, name, stage, followUpDate, contact, phone, bestTime, mapsUrl, notes,
+                    city, area, name, stage, visitOutcome, followUpDate, contact, phone, bestTime, mapsUrl, notes,
                     touchCount: 0,
-                    targetDate: stage === 'target' ? todayISO() : '',
-                    visitedDate: stage !== 'target' ? todayISO() : '',
+                    targetDate: t,
+                    visitedDate: stage !== 'target' ? t : '',
+                    history: [],
                     updatedAt: Date.now()
+                };
+                appendLeadHistory(createdLead, {
+                    type: 'created',
+                    label: 'Target Created',
+                    detail: `${city} · ${area || 'Cafe'}`,
+                    exec: false
                 });
+                if (stage !== 'target') {
+                    appendLeadHistory(createdLead, {
+                        type: stage === 'pitched' ? 'visit_pitched' : (stage === 'out_number' ? 'visit_got_no' : 'stage'),
+                        label: STAGE_META[stage]?.label || stage,
+                        detail: VISIT_META[visitOutcome]?.label || notes || '',
+                        exec: true
+                    });
+                }
+                state.leads.unshift(createdLead);
             }
         });
         closeModal('leadModal');
@@ -1999,12 +2626,13 @@
             state.quotas = { Mumbai: qM, Goa: qG };
             const t = todayISO();
             rawLines.reverse().forEach((cafeName, i) => {
-                state.leads.unshift({
+                const newTarget = {
                     id: `tgt_${Date.now()}_${i}_${Math.floor(Math.random()*1000)}`,
                     city,
                     area: area || city,
                     name: cafeName,
                     stage: 'target',
+                    visitOutcome: '',
                     targetDate: t,
                     visitedDate: '',
                     followUpDate: '',
@@ -2013,8 +2641,16 @@
                     bestTime: '',
                     mapsUrl: '',
                     notes: '',
+                    history: [],
                     updatedAt: Date.now()
+                };
+                appendLeadHistory(newTarget, {
+                    type: 'created',
+                    label: 'Target Created & Assigned',
+                    detail: `${city} · ${area || city}`,
+                    exec: false
                 });
+                state.leads.unshift(newTarget);
             });
         });
         document.getElementById('bulkNames').value = '';
