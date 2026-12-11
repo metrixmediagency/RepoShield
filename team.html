@@ -693,10 +693,30 @@
             display: flex;
             gap: 6px;
             margin-bottom: 10px;
+            align-items: center;
         }
         .tl-note-row .inp {
+            flex: 1;
+            min-width: 0;
             padding: 7px 10px;
             font-size: 0.78rem;
+        }
+        .tl-note-row .btn-outline {
+            white-space: nowrap;
+            flex-shrink: 0;
+            padding: 7px 12px;
+        }
+        .detail-grp {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+        .detail-grp-lbl {
+            font-size: 0.68rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            color: var(--text-muted);
+            letter-spacing: 0.4px;
         }
         .timeline-list {
             display: flex;
@@ -2080,40 +2100,46 @@
         const isColdCard = COLD_STAGES.includes(item.stage);
         const vm = (item.visitOutcome && VISIT_META[item.visitOutcome]) ? VISIT_META[item.visitOutcome] : null;
         const visitStatusRowHtml = `
-            <div style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:-4px;">Owner Meeting Status (Permanent):</div>
-            <div class="cold-outcome-row">
-                <button type="button" class="q-pill ${item.visitOutcome === 'pitched_owner' ? 'selected' : ''}" onclick="quickSetVisitOutcome('${escapeHtml(item.id)}', 'pitched_owner')">🤝 Owner Pitched</button>
-                <button type="button" class="q-pill ${item.visitOutcome === 'out_got_no' ? 'selected' : ''}" onclick="quickSetVisitOutcome('${escapeHtml(item.id)}', 'out_got_no')">📲 Out · Got No.</button>
-                <button type="button" class="q-pill ${item.visitOutcome === 'out_no_no' ? 'selected' : ''}" onclick="quickSetVisitOutcome('${escapeHtml(item.id)}', 'out_no_no')">🔁 Owner Out</button>
+            <div class="detail-grp">
+                <div class="detail-grp-lbl">Owner Meeting Status (Permanent)</div>
+                <div class="cold-outcome-row">
+                    <button type="button" class="q-pill ${item.visitOutcome === 'pitched_owner' ? 'selected' : ''}" onclick="quickSetVisitOutcome('${escapeHtml(item.id)}', 'pitched_owner')">🤝 Owner Pitched</button>
+                    <button type="button" class="q-pill ${item.visitOutcome === 'out_got_no' ? 'selected' : ''}" onclick="quickSetVisitOutcome('${escapeHtml(item.id)}', 'out_got_no')">📲 Out · Got No.</button>
+                    <button type="button" class="q-pill ${item.visitOutcome === 'out_no_no' ? 'selected' : ''}" onclick="quickSetVisitOutcome('${escapeHtml(item.id)}', 'out_no_no')">🔁 Owner Out</button>
+                </div>
             </div>
         `;
 
         const stageControlHtml = isColdCard
             ? `
-                <div style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:-4px;">Cold Stage / Move to Funnel:</div>
-                <div class="funnel-stage-row">
-                    <button type="button" class="q-pill ${item.stage === 'target' ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}', 'target')">🎯 Target</button>
-                    <button type="button" class="q-pill ${item.stage === 'revisit' ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}', 'revisit')">🔁 Owner Out</button>
-                    <button type="button" class="q-pill ${(item.stage === 'out_number' || item.stage === 'number') ? 'selected' : ''}" onclick="saveColdNumberStage('${escapeHtml(item.id)}')">📲 Got No.</button>
-                    <button type="button" class="q-pill promote" onclick="promoteToFunnel('${escapeHtml(item.id)}', 'sent')">📩 Sent &rarr; Funnel</button>
-                    <button type="button" class="q-pill promote" onclick="promoteToFunnel('${escapeHtml(item.id)}', 'pitched')">🗣️ Pitched &rarr; Funnel</button>
+                <div class="detail-grp">
+                    <div class="detail-grp-lbl">Cold Stage / Move to Funnel</div>
+                    <div class="funnel-stage-row">
+                        <button type="button" class="q-pill ${item.stage === 'target' ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}', 'target')">🎯 Target</button>
+                        <button type="button" class="q-pill ${item.stage === 'revisit' ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}', 'revisit')">🔁 Owner Out</button>
+                        <button type="button" class="q-pill ${(item.stage === 'out_number' || item.stage === 'number') ? 'selected' : ''}" onclick="saveColdNumberStage('${escapeHtml(item.id)}')">📲 Got No.</button>
+                        <button type="button" class="q-pill promote" onclick="promoteToFunnel('${escapeHtml(item.id)}', 'sent')">📩 Sent &rarr; Funnel</button>
+                        <button type="button" class="q-pill promote" onclick="promoteToFunnel('${escapeHtml(item.id)}', 'pitched')">🗣️ Pitched &rarr; Funnel</button>
+                    </div>
                 </div>
             `
             : `
-                <div style="font-size:0.68rem; font-weight:700; text-transform:uppercase; color:var(--text-muted); margin-bottom:-4px;">Pipeline Stage:</div>
-                <div class="funnel-stage-row">
-                    ${[
-                        { k: 'sent', lbl: '📩 Sent' },
-                        { k: 'pitched', lbl: '🗣️ Pitched' },
-                        { k: 'waiting', lbl: '⏳ Time' },
-                        { k: 'trial', lbl: '🧪 Trial' },
-                        { k: 'paid', lbl: '💰 Paid' },
-                        { k: 'out_number', lbl: '↩ Cold' },
-                        { k: 'dropped', lbl: '❌ Drop' }
-                    ].map(sObj => {
-                        const isSel = item.stage === sObj.k;
-                        return `<button type="button" class="q-pill ${isSel ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}','${sObj.k}')">${sObj.lbl}</button>`;
-                    }).join('')}
+                <div class="detail-grp">
+                    <div class="detail-grp-lbl">Pipeline Stage</div>
+                    <div class="funnel-stage-row">
+                        ${[
+                            { k: 'sent', lbl: '📩 Sent' },
+                            { k: 'pitched', lbl: '🗣️ Pitched' },
+                            { k: 'waiting', lbl: '⏳ Time' },
+                            { k: 'trial', lbl: '🧪 Trial' },
+                            { k: 'paid', lbl: '💰 Paid' },
+                            { k: 'out_number', lbl: '↩ Cold' },
+                            { k: 'dropped', lbl: '❌ Drop' }
+                        ].map(sObj => {
+                            const isSel = item.stage === sObj.k;
+                            return `<button type="button" class="q-pill ${isSel ? 'selected' : ''}" onclick="quickSetStage('${escapeHtml(item.id)}','${sObj.k}')">${sObj.lbl}</button>`;
+                        }).join('')}
+                    </div>
                 </div>
             `;
 
@@ -2547,7 +2573,7 @@
                     const updated = {
                         ...prev,
                         city, area, name, stage, visitOutcome, followUpDate, contact, phone, bestTime, mapsUrl, notes,
-                        visitedDate: stage !== 'target' ? todayISO() : prev.visitedDate,
+                        visitedDate: (stage !== 'target' && (stageChanged || outcomeChanged || phoneAdded)) ? todayISO() : prev.visitedDate,
                         updatedAt: Date.now()
                     };
                     const changes = [];
