@@ -3511,7 +3511,7 @@ Happy to send over your venue's bespoke 300 DPI vector tabletop assets today so 
                     email,
                     color: flyerAccent,
                     destination: gmbUrl || '',
-                    portalUrl: `${origin}/portal.html?id=${encodeURIComponent(campaignId)}&name=${encodeURIComponent(name)}`,
+                    portalUrl: `${origin}/portal.html?id=${encodeURIComponent(campaignId)}&name=${encodeURIComponent(name)}&color=${encodeURIComponent(flyerAccent)}&flyerBg=${encodeURIComponent(flyerBg)}&flyerAccent=${encodeURIComponent(flyerAccent)}&flyerText=${encodeURIComponent(flyerText)}&font=Outfit`,
                     webhook: '',
                     plan: plan.name,
                     tier: planValue,
@@ -3575,7 +3575,7 @@ Your In-Store Tabletop Cockpit is now LIVE (${tierLabel}):
 📲 Live Standee Link: ${origin}/live.html?id=${newVenue.id}
 🔔 Instant Phone Push Topic (ntfy app): ${newVenue.ntfyTopic}`;
 
-                        document.getElementById('cloud-creds-text').textContent = credsSummary; const pf = document.getElementById('btn-cloud-print-flyer'); if (pf) pf.href = `flyer.html?v=6.4&id=${encodeURIComponent(newVenue.id)}&name=${encodeURIComponent(newVenue.name)}&type=${encodeURIComponent(currentCampaignType)}&flyerBg=${encodeURIComponent(newVenue.flyerBg || '#0a0a0a')}&flyerAccent=${encodeURIComponent(newVenue.flyerAccent || '#d4af37')}&flyerText=${encodeURIComponent(newVenue.flyerText || '#ffffff')}`; const inF = document.getElementById('inline-link-flyer'); if (inF && pf) inF.href = pf.href;
+                        document.getElementById('cloud-creds-text').textContent = credsSummary; const pf = document.getElementById('btn-cloud-print-flyer'); if (pf) pf.href = `flyer.html?v=6.4&id=${encodeURIComponent(newVenue.id)}&name=${encodeURIComponent(newVenue.name)}&type=${encodeURIComponent(currentCampaignType)}&flyerBg=${encodeURIComponent(newVenue.flyerBg || '#0a0a0a')}&flyerAccent=${encodeURIComponent(newVenue.flyerAccent || '#d4af37')}&flyerText=${encodeURIComponent(newVenue.flyerText || '#ffffff')}&flyerHeadline=${encodeURIComponent(newVenue.flyerSettings?.flyerHeadline || '')}&flyerSub=${encodeURIComponent(newVenue.flyerSettings?.flyerSub || '')}&flyerFooter=${encodeURIComponent(newVenue.flyerSettings?.flyerFooter || '')}&flyerTextStyle=${encodeURIComponent(newVenue.flyerSettings?.flyerTextStyle || 'normal')}`; const inF = document.getElementById('inline-link-flyer'); if (inF && pf) inF.href = pf.href;
                         document.getElementById('cloud-onboard-modal').style.display = 'flex';
                         showToastNotification(`"${newVenue.name}" onboarded on ${tierLabel}!`);
 

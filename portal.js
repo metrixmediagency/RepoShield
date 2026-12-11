@@ -8,14 +8,14 @@
     let bizName = urlParams.get('name') || 'Our Business';
     let gmbUrl = urlParams.get('url') || '';
     let menuUrl = urlParams.get('menuUrl') || urlParams.get('menu') || '';
-    const accentColor = urlParams.get('color') || urlParams.get('flyerAccent') || '#d4af37';
-    const flyerBg = urlParams.get('flyerBg') || '';
-    const flyerAccent = urlParams.get('flyerAccent') || accentColor || '#d4af37';
-    const flyerText = urlParams.get('flyerText') || '';
+    let accentColor = urlParams.get('color') || urlParams.get('flyerAccent') || '#d4af37';
+    let flyerBg = urlParams.get('flyerBg') || '';
+    let flyerAccent = urlParams.get('flyerAccent') || accentColor || '#d4af37';
+    let flyerText = urlParams.get('flyerText') || '';
     let bizEmail = urlParams.get('email') || 'owner@business.com';
     const rawCategory = urlParams.get('category') || 'dining';
     let logoUrl = urlParams.get('logo') || '';
-    const font = urlParams.get('font') || 'Outfit';
+    let font = urlParams.get('font') || 'Outfit';
     let webhookUrl = urlParams.get('webhook') || '';
     let ntfyTopic = urlParams.get('ntfy') || '';
     let wifiSsid = urlParams.get('wifiSsid') || '';
@@ -292,102 +292,131 @@
     // ----------------------------------------------------
     // 3. Styling & Typography Injection (Two-Tone Metallic Engine)
     // ----------------------------------------------------
-    const effectiveAccent = flyerAccent || accentColor || '#d4af37';
-    document.documentElement.style.setProperty('--primary', effectiveAccent);
-    document.documentElement.style.setProperty('--primary-glow', `${effectiveAccent}40`);
+    let effectiveAccent = flyerAccent || accentColor || '#d4af37';
 
-    // Dynamic 3-stage two-tone metallic gradient
-    let metallicGradient = `linear-gradient(135deg, ${effectiveAccent} 0%, rgba(255,255,255,0.7) 45%, ${effectiveAccent} 100%)`;
-    const accLow = effectiveAccent.toLowerCase();
-    if (accLow === '#d4af37') {
-        metallicGradient = 'linear-gradient(135deg, #d4af37 0%, #fef08a 45%, #997300 100%)';
-    } else if (accLow === '#f59e0b') {
-        metallicGradient = 'linear-gradient(135deg, #f59e0b 0%, #fef3c7 45%, #b45309 100%)';
-    } else if (accLow === '#38bdf8') {
-        metallicGradient = 'linear-gradient(135deg, #38bdf8 0%, #e0f2fe 45%, #0284c7 100%)';
-    } else if (accLow === '#10b981') {
-        metallicGradient = 'linear-gradient(135deg, #10b981 0%, #d1fae5 45%, #047857 100%)';
-    } else if (accLow === '#f43f5e') {
-        metallicGradient = 'linear-gradient(135deg, #f43f5e 0%, #ffe4e6 45%, #be123c 100%)';
+    function hexWithAlpha(hex, alphaHex) {
+        if (!hex || typeof hex !== 'string') return '';
+        let clean = hex.trim();
+        if (/^#[0-9a-fA-F]{3}$/.test(clean)) {
+            clean = '#' + clean[1] + clean[1] + clean[2] + clean[2] + clean[3] + clean[3];
+        }
+        if (/^#[0-9a-fA-F]{6}$/.test(clean)) {
+            return `${clean}${alphaHex}`;
+        }
+        return clean;
     }
 
-    const twoToneStyle = document.createElement('style');
-    twoToneStyle.id = 'dynamic-two-tone-style';
-    twoToneStyle.innerHTML = `
-        :root {
-            --primary: ${effectiveAccent} !important;
-            --primary-glow: ${effectiveAccent}44 !important;
-        }
-        #business-name {
-            background: ${metallicGradient} !important;
-            -webkit-background-clip: text !important;
-            -webkit-text-fill-color: transparent !important;
-            text-shadow: 0 0 25px ${effectiveAccent}33;
-            font-weight: 800 !important;
-            letter-spacing: -0.5px;
-        }
-        .portal-card::before {
-            background: ${metallicGradient} !important;
-            height: 6px !important;
-        }
-        .portal-card {
-            border-color: ${effectiveAccent}33 !important;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px ${effectiveAccent}18 !important;
-            ${flyerBg ? `background: ${flyerBg} !important;` : ''}
-        }
-        .logo-wrapper {
-            border-color: ${effectiveAccent}44 !important;
-            background: ${effectiveAccent}14 !important;
-            box-shadow: 0 8px 25px ${effectiveAccent}25 !important;
-        }
-        .logo-wrapper i {
-            color: ${effectiveAccent} !important;
-        }
-        #table-badge {
-            border-color: ${effectiveAccent}60 !important;
-            background: ${effectiveAccent}18 !important;
-            color: ${effectiveAccent} !important;
-        }
-        #table-badge i {
-            color: ${effectiveAccent} !important;
-        }
-        #vip-action-icon-wrapper {
-            background: ${effectiveAccent}1a !important;
-            color: ${effectiveAccent} !important;
-            border-color: ${effectiveAccent}55 !important;
-        }
-        #hub-menu-icon {
-            color: ${effectiveAccent} !important;
-        }
-        .blob-1, .blob-2 {
-            background: radial-gradient(circle, ${effectiveAccent}35 0%, rgba(9, 11, 22, 0) 70%) !important;
-        }
-        ${flyerText ? `
-        .tagline, .feedback-subtitle { color: ${flyerText}cc !important; }
-        ` : ''}
-        ${flyerBg ? `
-        body { background-color: ${flyerBg} !important; }
-        ` : ''}
-    `;
-    document.head.appendChild(twoToneStyle);
+    function applyPortalBranding() {
+        effectiveAccent = flyerAccent || accentColor || '#d4af37';
+        document.documentElement.style.setProperty('--primary', effectiveAccent);
+        document.documentElement.style.setProperty('--primary-glow', hexWithAlpha(effectiveAccent, '40'));
 
-    try {
-        const fontNameForUrl = font.replace(/ /g, '+');
-        const link = document.createElement('link');
-        link.rel = 'stylesheet';
-        link.href = `https://fonts.googleapis.com/css2?family=${fontNameForUrl}:wght@400;500;600;700;800&display=swap`;
-        document.head.appendChild(link);
+        // Dynamic 3-stage two-tone metallic gradient
+        let metallicGradient = `linear-gradient(135deg, ${effectiveAccent} 0%, rgba(255,255,255,0.72) 45%, ${effectiveAccent} 100%)`;
+        const accLow = effectiveAccent.toLowerCase();
+        if (accLow === '#d4af37') {
+            metallicGradient = 'linear-gradient(135deg, #d4af37 0%, #fef08a 45%, #997300 100%)';
+        } else if (accLow === '#f59e0b') {
+            metallicGradient = 'linear-gradient(135deg, #f59e0b 0%, #fef3c7 45%, #b45309 100%)';
+        } else if (accLow === '#38bdf8') {
+            metallicGradient = 'linear-gradient(135deg, #38bdf8 0%, #e0f2fe 45%, #0284c7 100%)';
+        } else if (accLow === '#10b981') {
+            metallicGradient = 'linear-gradient(135deg, #10b981 0%, #d1fae5 45%, #047857 100%)';
+        } else if (accLow === '#f43f5e') {
+            metallicGradient = 'linear-gradient(135deg, #f43f5e 0%, #ffe4e6 45%, #be123c 100%)';
+        }
 
-        const style = document.createElement('style');
-        style.innerHTML = `
-            body, h2, h3, h4, .tagline, .feedback-subtitle, button, input, textarea, label {
-                font-family: "${font}", sans-serif !important;
+        let twoToneStyle = document.getElementById('dynamic-two-tone-style');
+        if (!twoToneStyle) {
+            twoToneStyle = document.createElement('style');
+            twoToneStyle.id = 'dynamic-two-tone-style';
+            document.head.appendChild(twoToneStyle);
+        }
+        twoToneStyle.innerHTML = `
+            :root {
+                --primary: ${effectiveAccent} !important;
+                --primary-glow: ${hexWithAlpha(effectiveAccent, '44')} !important;
             }
+            #business-name {
+                background: ${metallicGradient} !important;
+                -webkit-background-clip: text !important;
+                -webkit-text-fill-color: transparent !important;
+                text-shadow: 0 0 25px ${hexWithAlpha(effectiveAccent, '33')};
+                font-weight: 800 !important;
+                letter-spacing: -0.5px;
+            }
+            .portal-card::before {
+                background: ${metallicGradient} !important;
+                height: 6px !important;
+            }
+            .portal-card {
+                border-color: ${hexWithAlpha(effectiveAccent, '44')} !important;
+                box-shadow: 0 25px 60px rgba(0, 0, 0, 0.8), 0 0 35px ${hexWithAlpha(effectiveAccent, '22')} !important;
+                ${flyerBg ? `background: ${flyerBg} !important;` : ''}
+            }
+            .logo-wrapper {
+                border-color: ${hexWithAlpha(effectiveAccent, '44')} !important;
+                background: ${hexWithAlpha(effectiveAccent, '14')} !important;
+                box-shadow: 0 8px 25px ${hexWithAlpha(effectiveAccent, '25')} !important;
+            }
+            .logo-wrapper i {
+                color: ${effectiveAccent} !important;
+            }
+            #table-badge {
+                border-color: ${hexWithAlpha(effectiveAccent, '60')} !important;
+                background: ${hexWithAlpha(effectiveAccent, '18')} !important;
+                color: ${effectiveAccent} !important;
+            }
+            #table-badge i {
+                color: ${effectiveAccent} !important;
+            }
+            #vip-action-icon-wrapper {
+                background: ${hexWithAlpha(effectiveAccent, '1a')} !important;
+                color: ${effectiveAccent} !important;
+                border-color: ${hexWithAlpha(effectiveAccent, '55')} !important;
+            }
+            #hub-menu-icon {
+                color: ${effectiveAccent} !important;
+            }
+            .blob-1, .blob-2 {
+                background: radial-gradient(circle, ${hexWithAlpha(effectiveAccent, '35')} 0%, rgba(9, 11, 22, 0) 70%) !important;
+            }
+            ${flyerText ? `
+            .tagline, .feedback-subtitle { color: ${hexWithAlpha(flyerText, 'd9')} !important; }
+            ` : ''}
+            ${flyerBg ? `
+            body { background-color: ${flyerBg} !important; }
+            ` : ''}
         `;
-        document.head.appendChild(style);
-    } catch (e) {
-        console.warn('Font loading error:', e);
+
+        try {
+            const fontNameForUrl = font.replace(/ /g, '+');
+            let fontLink = document.getElementById('dynamic-portal-font-link');
+            if (!fontLink) {
+                fontLink = document.createElement('link');
+                fontLink.id = 'dynamic-portal-font-link';
+                fontLink.rel = 'stylesheet';
+                document.head.appendChild(fontLink);
+            }
+            fontLink.href = `https://fonts.googleapis.com/css2?family=${fontNameForUrl}:wght@400;500;600;700;800&display=swap`;
+
+            let fontStyle = document.getElementById('dynamic-portal-font-style');
+            if (!fontStyle) {
+                fontStyle = document.createElement('style');
+                fontStyle.id = 'dynamic-portal-font-style';
+                document.head.appendChild(fontStyle);
+            }
+            fontStyle.innerHTML = `
+                body, h2, h3, h4, .tagline, .feedback-subtitle, button, input, textarea, label {
+                    font-family: "${font}", sans-serif !important;
+                }
+            `;
+        } catch (e) {
+            console.warn('Font loading error:', e);
+        }
     }
+
+    applyPortalBranding();
 
     // ----------------------------------------------------
     // 4. Inject Dynamic Category Content into DOM
@@ -575,10 +604,18 @@
                 if (cfg.wifiPass) wifiPass = cfg.wifiPass;
                 if (typeof cfg.vipOffer === 'string' && cfg.vipOffer.trim()) vipOffer = cfg.vipOffer.trim();
                 if (typeof cfg.vipSub === 'string' && cfg.vipSub.trim()) vipSub = cfg.vipSub.trim();
+                if (!urlParams.get('flyerBg') && typeof cfg.flyerBg === 'string' && cfg.flyerBg.trim()) flyerBg = cfg.flyerBg.trim();
+                if (!urlParams.get('flyerAccent') && typeof cfg.flyerAccent === 'string' && cfg.flyerAccent.trim()) flyerAccent = cfg.flyerAccent.trim();
+                else if (!urlParams.get('flyerAccent') && !urlParams.get('color') && typeof cfg.color === 'string' && cfg.color.trim()) flyerAccent = cfg.color.trim();
+                if (!urlParams.get('color') && typeof cfg.color === 'string' && cfg.color.trim()) accentColor = cfg.color.trim();
+                if (!urlParams.get('flyerText') && typeof cfg.flyerText === 'string' && cfg.flyerText.trim()) flyerText = cfg.flyerText.trim();
+                if (!urlParams.get('font') && typeof cfg.font === 'string' && cfg.font.trim()) font = cfg.font.trim();
+                applyPortalBranding();
                 if (cfg.features) venueFeatures = { ...venueFeatures, ...cfg.features };
                 if (cfg.tier) activeTier = cfg.tier;
                 applyVipCopy();
                 if (typeof renderServiceTiles === 'function') renderServiceTiles();
+                refreshQuickLinks();
             }
             if (window.SUPABASE_URL && window.SUPABASE_ANON_KEY && bizName && bizName !== 'Our Business') {
                 fetch(`${window.SUPABASE_URL}/rest/v1/feedback?business_name=ilike.${encodeURIComponent(bizName)}&client_name=eq.__METRIX_MENU_GALLERY__&order=created_at.desc&limit=1`, {
