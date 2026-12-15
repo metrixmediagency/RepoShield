@@ -12,7 +12,7 @@ The 3-tier structure follows a **Capture → Retain → Monetize** progression. 
 | | **Tier 1 — Starter** | **Tier 2 — Growth** | **Tier 3 — Pro** |
 | :--- | :--- | :--- | :--- |
 | **Core Job** | Capture customers | Retain & re-engage | Monetize directly |
-| **Features** | VIP Capture, Floor Shield, Google Reviews, Table Service Calls | Tier 1 + WhatsApp Broadcasts, Birthday Auto-trigger, Stamp Card Loyalty | Tier 2 + D2C WhatsApp Ordering, Table Payments, 3PL Fleet Dispatch |
+| **Features** | VIP Capture (`30d Proof Pilot`), Floor Shield, Google Reviews, Table Service Calls | Tier 1 + WhatsApp Broadcasts (`Prepaid Credits`), Birthday Auto-trigger, Stamp Card Loyalty (`QR + WhatsApp Utility`), Staff Management App/PWA | Tier 2 + D2C WhatsApp Ordering, Table Payments, 3PL Fleet Dispatch / Private Consumer Wallet App (`15+ Paid Venues`) |
 | **Price** | ₹2,500 / month | ₹4,500 / month | ₹7,500 / month + ₹20 D2C service fee per order |
 | **Who buys** | First-time venues testing METRIX | Venues with 2–3 months of diner data wanting repeat visits | Established venues ready to eliminate Zomato / Swiggy |
 | **Phase** | Live today | Phase 2 | Phase 3 |
@@ -101,7 +101,9 @@ Features actively selling to restaurants and cafes today:
 | **Canvas-based QR on mobile** | Unreliable on mobile browsers for complex strings. Use SVG with injected viewBox only. |
 | **Iframe src reload on keystroke** | Causes page flicker and state resets. Use postMessage for real-time sync. |
 | **Static CSS themes** | Permanently deleted. 3-color dynamic metallic engine is the locked master layout. |
-| **Standalone native iOS/Android app (early)** | Kills zero-friction advantage. Web-first always. App only if a major chain demands it. |
+| **Standalone native diner app before 10–15 paid venues** | Kills zero-friction table capture (~95% skip Play Store installs at tables). Use zero-download Web QR + WhatsApp (`₹0.14` Utility stamps) first; revisit Staff App / Private Signed-Up-Only Diner Wallet only after 15+ paying Tier 1 cafes. |
+| **Unlimited free bulk WA promos inside ₹2,500 SaaS** | Meta Marketing rate in India is `~₹1.02/delivered msg` (`3,000 msgs = ₹3,054`). Keep Marketing blasts strictly separate via prepaid wallet + segmented rotation. |
+| **90-day (3-month) free trials** | Causes zero urgency, high owner entitlement/churn on Day 91, and zero founder cashflow. Locked rule: **30-day free proof pilot** (3–5 reusable test cards) → **₹2,500/month**. |
 
 ---
 
