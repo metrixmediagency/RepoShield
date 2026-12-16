@@ -106,7 +106,7 @@ Metrix has evolved beyond review capture into a full **Zero-Commission Direct Or
 ## 8. Corporate Entity, Banking & Email Infrastructure
 - **Parent Umbrella Entity (The Sovereign Holding):** **`ONEGRV`** (Registered Indian Sole Proprietorship under MSME / Udyam).
   - **Founder & Legal Representative:** Sunny Gurav (linked to Personal PAN).
-  - **Operating Brand Hierarchy:** `ONEGRV` is the overarching umbrella entity. All software products and future ventures (e.g., `METRIX`, `BOOTSIST`) operate as departmental brands or units under `ONEGRV`.
+  - **Operating Brand Hierarchy:** `ONEGRV` is the overarching umbrella entity. All software products and future ventures (e.g., `METRIX`, `BOOTSIST`, and concepts logged in `ONEGRV_FUTURE_VENTURES.md`) operate as departmental brands or units under `ONEGRV`.
   - **Official Legal Disclosure:** All client-facing footers, legal pages, and invoices must explicitly state: `© 2026 METRIX Technologies (A ONEGRV Enterprise). All rights reserved.`
   - **Registered NIC Industry Codes:**
     - `62012` — Computer programming activities (Software & SaaS).
