@@ -283,6 +283,12 @@ Zero per-client SIM cards needed: **one central METRIX sender number** serves al
   - **Visit-1 Trial Goal:** Place 3–5 reusable test cards (`₹0` upfront) and launch `counter.html` + customizable Digital Gift Cards live on Day 1 (default `Free Mocktail / Dessert (Worth ₹150)`, `Min ₹500+`, `14-Day Expiry`, **strict `Next Visit Only` lock** preventing same-day redemption), then close paid `Tier 1` on Day 21–30 verified repeat bills.
   - **DOB Data Quality Guards (`portal.js?v=6.9`):** Enforces dynamic per-month day caps (blocks `30/31 Feb` & `31 Apr/Jun/Sep/Nov`), all-or-nothing Day+Month validation, anti-scam micro-copy (`-3d` unlock + ID check), and `[SAME_DAY_DOB]` double-tap warning.
   - **Multi-Tenant `[VID]` Ledger (`supabase_config.js`):** All new portal/counter/dashboard events embed `[VID:<venueId>]` and share `MetrixCloud.parseVenueLedger()` so same-name cafes or mid-trial renames stay strictly isolated.
+- **Locked Diner Acquisition & Repeat Hook Arsenal (Dec 22, 2026):**
+  - *Rule:* Never sell "Gift Cards" as the product (`invited "I'll print paper cards for ₹500"`) — pitch **Customer Database + Reputation + Repeat System**, with 1 of these 3 live hooks powering capture & return:
+    1. **Free Food / Drink Gift Card (`Free Mocktail / Dessert / Starter on ₹500+ Next Visit`, kitchen cost `₹25–₹45`):** Primary hook (`#cfgGiftOffer`) — avoids `"% off"` margin cuts while creating 14-day return urgency (`Next Visit Only` lock in `counter.html`). Can add `Mon–Thu Only` if weekends are already full.
+    2. **Cash-Value Gift Card (`₹150 OFF on ₹500+ / ₹800+ Next Visit`):** Best for higher-ticket family/group restaurants (`15%–18%` effective cut on large bills).
+    3. **Digital Loyalty Stamp Card (`Buy 6, Get 7th Free` — Tier 2):** Zero upfront giveaway on Visits 1–6; ideal for daily/weekly cafes, coffee, shakes & shisha spots (`counter.html` `+1 Stamp`).
+    4. **Zero-Discount Backup *(if owner refuses all discounts/free food)*:** **VIP-Gated Free Wi-Fi** (`₹0`) + **Monthly Free Table Lucky Draw / Secret Off-Menu VIP Dish / Birthday Club** + Visual Photo Menu upsells. Walk away cleanly if a trial prospect refuses every single capture & return hook.
 
 
 
