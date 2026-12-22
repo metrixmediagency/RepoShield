@@ -718,6 +718,10 @@
         </div>
 
         <div class="dash-header-actions">
+            <a href="/counter.html" target="_blank" class="btn-outline" title="Open Cashier Billing &amp; Floor Display">
+                <i class="fa-solid fa-desktop" style="color: #38bdf8;"></i>
+                <span>Counter Screen</span>
+            </a>
             <a href="javascript:void(0)" onclick="openStandeeStation()" class="btn-outline">
                 <i class="fa-solid fa-qrcode" style="color: var(--gold-primary);"></i>
                 <span>Table Standees</span>
@@ -807,13 +811,13 @@
 
             <div class="stat-card">
                 <div class="stat-card-title">
-                    <span>Google Reviews</span>
-                    <i class="fa-solid fa-star" style="color: var(--gold-primary);"></i>
+                    <span>Gift Cards Redeemed (₹500+)</span>
+                    <i class="fa-solid fa-gift" style="color: #10b981;"></i>
                 </div>
-                <div class="stat-card-val">5.0★</div>
-                <div class="stat-card-sub">
-                    <i class="fa-solid fa-shield"></i>
-                    <span>Real-time reputation shield</span>
+                <div class="stat-card-val" id="statGiftRedeemed">0</div>
+                <div class="stat-card-sub" style="color: #10b981;">
+                    <i class="fa-solid fa-ticket"></i>
+                    <span id="statGiftSub">0 gift cards issued</span>
                 </div>
             </div>
         </div>
@@ -995,6 +999,59 @@
                                 <input type="text" id="cfgVipSub" class="form-control" placeholder="Get complimentary birthday treats &amp; secret chef offers">
                             </div>
                             <p class="form-help">Short promise displayed under the VIP card headline on guest phones.</p>
+                        </div>
+                    </div>
+
+                    <!-- DIGITAL GIFT CARD & COUNTER TERMINAL SETTINGS -->
+                    <div style="background: #080c14; border: 1px solid rgba(212,175,55,0.3); border-radius: 12px; padding: 16px 18px; margin-top: 14px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                            <div style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--gold-primary);">
+                                <i class="fa-solid fa-gift"></i> Digital Gift Card &amp; Counter Screen Login
+                            </div>
+                            <a href="/counter.html" target="_blank" class="btn-outline" style="padding: 5px 11px; font-size: 0.76rem; border-color: rgba(56,189,248,0.4); color: #38bdf8;">
+                                <i class="fa-solid fa-arrow-up-right-from-square"></i> Open counter.html
+                            </a>
+                        </div>
+
+                        <div style="display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.85rem;">
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#0d131f; padding:8px 12px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <input type="checkbox" id="cfgGiftEnabled" checked> <span>Issue VIP Digital Gift Card Automatically</span>
+                            </label>
+                            <label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#0d131f; padding:8px 12px; border-radius:8px; border:1px solid var(--border-subtle);">
+                                <input type="checkbox" id="cfgGiftNextVisitOnly" checked> <span>Valid From Next Visit Only (Block Same-Day)</span>
+                            </label>
+                        </div>
+
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px;">
+                            <div class="form-group">
+                                <label>Gift Card Offer</label>
+                                <div class="form-input-wrap">
+                                    <i class="fa-solid fa-martini-glass-citrus" style="color: var(--gold-primary);"></i>
+                                    <input type="text" id="cfgGiftOffer" class="form-control" placeholder="Free Mocktail / Dessert (Worth ₹150)">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Min Bill Eligibility (₹)</label>
+                                <div class="form-input-wrap">
+                                    <i class="fa-solid fa-indian-rupee-sign" style="color: var(--gold-primary);"></i>
+                                    <input type="number" id="cfgGiftMinBill" class="form-control" min="0" step="50" placeholder="500">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Expiry Window (Days)</label>
+                                <div class="form-input-wrap">
+                                    <i class="fa-solid fa-hourglass-half" style="color: var(--gold-primary);"></i>
+                                    <input type="number" id="cfgGiftExpiryDays" class="form-control" min="1" max="90" placeholder="14">
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label>Counter Staff Password (counter.html)</label>
+                                <div class="form-input-wrap">
+                                    <i class="fa-solid fa-key" style="color: #38bdf8;"></i>
+                                    <input type="text" id="cfgCounterPass" class="form-control" placeholder="Blank = uses owner password">
+                                </div>
+                                <p class="form-help">Staff log into counter.html using registered Email/Phone + this password.</p>
+                            </div>
                         </div>
                     </div>
 
@@ -1626,6 +1683,12 @@
             document.getElementById('cfgWifiPass').value = cfg.wifiPass || savedSettings.wifiPass || '';
             document.getElementById('cfgVipOffer').value = cfg.vipOffer || savedSettings.vipOffer || '';
             document.getElementById('cfgVipSub').value = cfg.vipSub || savedSettings.vipSub || '';
+            document.getElementById('cfgGiftEnabled').checked = (cfg.giftEnabled !== undefined ? cfg.giftEnabled : savedSettings.giftEnabled) !== false;
+            document.getElementById('cfgGiftNextVisitOnly').checked = (cfg.giftNextVisitOnly !== undefined ? cfg.giftNextVisitOnly : savedSettings.giftNextVisitOnly) !== false;
+            document.getElementById('cfgGiftOffer').value = cfg.giftOffer || savedSettings.giftOffer || 'Free Mocktail / Dessert (Worth ₹150)';
+            document.getElementById('cfgGiftMinBill').value = cfg.giftMinBill || savedSettings.giftMinBill || 500;
+            document.getElementById('cfgGiftExpiryDays').value = cfg.giftExpiryDays || savedSettings.giftExpiryDays || 14;
+            document.getElementById('cfgCounterPass').value = cfg.counterPass || savedSettings.counterPass || '';
 
             const ft = cfg.features || savedSettings.features || {};
             document.getElementById('ftVip').checked = ft.vip !== false;
@@ -1678,85 +1741,17 @@
             if (!SUPABASE_KEY || !SUPABASE_URL) return;
 
             try {
-                const response = await fetch(`${SUPABASE_URL}/rest/v1/feedback?business_name=ilike.${encodeURIComponent(venue)}&order=created_at.desc&limit=250`, {
-                    headers: {
-                        'apikey': SUPABASE_KEY,
-                        'Authorization': `Bearer ${SUPABASE_KEY}`
-                    }
-                });
-                if (!response.ok) return;
-                const rows = await response.json();
-                if (!Array.isArray(rows)) return;
+                const rows = (window.MetrixCloud && window.MetrixCloud.fetchVenueFeedbackRows)
+                    ? await window.MetrixCloud.fetchVenueFeedbackRows(currentUser.id, venue, 300)
+                    : [];
 
-                const resolvedSet = new Set(JSON.parse(localStorage.getItem(`metrix_resolved_${currentUser.id}`) || '[]'));
-                rows.forEach(r => {
-                    const msg = r.client_message || '';
-                    if (msg.startsWith('[ALERT_RESOLVED:')) {
-                        const targetKey = msg.replace('[ALERT_RESOLVED:', '').replace(']', '').trim();
-                        if (targetKey) resolvedSet.add(targetKey);
-                    }
-                });
+                const venueCfg = { ...(currentUser.cloudConfig || {}), id: currentUser.id };
+                const ledger = (window.MetrixCloud && window.MetrixCloud.parseVenueLedger)
+                    ? window.MetrixCloud.parseVenueLedger(rows, venueCfg)
+                    : { alerts: [], vips: [], stats: { vipTotal: 0, giftsIssued: 0, giftsRedeemed: 0, totalStamps: 0 } };
 
-                const nextAlerts = [];
-                const nextVIPs = [];
-                const vipMap = new Map();
-
-                rows.forEach(item => {
-                    const msg = item.client_message || '';
-                    const cName = item.client_name || item.customer_name || '';
-                    const cPhone = item.client_phone || item.customer_phone || '';
-                    const alertKey = item.id ? String(item.id) : `${item.created_at || item.submitted_at}_${cName}_${msg}`;
-
-                    if (cName === '__METRIX_MENU_GALLERY__' || msg.startsWith('[ALERT_RESOLVED:') || msg.includes('[STAMP_CHECKIN]') || msg.includes('[D2C_ORDER]')) {
-                        return;
-                    }
-
-                    const isFloorShield = msg.includes('[FLOOR_SHIELD]');
-                    const isTableCall = msg.includes('[TABLE_CALL]') || msg.includes('Request:') || cName.startsWith('Resident / Seated Guest');
-
-                    if (isFloorShield || isTableCall) {
-                        if (!resolvedSet.has(alertKey)) {
-                            nextAlerts.push({
-                                key: alertKey,
-                                type: isFloorShield ? 'shield' : 'service',
-                                tableLabel: cPhone && !/^\d{8,}$/.test(cPhone.replace(/\D/g, '')) ? cPhone : 'Table Guest',
-                                guestName: cName,
-                                guestPhone: /^\d{8,}$/.test(cPhone.replace(/\D/g, '')) ? cPhone : '',
-                                message: msg.replace(/\[FLOOR_SHIELD\]|\[TABLE_CALL\]/g, '').trim(),
-                                timestamp: item.created_at || item.submitted_at
-                            });
-                        }
-                    } else if (cPhone && cPhone.replace(/\D/g, '').length >= 7) {
-                        const rawDigits = cPhone.replace(/\D/g, '');
-                        const phoneKey = rawDigits.length >= 10 ? rawDigits.slice(-10) : rawDigits;
-                        const existingVip = vipMap.get(phoneKey);
-                        const dobVal = (item.client_dob || item.dob || '').trim();
-                        const visitDate = item.submitted_at ? new Date(item.submitted_at).toLocaleDateString() : (item.created_at ? new Date(item.created_at).toLocaleDateString() : 'Recent');
-
-                        if (existingVip) {
-                            existingVip.visits += 1;
-                            if ((!existingVip.dob || existingVip.dob === 'Not provided') && dobVal) {
-                                existingVip.dob = dobVal;
-                            }
-                        } else {
-                            vipMap.set(phoneKey, {
-                                name: cName || 'VIP Guest',
-                                phone: cPhone,
-                                dob: dobVal || 'Not provided',
-                                date: visitDate,
-                                visits: 1
-                            });
-                        }
-                    }
-                });
-
-                vipMap.forEach(v => {
-                    nextVIPs.push({
-                        ...v,
-                        isRepeat: v.visits > 1,
-                        status: v.visits > 1 ? `🔁 REPEAT · ${v.visits} Visits` : '🆕 NEW VIP'
-                    });
-                });
+                const nextAlerts = ledger.alerts;
+                const nextVIPs = ledger.vips;
 
                 let hasNewAlert = false;
                 nextAlerts.forEach(a => {
@@ -1774,6 +1769,11 @@
 
                 activeAlertsList = nextAlerts;
                 realVIPList = nextVIPs;
+
+                const redEl = document.getElementById('statGiftRedeemed');
+                const subEl = document.getElementById('statGiftSub');
+                if (redEl) redEl.textContent = ledger.stats.giftsRedeemed;
+                if (subEl) subEl.textContent = `${ledger.stats.giftsIssued} gift cards issued`;
 
                 renderLiveRadar(activeAlertsList);
                 renderVIPTable(realVIPList);
@@ -1855,7 +1855,7 @@
                         rating: 5,
                         client_name: 'Floor Staff Resolution',
                         client_phone: 'Staff',
-                        client_message: `[ALERT_RESOLVED:${alertKey}]`,
+                        client_message: `[ALERT_RESOLVED:${alertKey}]${(window.MetrixCloud && window.MetrixCloud.buildVidTag) ? window.MetrixCloud.buildVidTag(currentUser.id) : ''}`,
                         submitted_at: new Date().toISOString()
                     })
                 }).catch(console.warn);
@@ -2031,13 +2031,18 @@
                 const celPill = item.cel.label
                     ? `<span style="margin-left:6px; font-size:0.72rem; font-weight:700; color:#fbbf24; background:rgba(245,158,11,0.14); border:1px solid rgba(245,158,11,0.35); padding:2px 7px; border-radius:99px;">${item.cel.label}</span>`
                     : '';
+                const giftBadge = item.gift
+                    ? (item.gift.redeemed
+                        ? `<span style="margin-left:6px; font-size:0.7rem; font-weight:700; color:#34d399; background:rgba(16,185,129,0.14); border:1px solid rgba(16,185,129,0.35); padding:2px 7px; border-radius:99px;">🎁 Redeemed</span>`
+                        : `<span style="margin-left:6px; font-size:0.7rem; font-weight:700; color:#cbd5e1; background:rgba(212,175,55,0.12); border:1px solid rgba(212,175,55,0.3); padding:2px 7px; border-radius:99px;">🎁 ${escapeHtml(item.gift.code)}</span>`)
+                    : '';
                 const row = document.createElement('tr');
                 row.innerHTML = `
                     <td><div style="font-weight: 700; color: #fff;"><i class="fa-solid fa-user-circle" style="color: var(--gold-primary); margin-right: 6px;"></i>${escapeHtml(item.name)}</div></td>
                     <td><a href="https://wa.me/${escapeHtml(item.phone.replace(/[^0-9]/g, ''))}" target="_blank" style="color: #38bdf8; text-decoration: none; font-family: var(--font-mono); font-size: 0.85rem;"><i class="fa-brands fa-whatsapp" style="color: #25d366; margin-right: 4px;"></i>${escapeHtml(item.phone)}</a></td>
                     <td><span style="font-family: var(--font-mono); font-size: 0.85rem;">${escapeHtml(item.dob)}</span>${celPill}</td>
                     <td><span style="font-size: 0.8rem; color: var(--text-muted);">${escapeHtml(item.date)}</span></td>
-                    <td><span style="font-weight: 700; color: ${item.isRepeat ? '#f59e0b' : '#10b981'};">${escapeHtml(item.status)}</span></td>
+                    <td><span style="font-weight: 700; color: ${item.isRepeat ? '#f59e0b' : '#10b981'};">${escapeHtml(item.status)}</span>${giftBadge}</td>
                 `;
                 tbody.appendChild(row);
             });
@@ -2073,6 +2078,12 @@
             const wifiPass = document.getElementById('cfgWifiPass').value.trim();
             const vipOffer = document.getElementById('cfgVipOffer').value.trim();
             const vipSub = document.getElementById('cfgVipSub').value.trim();
+            const giftEnabled = document.getElementById('cfgGiftEnabled').checked;
+            const giftNextVisitOnly = document.getElementById('cfgGiftNextVisitOnly').checked;
+            const giftOffer = document.getElementById('cfgGiftOffer').value.trim() || 'Free Mocktail / Dessert (Worth ₹150)';
+            const giftMinBill = Number(document.getElementById('cfgGiftMinBill').value) || 500;
+            const giftExpiryDays = Number(document.getElementById('cfgGiftExpiryDays').value) || 14;
+            const counterPass = document.getElementById('cfgCounterPass').value.trim();
             const features = {
                 vip: document.getElementById('ftVip').checked,
                 service: document.getElementById('ftService').checked,
@@ -2085,7 +2096,8 @@
             };
 
             localStorage.setItem(`metrix_settings_${currentUser.id}`, JSON.stringify({
-                wa, gmb, menu, biz, ntfyTopic, webhook, wifiSsid, wifiPass, vipOffer, vipSub, features
+                wa, gmb, menu, biz, ntfyTopic, webhook, wifiSsid, wifiPass, vipOffer, vipSub,
+                giftEnabled, giftNextVisitOnly, giftOffer, giftMinBill, giftExpiryDays, counterPass, features
             }));
 
             if (window.MetrixCloud) {
@@ -2105,6 +2117,12 @@
                     wifiPass,
                     vipOffer,
                     vipSub,
+                    giftEnabled,
+                    giftNextVisitOnly,
+                    giftOffer,
+                    giftMinBill,
+                    giftExpiryDays,
+                    counterPass,
                     features,
                     tier: existing.tier || currentUser.tier || 'starter'
                 });

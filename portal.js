@@ -33,6 +33,17 @@
         complaint: true
     };
     let activeTier = 'starter';
+    let giftConfig = {
+        enabled: true,
+        offer: 'Free Mocktail / Dessert (Worth ₹150)',
+        minBill: 500,
+        expiryDays: 14,
+        nextVisitOnly: true
+    };
+    let stampConfig = {
+        goal: 8,
+        reward: 'Complimentary Dessert / Coffee'
+    };
     const rawTable = urlParams.get('table') || '';
 
     // Sector Normalization
@@ -613,6 +624,17 @@
                 applyPortalBranding();
                 if (cfg.features) venueFeatures = { ...venueFeatures, ...cfg.features };
                 if (cfg.tier) activeTier = cfg.tier;
+                giftConfig = {
+                    enabled: cfg.giftEnabled !== false,
+                    offer: cfg.giftOffer || giftConfig.offer,
+                    minBill: Number(cfg.giftMinBill) || 500,
+                    expiryDays: Number(cfg.giftExpiryDays) || 14,
+                    nextVisitOnly: cfg.giftNextVisitOnly !== false
+                };
+                stampConfig = {
+                    goal: Number(cfg.stampGoal) || 8,
+                    reward: cfg.stampReward || 'Complimentary Dessert / Coffee'
+                };
                 applyVipCopy();
                 if (typeof renderServiceTiles === 'function') renderServiceTiles();
                 refreshQuickLinks();
@@ -747,7 +769,85 @@
         if (editBtn) editBtn.style.display = 'none';
     }
 
-    function showVipLivePass(guestName, guestPhone, showSwitchBtn = false) {
+    function renderGiftAndStampCard(guestPhone, guestState) {
+        const giftBox = document.getElementById('vip-gift-card-box');
+        const stampBox = document.getElementById('vip-stamp-box');
+        const gift = guestState && guestState.gift ? guestState.gift : null;
+
+        if (giftBox) {
+            if (gift && (giftConfig.enabled !== false || gift.redeemed)) {
+                const pill = document.getElementById('vip-gift-status-pill');
+                const offerEl = document.getElementById('vip-gift-offer-text');
+                const ruleEl = document.getElementById('vip-gift-rule-text');
+                const last4El = document.getElementById('vip-gift-last4');
+                const codeEl = document.getElementById('vip-gift-code-pill');
+
+                const pDigits = String(guestPhone || '').replace(/\D/g, '');
+                if (last4El) last4El.textContent = pDigits.length >= 4 ? pDigits.slice(-4) : (pDigits || '----');
+                if (codeEl) codeEl.textContent = gift.code || 'MTX-VIP';
+                if (offerEl) offerEl.textContent = gift.offer || giftConfig.offer;
+
+                const expFormatted = gift.expDate ? new Date(gift.expDate + 'T00:00:00').toLocaleDateString('en-IN', { day: '2-digit', month: 'short' }) : '';
+                const visitScope = giftConfig.nextVisitOnly ? 'Next Visit Only' : 'Dine-In Valid';
+                if (ruleEl) ruleEl.textContent = `Min Bill ₹${gift.minBill || giftConfig.minBill}+ · ${visitScope}${expFormatted ? ' · Valid till ' + expFormatted : ''}`;
+
+                if (pill) {
+                    if (gift.redeemed) {
+                        pill.textContent = '✅ REDEEMED';
+                        pill.style.background = 'rgba(148,163,184,0.22)';
+                        pill.style.color = '#cbd5e1';
+                        pill.style.borderColor = 'rgba(148,163,184,0.45)';
+                    } else if (gift.isExpired) {
+                        pill.textContent = 'EXPIRED';
+                        pill.style.background = 'rgba(239,68,68,0.18)';
+                        pill.style.color = '#fca5a5';
+                        pill.style.borderColor = 'rgba(239,68,68,0.4)';
+                    } else if (giftConfig.nextVisitOnly && gift.isIssuedToday) {
+                        pill.textContent = 'UNLOCKS NEXT VISIT';
+                        pill.style.background = 'rgba(245,158,11,0.2)';
+                        pill.style.color = '#fbbf24';
+                        pill.style.borderColor = 'rgba(245,158,11,0.45)';
+                    } else {
+                        pill.textContent = 'ACTIVE AT BILLING';
+                        pill.style.background = 'rgba(16,185,129,0.2)';
+                        pill.style.color = '#34d399';
+                        pill.style.borderColor = 'rgba(16,185,129,0.45)';
+                    }
+                }
+                giftBox.style.display = 'block';
+            } else {
+                giftBox.style.display = 'none';
+            }
+        }
+
+        if (stampBox) {
+            const t = (activeTier || 'starter').toLowerCase();
+            if (t === 'growth' || t === 'pro') {
+                const goal = stampConfig.goal || 8;
+                const count = Math.min(goal, Number(guestState?.stamps || 0));
+                const labelEl = document.getElementById('vip-stamp-progress-label');
+                const dotsEl = document.getElementById('vip-stamp-dots');
+                const rewEl = document.getElementById('vip-stamp-reward-text');
+                if (labelEl) labelEl.textContent = `${count} / ${goal}`;
+                if (rewEl) rewEl.textContent = count >= goal ? `🎉 Reward Unlocked: ${stampConfig.reward}! Ask cashier to redeem.` : `Collect ${goal - count} more at billing for: ${stampConfig.reward}`;
+                if (dotsEl) {
+                    dotsEl.innerHTML = '';
+                    for (let i = 0; i < goal; i++) {
+                        const dot = document.createElement('span');
+                        const filled = i < count;
+                        dot.style.cssText = `width:22px; height:22px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:0.65rem; font-weight:800; ${filled ? 'background:#38bdf8; color:#090d16;' : 'background:rgba(255,255,255,0.06); border:1px dashed rgba(56,189,248,0.45); color:#64748b;'}`;
+                        dot.textContent = filled ? '✓' : String(i + 1);
+                        dotsEl.appendChild(dot);
+                    }
+                }
+                stampBox.style.display = 'block';
+            } else {
+                stampBox.style.display = 'none';
+            }
+        }
+    }
+
+    function showVipLivePass(guestName, guestPhone, showSwitchBtn = false, guestState = null) {
         const passBox = document.getElementById('vip-live-pass');
         const metaEl = document.getElementById('vip-pass-meta');
         const clockEl = document.getElementById('vip-pass-clock');
@@ -772,19 +872,29 @@
         if (vipClockTimer) clearInterval(vipClockTimer);
         vipClockTimer = setInterval(updateClock, 1000);
 
+        renderGiftAndStampCard(guestPhone, guestState);
         if (passBox) passBox.style.display = 'block';
         if (editBtn) editBtn.style.display = showSwitchBtn ? 'inline-block' : 'none';
     }
 
-    function openVipEntry() {
+    async function openVipEntry() {
         const saved = getSavedVipProfile();
         if (saved && saved.name) {
             const titleEl = document.getElementById('success-title');
             const msgEl = document.getElementById('success-message');
             if (titleEl) titleEl.textContent = `Welcome Back, ${saved.name.split(/\s+/)[0]}! 🥂`;
-            if (msgEl) msgEl.textContent = `Your VIP pass is already active on this phone. Show this live screen to our floor team anytime.`;
-            showVipLivePass(saved.name, saved.phone || '', true);
+            if (msgEl) msgEl.textContent = `Your VIP & Gift Card wallet is active. Mention your last 4 digits at the billing counter anytime.`;
+            showVipLivePass(saved.name, saved.phone || '', true, saved);
             showScreen(successScreen);
+            if (saved.phone) {
+                const fresh = await lookupCloudVipHistory(saved.phone);
+                if (fresh && (fresh.gift || fresh.stamps)) {
+                    try {
+                        localStorage.setItem(getVipStorageKey(), JSON.stringify({ ...saved, gift: fresh.gift || saved.gift || null, stamps: fresh.stamps || 0 }));
+                    } catch (e) {}
+                    renderGiftAndStampCard(saved.phone, fresh);
+                }
+            }
             return;
         }
         showScreen(vipScreen);
@@ -1064,34 +1174,46 @@
     async function lookupCloudVipHistory(formattedPhone) {
         const SUPABASE_URL = window.SUPABASE_URL || "";
         const SUPABASE_KEY = window.SUPABASE_ANON_KEY || "";
-        const digits = String(formattedPhone || '').replace(/\D/g, '');
-        const matchDigits = digits.length >= 10 ? digits.slice(-10) : digits;
+        const matchDigits = window.MetrixCloud
+            ? window.MetrixCloud.normalizePhoneDigits(formattedPhone)
+            : String(formattedPhone || '').replace(/\D/g, '').slice(-10);
         if (!SUPABASE_URL || !SUPABASE_KEY || !matchDigits || !bizName || bizName === 'Our Business') {
-            return { visits: 0, previousDob: '' };
+            return { visits: 0, previousDob: '', gift: null, stamps: 0 };
         }
-        const ctrl = new AbortController();
-        const timer = setTimeout(() => ctrl.abort(), 1200);
         try {
-            const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback?business_name=ilike.${encodeURIComponent(bizName)}&client_phone=ilike.*${encodeURIComponent(matchDigits)}*&select=id,client_dob,client_message&order=created_at.desc&limit=50`, {
-                headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` },
-                signal: ctrl.signal
+            let rows = [];
+            if (window.MetrixCloud && window.MetrixCloud.fetchVenueFeedbackRows) {
+                rows = await window.MetrixCloud.fetchVenueFeedbackRows(venueIdParam, bizName, 300);
+            } else {
+                const res = await fetch(`${SUPABASE_URL}/rest/v1/feedback?business_name=ilike.${encodeURIComponent(bizName)}&client_phone=ilike.*${encodeURIComponent(matchDigits)}*&order=created_at.desc&limit=50`, {
+                    headers: { 'apikey': SUPABASE_KEY, 'Authorization': `Bearer ${SUPABASE_KEY}` }
+                });
+                rows = res.ok ? await res.json() : [];
+            }
+            const matchingRows = (Array.isArray(rows) ? rows : []).filter(r => {
+                const rDigits = window.MetrixCloud
+                    ? window.MetrixCloud.normalizePhoneDigits(r.client_phone || r.customer_phone || '')
+                    : String(r.client_phone || '').replace(/\D/g, '').slice(-10);
+                return rDigits === matchDigits;
             });
-            clearTimeout(timer);
-            if (!res.ok) return { visits: 0, previousDob: '' };
-            const rows = await res.json();
-            if (!Array.isArray(rows)) return { visits: 0, previousDob: '' };
-            const vipRows = rows.filter(r => {
-                const m = r.client_message || '';
-                return !m.includes('[FLOOR_SHIELD]') && !m.includes('[TABLE_CALL]') && !m.startsWith('[ALERT_RESOLVED:');
-            });
-            const prevDobRow = vipRows.find(r => r.client_dob && r.client_dob.trim());
-            return {
-                visits: vipRows.length,
-                previousDob: prevDobRow ? prevDobRow.client_dob.trim() : ''
-            };
+            if (window.MetrixCloud && window.MetrixCloud.parseVenueLedger) {
+                const ledger = window.MetrixCloud.parseVenueLedger(matchingRows, {
+                    id: venueIdParam,
+                    stampGoal: stampConfig.goal,
+                    giftOffer: giftConfig.offer,
+                    giftMinBill: giftConfig.minBill
+                });
+                const vip = ledger.vips[0] || null;
+                return {
+                    visits: vip ? vip.visits : 0,
+                    previousDob: (vip && vip.dob && vip.dob !== 'Not provided') ? vip.dob : '',
+                    gift: vip ? vip.gift : null,
+                    stamps: vip ? vip.stamps : 0
+                };
+            }
+            return { visits: matchingRows.length, previousDob: '', gift: null, stamps: 0 };
         } catch (e) {
-            clearTimeout(timer);
-            return { visits: 0, previousDob: '' };
+            return { visits: 0, previousDob: '', gift: null, stamps: 0 };
         }
     }
 
@@ -1150,6 +1272,29 @@
             const tableTag = tableParam ? ` (${tableParam})` : '';
             const sourceTag = sourceVal ? ` [Source: ${sourceVal}]` : '';
             const repeatTag = isRepeat ? ` [REPEAT_VISIT #${visitCount}]` : ' [VIP_OPTIN]';
+            const vidTag = (window.MetrixCloud && window.MetrixCloud.buildVidTag) ? window.MetrixCloud.buildVidTag(venueIdParam) : (venueIdParam ? ` [VID:${venueIdParam}]` : '');
+
+            let activeGift = history.gift || null;
+            let giftTag = '';
+            if (giftConfig.enabled !== false && !activeGift) {
+                const prefix = (bizName || 'MTX').replace(/[^A-Za-z0-9]/g, '').slice(0, 3) || 'MTX';
+                const giftCode = (window.MetrixCloud && window.MetrixCloud.generateGiftCode)
+                    ? window.MetrixCloud.generateGiftCode(prefix)
+                    : `${prefix.toUpperCase()}-${Math.floor(1000 + Math.random() * 9000)}`;
+                const expDateObj = new Date(Date.now() + (Number(giftConfig.expiryDays) || 14) * 86400000);
+                const expDateStr = expDateObj.toISOString().slice(0, 10);
+                const cleanOffer = String(giftConfig.offer || 'Free Mocktail / Dessert (Worth ₹150)').replace(/[\[\]|]/g, ' ').trim();
+                giftTag = ` [GIFT_ISSUED:${giftCode}|exp=${expDateStr}|min=${giftConfig.minBill || 500}|offer=${cleanOffer}]`;
+                activeGift = {
+                    code: giftCode,
+                    offer: cleanOffer,
+                    minBill: giftConfig.minBill || 500,
+                    expDate: expDateStr,
+                    isExpired: false,
+                    isIssuedToday: true,
+                    redeemed: false
+                };
+            }
 
             dispatchData({
                 id: Date.now().toString(),
@@ -1160,13 +1305,14 @@
                 clientPhone: phone,
                 clientDOB: dob,
                 clientSource: sourceVal,
-                clientMessage: `${currentProfile.name} VIP Loyalty Club Opt-In${tableTag}${sourceTag}${repeatTag}`,
+                clientMessage: `${currentProfile.name} VIP Loyalty Club Opt-In${tableTag}${sourceTag}${repeatTag}${giftTag}${vidTag}`,
                 submittedAt: new Date().toLocaleString()
             });
 
+            const guestState = { name, phone, dob, visits: visitCount, gift: activeGift, stamps: history.stamps || 0, savedAt: Date.now() };
             try {
                 localStorage.setItem(`metrix_vip_unlocked_${venueIdParam || bizName}`, '1');
-                localStorage.setItem(getVipStorageKey(), JSON.stringify({ name, phone, dob, visits: visitCount, savedAt: Date.now() }));
+                localStorage.setItem(getVipStorageKey(), JSON.stringify(guestState));
             } catch (err) {}
             applyVipCopy();
 
@@ -1181,12 +1327,12 @@
             const msgEl = document.getElementById('success-message');
             if (isRepeat) {
                 if (titleEl) titleEl.textContent = `Welcome Back, ${name.split(/\s+/)[0]}! (Visit #${visitCount}) 🥂`;
-                if (msgEl) msgEl.textContent = `Great to see you again! Your repeat VIP visit (#${visitCount}) is logged on our system.`;
+                if (msgEl) msgEl.textContent = `Great to see you again! Mention your last 4 digits at billing anytime.`;
             } else {
                 if (titleEl) titleEl.textContent = currentProfile.vip.successTitle;
                 if (msgEl) msgEl.textContent = currentProfile.vip.successMsg(name);
             }
-            showVipLivePass(name, phone, false);
+            showVipLivePass(name, phone, false, guestState);
 
             showScreen(successScreen);
         });
@@ -1197,7 +1343,8 @@
     // ----------------------------------------------------
     function triggerServiceRequest(requestType) {
         const tableLabel = tableParam || 'Table Guest';
-        const cleanMsg = `[TABLE_CALL] [${tableLabel}] ${requestType}`;
+        const vidTag = (window.MetrixCloud && window.MetrixCloud.buildVidTag) ? window.MetrixCloud.buildVidTag(venueIdParam) : (venueIdParam ? ` [VID:${venueIdParam}]` : '');
+        const cleanMsg = `[TABLE_CALL] [${tableLabel}] ${requestType}${vidTag}`;
         dispatchData({
             id: Date.now().toString(),
             businessName: bizName,
@@ -1289,6 +1436,7 @@
     // ----------------------------------------------------
     function triggerFloorShieldAlert(issueText, guestPhone = '') {
         const tableLabel = tableParam || 'Table Guest';
+        const vidTag = (window.MetrixCloud && window.MetrixCloud.buildVidTag) ? window.MetrixCloud.buildVidTag(venueIdParam) : (venueIdParam ? ` [VID:${venueIdParam}]` : '');
         dispatchData({
             id: Date.now().toString(),
             businessName: bizName,
@@ -1297,7 +1445,7 @@
             clientName: tableParam ? `Floor Shield Alert (${tableParam})` : "Floor Shield Alert",
             clientPhone: guestPhone || tableLabel,
             clientDOB: "",
-            clientMessage: `[FLOOR_SHIELD] [${tableLabel}] ${issueText}`,
+            clientMessage: `[FLOOR_SHIELD] [${tableLabel}] ${issueText}${vidTag}`,
             submittedAt: new Date().toLocaleString(),
             pushTitle: `🚨 URGENT FLOOR SHIELD · ${tableLabel}`,
             pushBody: issueText,

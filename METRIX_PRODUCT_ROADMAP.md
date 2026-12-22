@@ -11,11 +11,13 @@ The 3-tier structure follows a **Capture → Retain → Monetize** progression. 
 
 | | **Tier 1 — Starter** | **Tier 2 — Growth** | **Tier 3 — Pro** |
 | :--- | :--- | :--- | :--- |
-| **Core Job** | Capture customers | Retain & re-engage | Monetize directly |
-| **Features** | VIP Capture (`30d Proof Pilot`), Floor Shield, Google Reviews, Table Service Calls | Tier 1 + WhatsApp Broadcasts (`Prepaid Credits`), Birthday Auto-trigger, Stamp Card Loyalty (`QR + WhatsApp Utility`), Staff Management App/PWA | Tier 2 + D2C WhatsApp Ordering, Table Payments, 3PL Fleet Dispatch / Private Consumer Wallet App (`15+ Paid Venues`) |
+| **Core Job** | Capture customers (Manual) | Retain & bring them back (Autopilot) | Monetize directly |
+| **Features** | VIP Capture (`30d Proof Pilot`), Floor Shield, Direct Google Reviews, Table Service Calls, Optional Manual Prepaid WA Ad-Coin Blasts | Tier 1 + Digital Stamp Cards (`QR + WA Utility`), Birthday & Anniversary Auto-Triggers (`-3d`), 30-Day Win-Back Autopilot, Post-Meal Review Auto-Pings, Scheduled/Segmented WA Broadcasts (`credits`), Staff VIP/Speed Leaderboard (`PWA`), Weekly Owner WA ROI Digest | Tier 2 + D2C WhatsApp Ordering, Table Payments, Hyperlocal Fleet Dispatch / Private Consumer Wallet App (`15+ Paid Venues`) |
 | **Price** | ₹2,500 / month | ₹4,500 / month | ₹7,500 / month + ₹20 D2C service fee per order |
-| **Who buys** | First-time venues testing METRIX | Venues with 2–3 months of diner data wanting repeat visits | Established venues ready to eliminate Zomato / Swiggy |
+| **Who buys** | First-time venues capturing lists & table alerts | Venues with 200+ VIPs wanting hands-free repeat visits & staff accountability | Established venues ready to replace aggregator orders |
 | **Phase** | Live today | Phase 2 | Phase 3 |
+
+> **Tier 1 vs. Tier 2 Boundary Rule:** **Tier 1 (`₹2,500`) = Manual Only** (venue manually views Vault & manually sends paid Ad-Coin blasts). **Tier 2 (`₹4,500`) = Autopilot Retention & Accountability** (system runs Birthday/Anniversary triggers, 30-day Win-Back nudges, Post-Meal review pings, Loyalty Stamp Cards, Weekly Owner ROI digests, and Staff leaderboards automatically).
 
 > **D2C Service Fee Note:** The ₹20 per D2C order fee is charged to the **customer** (not the restaurant) as a transparent convenience fee — shown as a separate line item at checkout. Razorpay settles ₹20 to ONEGRV and food revenue directly to the venue. Zero RBI PA licence risk.
 
@@ -54,16 +56,31 @@ Features actively selling to restaurants and cafes today:
 - **Why Phase 2:** This is the fastest possible path to proving the anti-aggregator value proposition to restaurant owners. No dev time, no compliance overhead — just results.
 - **Dev Effort:** 0 days. Already enabled the moment VIP capture is live.
 
-### 3. WhatsApp Broadcast Campaign Engine (Owner Dashboard)
-- **What:** Venue owner opens dashboard, selects diner segments (e.g., "All diners who visited in October"), types a message, hits Send.
-- **Why:** Turns the captured VIP database into an active revenue channel. Owners can fill slow Tuesdays or promote seasonal specials.
-- **How:** Integrates with WhatsApp Business API (360dialog or Gupshup as middleware).
+### 3. Scheduled & Segmented WhatsApp Broadcast Engine (Owner Dashboard)
+- **What:** While Tier 1 venues can run single manual Ad-Coin blasts (`1 Coin = ₹1`, `2 Coins/msg`), Tier 2 unlocks automated audience segmentation (`New VIPs`, `Repeat Diners`, `30d+ Inactive`, `High-Value Birthdays`) and scheduled campaign calendars.
+- **Why:** Prevents list burnout (`never spamming the full database`) and turns slow Mon–Thu nights into scheduled repeat traffic.
+- **How:** Integrates with WhatsApp Business API (Meta Cloud API / approved BSP middleware).
 - **Dev Effort:** ~1 week.
 
-### 3. Birthday Auto-Trigger WhatsApp Engine
-- **What:** 3 days before a captured diner's birthday, system automatically sends a personalized WhatsApp from the restaurant: *"🎂 Your birthday is on Friday! Chef has something special reserved for you at Peep Kitchen. Bring the gang!"*
+### 4. Birthday & Anniversary Auto-Trigger Engine (Group Bookings)
+- **What:** 3 days before a captured diner's birthday (or anniversary), system automatically sends a personalized WhatsApp from the restaurant: *"🎂 Your birthday is on Friday! Chef has something special reserved for you at Peep Kitchen. Bring the gang!"*
 - **Why:** Birthday tables = groups of 4 to 8 people = highest-bill tables of the month. Fully automated, zero owner effort.
 - **Dev Effort:** ~2 days (Supabase scheduled function + WhatsApp API trigger).
+
+### 5. 30-Day "Win-Back" Autopilot (`Miss You` Retention Trigger)
+- **What:** Automatically detects any VIP diner who has not scanned back into the venue for 30–45 days and dispatches a weekday-only return perk (`Mon–Thu`).
+- **Why:** Recovers churning regulars automatically without the owner remembering to pull lists or run manual blasts.
+- **Dev Effort:** ~2 days (scheduled Supabase repeat-visit check + WhatsApp trigger).
+
+### 6. Post-Meal Google Review Auto-Ping (`+2 Hrs After Scan`)
+- **What:** Automatically sends a polite thank-you WhatsApp ping (`Utility/Service template`) ~2 hours after a guest scans at the table, with a direct 1-tap Google review link.
+- **Why:** Captures genuine reviews when guests reach home relaxed, lifting review velocity far above table buttons alone.
+- **Dev Effort:** ~2 days.
+
+### 7. Staff Management App / PWA (`Speed & VIP Leaderboard`) + Weekly Owner WA ROI Digest
+- **What:** Lightweight staff view/PWA tracking which waiter/table resolves bells fastest (`<30s`) and captures the most VIPs, paired with an automated Monday WhatsApp ROI summary to the owner (*"Last week: 84 VIPs captured, 12 repeat visits, 3 upcoming birthday groups"*).
+- **Why:** Proves Tier 2's ₹4,500/month ROI on autopilot to the owner every Monday and turns waitstaff into proactive VIP-capture partners (`15+ paid venues` milestone).
+- **Dev Effort:** ~4 to 5 days.
 
 ---
 

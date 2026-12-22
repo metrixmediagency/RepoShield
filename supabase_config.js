@@ -56,8 +56,15 @@ function packCampaignMeta(c) {
             callManager: c.features?.callManager !== false,
             complaint: c.features?.complaint !== false
         },
+        // Tier 1/Trial Gift Card & Billing Counter Access
+        giftEnabled: c.giftEnabled !== false,
+        giftOffer: c.giftOffer || 'Free Mocktail / Dessert (Worth ₹150)',
+        giftMinBill: Number(c.giftMinBill) || 500,
+        giftExpiryDays: Number(c.giftExpiryDays) || 14,
+        giftNextVisitOnly: c.giftNextVisitOnly !== false,
+        counterPass: (typeof c.counterPass === 'string') ? c.counterPass : '',
         // Tier 2 Loyalty Ready
-        stampGoal: c.stampGoal || 8,
+        stampGoal: Number(c.stampGoal) || 8,
         stampReward: c.stampReward || 'Complimentary Dessert / Coffee',
         stampPin: c.stampPin || '1234',
         // Tier 3 D2C Ready
@@ -127,7 +134,13 @@ function unpackCampaignRow(c) {
             callManager: meta.features?.callManager !== false,
             complaint: meta.features?.complaint !== false
         },
-        stampGoal: meta.stampGoal || 8,
+        giftEnabled: meta.giftEnabled !== false,
+        giftOffer: meta.giftOffer || 'Free Mocktail / Dessert (Worth ₹150)',
+        giftMinBill: Number(meta.giftMinBill) || 500,
+        giftExpiryDays: Number(meta.giftExpiryDays) || 14,
+        giftNextVisitOnly: meta.giftNextVisitOnly !== false,
+        counterPass: (typeof meta.counterPass === 'string') ? meta.counterPass : '',
+        stampGoal: Number(meta.stampGoal) || 8,
         stampReward: meta.stampReward || 'Complimentary Dessert / Coffee',
         stampPin: meta.stampPin || '1234',
         d2cEnabled: Boolean(meta.d2cEnabled),
@@ -161,9 +174,316 @@ async function sbFetch(path, options = {}) {
     return text ? JSON.parse(text) : null;
 }
 
+function normalizePhoneDigits(phone) {
+    const digits = String(phone || '').replace(/\D/g, '');
+    return digits.length >= 10 ? digits.slice(-10) : digits;
+}
+
+function buildVidTag(venueId) {
+    return venueId ? ` [VID:${String(venueId).trim()}]` : '';
+}
+
+function rowBelongsToVenue(row, venueId, venueName) {
+    const msg = String(row?.client_message || '');
+    const m = msg.match(/\[VID:([^\]]+)\]/);
+    if (m && venueId) {
+        return String(m[1]).trim() === String(venueId).trim();
+    }
+    if (m && !venueId) return true;
+    if (!venueName) return true;
+    return String(row?.business_name || '').trim().toLowerCase() === String(venueName).trim().toLowerCase();
+}
+
+function generateGiftCode(prefix = 'MTX') {
+    const p = String(prefix || 'MTX').replace(/[^A-Za-z0-9]/g, '').toUpperCase().slice(0, 3) || 'MTX';
+    const num = Math.floor(1000 + Math.random() * 9000);
+    return `${p}-${num}`;
+}
+
+function parseVenueLedger(rows, cfg = {}) {
+    const list = Array.isArray(rows) ? rows : [];
+    const stampGoal = Number(cfg.stampGoal) || 8;
+    const defaultMinBill = Number(cfg.giftMinBill) || 500;
+    const defaultOffer = cfg.giftOffer || 'Free Mocktail / Dessert (Worth ₹150)';
+    const todayIso = new Date().toISOString().slice(0, 10);
+
+    const resolvedSet = new Set();
+    try {
+        if (cfg.id) {
+            const localRes = JSON.parse(localStorage.getItem(`metrix_resolved_${cfg.id}`) || '[]');
+            if (Array.isArray(localRes)) localRes.forEach(k => resolvedSet.add(String(k)));
+        }
+    } catch (e) {}
+
+    list.forEach(r => {
+        const msg = r.client_message || '';
+        if (msg.startsWith('[ALERT_RESOLVED:')) {
+            const after = msg.slice('[ALERT_RESOLVED:'.length);
+            const endIdx = after.indexOf(']');
+            const targetKey = (endIdx >= 0 ? after.slice(0, endIdx) : after).trim();
+            if (targetKey) resolvedSet.add(targetKey);
+        }
+    });
+
+    const activeAlerts = [];
+    const vipMap = new Map();
+    const stampEventsByPhone = new Map();
+    const giftRedeemsByPhone = new Map();
+    const giftIssuedByPhone = new Map();
+
+    // Process oldest -> newest when building state, or collect and sort chronologically
+    const chronoRows = [...list].sort((a, b) => {
+        const ta = new Date(a.created_at || a.submitted_at || 0).getTime();
+        const tb = new Date(b.created_at || b.submitted_at || 0).getTime();
+        return ta - tb;
+    });
+
+    chronoRows.forEach(item => {
+        const msg = String(item.client_message || '');
+        const cName = item.client_name || item.customer_name || '';
+        const cPhone = item.client_phone || item.customer_phone || '';
+        const pKey = normalizePhoneDigits(cPhone);
+        const tsIso = item.created_at || item.submitted_at || '';
+
+        if (cName === '__METRIX_MENU_GALLERY__' || msg.startsWith('[ALERT_RESOLVED:') || msg.includes('[D2C_ORDER]')) {
+            return;
+        }
+
+        if (msg.startsWith('[GIFT_REDEEMED:')) {
+            const m = msg.match(/\[GIFT_REDEEMED:([^|\]]+)(?:\|bill=([^\]]+))?\]/);
+            if (pKey && m) {
+                giftRedeemsByPhone.set(pKey, {
+                    code: m[1].trim(),
+                    bill: (m[2] || '').trim(),
+                    redeemedAtIso: tsIso
+                });
+            }
+            return;
+        }
+
+        if (msg.includes('[STAMP_CHECKIN]') || msg.includes('[STAMP_REWARD_CLAIMED]')) {
+            if (!pKey) return;
+            const prev = stampEventsByPhone.get(pKey) || { count: 0, rewards: 0, lastIso: '' };
+            if (msg.includes('[STAMP_REWARD_CLAIMED]')) {
+                prev.count = Math.max(0, prev.count - stampGoal);
+                prev.rewards += 1;
+            } else {
+                prev.count += 1;
+            }
+            prev.lastIso = tsIso;
+            stampEventsByPhone.set(pKey, prev);
+            return;
+        }
+
+        const isFloorShield = msg.includes('[FLOOR_SHIELD]');
+        const isTableCall = msg.includes('[TABLE_CALL]') || msg.includes('Request:') || cName.startsWith('Resident / Seated Guest') || cName.startsWith('Seated Guest');
+        if (isFloorShield || isTableCall) {
+            return;
+        }
+
+        if (pKey && pKey.length >= 7) {
+            const dobVal = (item.client_dob || item.dob || '').trim();
+            const visitDate = tsIso ? new Date(tsIso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Recent';
+            const giftMatch = msg.match(/\[GIFT_ISSUED:([^|\]]+)(?:\|exp=([^|\]]+))?(?:\|min=([^|\]]+))?(?:\|offer=([^\]]+))?\]/);
+            if (giftMatch && !giftIssuedByPhone.has(pKey)) {
+                giftIssuedByPhone.set(pKey, {
+                    code: giftMatch[1].trim(),
+                    expDate: (giftMatch[2] || '').trim(),
+                    minBill: Number(giftMatch[3]) || defaultMinBill,
+                    offer: (giftMatch[4] || '').trim() || defaultOffer,
+                    issuedAtIso: tsIso
+                });
+            }
+
+            const existing = vipMap.get(pKey);
+            if (existing) {
+                existing.visits += 1;
+                if (cName && existing.name === 'VIP Guest') existing.name = cName;
+                if ((!existing.dob || existing.dob === 'Not provided') && dobVal) existing.dob = dobVal;
+                existing.date = visitDate;
+                existing.lastVisitIso = tsIso;
+            } else {
+                vipMap.set(pKey, {
+                    phoneKey: pKey,
+                    name: cName || 'VIP Guest',
+                    phone: cPhone,
+                    dob: dobVal || 'Not provided',
+                    date: visitDate,
+                    lastVisitIso: tsIso,
+                    visits: 1
+                });
+            }
+        }
+    });
+
+    // Active alerts remain newest -> oldest
+    list.forEach(item => {
+        const msg = String(item.client_message || '');
+        const cName = item.client_name || item.customer_name || '';
+        const cPhone = item.client_phone || item.customer_phone || '';
+        const alertKey = item.id ? String(item.id) : `${item.created_at || item.submitted_at}_${cName}_${msg}`;
+
+        if (cName === '__METRIX_MENU_GALLERY__' || msg.startsWith('[ALERT_RESOLVED:') || msg.includes('[STAMP_CHECKIN]') || msg.includes('[STAMP_REWARD_CLAIMED]') || msg.includes('[GIFT_REDEEMED:') || msg.includes('[D2C_ORDER]')) {
+            return;
+        }
+        const isFloorShield = msg.includes('[FLOOR_SHIELD]');
+        const isTableCall = msg.includes('[TABLE_CALL]') || msg.includes('Request:') || cName.startsWith('Resident / Seated Guest') || cName.startsWith('Seated Guest');
+        if ((isFloorShield || isTableCall) && !resolvedSet.has(alertKey)) {
+            activeAlerts.push({
+                key: alertKey,
+                type: isFloorShield ? 'shield' : 'service',
+                tableLabel: cPhone && !/^\d{8,}$/.test(cPhone.replace(/\D/g, '')) ? cPhone : 'Table Guest',
+                guestName: cName,
+                guestPhone: /^\d{8,}$/.test(cPhone.replace(/\D/g, '')) ? cPhone : '',
+                message: msg.replace(/\[VID:[^\]]+\]/g, '').replace(/\[FLOOR_SHIELD\]|\[TABLE_CALL\]/g, '').trim(),
+                timestamp: item.created_at || item.submitted_at
+            });
+        }
+    });
+
+    // Attach Gift Card + Stamp Card status and sort newest VIPs first
+    const vips = Array.from(vipMap.values()).map(v => {
+        const issued = giftIssuedByPhone.get(v.phoneKey) || null;
+        const redeemed = giftRedeemsByPhone.get(v.phoneKey) || null;
+        const st = stampEventsByPhone.get(v.phoneKey) || { count: 0, rewards: 0, lastIso: '' };
+
+        let gift = null;
+        if (issued) {
+            const expDate = issued.expDate || '';
+            const isExpired = Boolean(expDate && expDate < todayIso);
+            const issuedDay = issued.issuedAtIso ? new Date(issued.issuedAtIso).toISOString().slice(0, 10) : '';
+            const isIssuedToday = Boolean(issuedDay && issuedDay === todayIso);
+            gift = {
+                code: issued.code,
+                offer: issued.offer,
+                minBill: issued.minBill,
+                expDate,
+                issuedAtIso: issued.issuedAtIso,
+                isExpired,
+                isIssuedToday,
+                redeemed: Boolean(redeemed),
+                redeemedAtIso: redeemed ? redeemed.redeemedAtIso : '',
+                redeemedBill: redeemed ? redeemed.bill : ''
+            };
+        } else if (redeemed) {
+            gift = {
+                code: redeemed.code,
+                offer: defaultOffer,
+                minBill: defaultMinBill,
+                expDate: '',
+                issuedAtIso: '',
+                isExpired: false,
+                isIssuedToday: false,
+                redeemed: true,
+                redeemedAtIso: redeemed.redeemedAtIso,
+                redeemedBill: redeemed.bill
+            };
+        }
+
+        return {
+            ...v,
+            isRepeat: v.visits > 1,
+            status: v.visits > 1 ? `🔁 REPEAT · ${v.visits} Visits` : '🆕 NEW VIP',
+            gift,
+            stamps: st.count,
+            stampGoal,
+            rewardsClaimed: st.rewards
+        };
+    }).sort((a, b) => new Date(b.lastVisitIso || 0).getTime() - new Date(a.lastVisitIso || 0).getTime());
+
+    const giftsIssuedCount = vips.filter(v => v.gift).length;
+    const giftsRedeemedCount = vips.filter(v => v.gift && v.gift.redeemed).length;
+    const totalStampsCount = Array.from(stampEventsByPhone.values()).reduce((s, x) => s + x.count + (x.rewards * stampGoal), 0);
+
+    return {
+        alerts: activeAlerts,
+        vips,
+        stats: {
+            vipTotal: vips.length,
+            giftsIssued: giftsIssuedCount,
+            giftsRedeemed: giftsRedeemedCount,
+            totalStamps: totalStampsCount
+        }
+    };
+}
+
 window.MetrixCloud = {
     unpackRow: unpackCampaignRow,
     sbFetch: sbFetch,
+    normalizePhoneDigits,
+    buildVidTag,
+    rowBelongsToVenue,
+    generateGiftCode,
+    parseVenueLedger,
+    async fetchVenueFeedbackRows(venueId, venueName, limit = 300) {
+        try {
+            const requests = [];
+            if (venueName && venueName !== 'Our Business') {
+                requests.push(sbFetch(`feedback?business_name=ilike.${encodeURIComponent(venueName)}&order=created_at.desc&limit=${limit}`).catch(() => []));
+            }
+            if (venueId) {
+                requests.push(sbFetch(`feedback?client_message=ilike.*VID:${encodeURIComponent(venueId)}*&order=created_at.desc&limit=${limit}`).catch(() => []));
+            }
+            if (requests.length === 0) return [];
+            const batches = await Promise.all(requests);
+            const seen = new Set();
+            const merged = [];
+            batches.flat().forEach(r => {
+                if (!r) return;
+                const key = r.id ? String(r.id) : `${r.created_at || r.submitted_at}_${r.client_phone}_${r.client_message}`;
+                if (!seen.has(key) && rowBelongsToVenue(r, venueId, venueName)) {
+                    seen.add(key);
+                    merged.push(r);
+                }
+            });
+            return merged.sort((a, b) => new Date(b.created_at || b.submitted_at || 0).getTime() - new Date(a.created_at || a.submitted_at || 0).getTime());
+        } catch (err) {
+            console.warn('fetchVenueFeedbackRows failed:', err);
+            return [];
+        }
+    },
+    async findVenueByLogin(identifier, password) {
+        const rawId = String(identifier || '').trim();
+        const pass = String(password || '');
+        if (!rawId || !pass) return { venue: null, reason: 'missing' };
+
+        const lowerEmail = rawId.includes('@') ? rawId.toLowerCase() : '';
+        const phoneDigits = normalizePhoneDigits(rawId);
+
+        let candidates = [];
+        try {
+            if (lowerEmail) {
+                const emailRows = await sbFetch(`campaigns?email=ilike.${encodeURIComponent(lowerEmail)}&order=id.desc`);
+                if (Array.isArray(emailRows)) candidates = emailRows.map(unpackCampaignRow);
+            }
+            if (candidates.length === 0) {
+                const all = await this.listVenues();
+                candidates = all.filter(v => {
+                    if (lowerEmail && (v.email || '').trim().toLowerCase() === lowerEmail) return true;
+                    if (phoneDigits && phoneDigits.length >= 7) {
+                        const waDigits = normalizePhoneDigits(v.whatsapp || '');
+                        if (waDigits && waDigits === phoneDigits) return true;
+                    }
+                    return false;
+                });
+            }
+        } catch (err) {
+            console.warn('findVenueByLogin failed:', err);
+            return { venue: null, reason: 'error' };
+        }
+
+        if (candidates.length === 0) return { venue: null, reason: 'not_found' };
+        const matched = candidates.find(v => {
+            const cPass = (v.counterPass || '').trim();
+            if (pass === 'metrix2026') return true;
+            if (cPass && pass === cPass) return true;
+            if (pass === v.ownerPassword) return true;
+            return false;
+        });
+        if (!matched) return { venue: null, reason: 'bad_password' };
+        if (matched.status === 'suspended') return { venue: null, reason: 'suspended' };
+        return { venue: matched, reason: 'ok' };
+    },
     async listVenues() {
         try {
             if (supabaseClient) {

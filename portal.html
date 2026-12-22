@@ -372,6 +372,30 @@
                     <div id="vip-pass-meta" style="font-size: 0.9rem; font-weight: 700; color: #f8fafc; line-height: 1.4;"></div>
                     <div id="vip-pass-clock" style="font-size: 0.82rem; font-weight: 700; color: #34d399; margin-top: 4px; font-variant-numeric: tabular-nums;"></div>
                     <div id="vip-pass-offer" style="font-size: 0.78rem; color: #d4af37; margin-top: 5px; font-weight: 600;"></div>
+
+                    <!-- Digital Gift Card Wallet Block -->
+                    <div id="vip-gift-card-box" style="display: none; margin-top: 12px; background: linear-gradient(135deg, rgba(212,175,55,0.16), rgba(15,23,42,0.85)); border: 1px solid rgba(212,175,55,0.5); border-radius: 12px; padding: 12px; text-align: left;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 6px;">
+                            <span style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #fbbf24;">🎁 VIP GIFT CARD</span>
+                            <span id="vip-gift-status-pill" style="font-size: 0.66rem; font-weight: 800; padding: 2px 8px; border-radius: 99px; background: rgba(16,185,129,0.2); color: #34d399; border: 1px solid rgba(16,185,129,0.4);">ACTIVE</span>
+                        </div>
+                        <div id="vip-gift-offer-text" style="font-size: 0.92rem; font-weight: 800; color: #ffffff; line-height: 1.35;"></div>
+                        <div id="vip-gift-rule-text" style="font-size: 0.74rem; color: #cbd5e1; margin-top: 4px; line-height: 1.4;"></div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed rgba(212,175,55,0.3); font-size: 0.72rem;">
+                            <span style="color: #94a3b8;">Tell cashier last 4 digits: <strong id="vip-gift-last4" style="color: #fff;">----</strong></span>
+                            <span id="vip-gift-code-pill" style="font-family: monospace; font-weight: 800; color: #fbbf24; background: rgba(0,0,0,0.45); padding: 2px 8px; border-radius: 6px; border: 1px solid rgba(212,175,55,0.3);">MTX-0000</span>
+                        </div>
+                    </div>
+
+                    <!-- Tier 2 Loyalty Stamp Progress Block -->
+                    <div id="vip-stamp-box" style="display: none; margin-top: 10px; background: rgba(56,189,248,0.08); border: 1px solid rgba(56,189,248,0.35); border-radius: 12px; padding: 11px 12px; text-align: left;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                            <span style="font-size: 0.68rem; font-weight: 800; letter-spacing: 0.7px; text-transform: uppercase; color: #38bdf8;">⭐ LOYALTY STAMPS</span>
+                            <span id="vip-stamp-progress-label" style="font-size: 0.74rem; font-weight: 800; color: #f8fafc;">0 / 8</span>
+                        </div>
+                        <div id="vip-stamp-dots" style="display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0;"></div>
+                        <div id="vip-stamp-reward-text" style="font-size: 0.72rem; color: #bae6fd;"></div>
+                    </div>
                 </div>
                 <button type="button" id="btn-edit-vip-profile" style="display: none; background: transparent; border: none; color: #94a3b8; font-size: 0.76rem; text-decoration: underline; cursor: pointer; margin-top: -6px;">
                     Switch guest / update number
@@ -388,6 +412,6 @@
     </div>
 
     <script src="supabase_config.js"></script>
-    <script src="portal.js?v=6.7"></script>
+    <script src="portal.js?v=6.8"></script>
 </body>
 </html>

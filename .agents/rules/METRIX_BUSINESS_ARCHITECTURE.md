@@ -274,7 +274,9 @@ Zero per-client SIM cards needed: **one central METRIX sender number** serves al
   - Vinyl Stickers reserved strictly for **outgoing Zomato/Swiggy delivery bags** (`₹2–₹3`) and **windy outdoor fast-food counters**.
 - **India Direct D2C Delivery Constraints (Field-Tested Dec 2026):**
   - On-demand P2P couriers (`Borzo` Goa `₹220`, `Porter/Borzo` Mumbai 5 km `₹109`) make single `₹250–₹350` 5 km orders unprofitable against Zomato Gold promos (`₹263` on `Drool Company`), whereas **Dine-In VIP + Takeaway Pickup + In-House 0–2 km runners + High-Ticket Group (`₹800–₹1,640+`)** win cleanly on Day 1. Full 3PL anti-aggregator delivery economics apply primarily to **Dubai (`150+ AED` tickets vs `15 AED` Careem/Yango)** or dense hyperlocal venue clusters.
-- **Tier 2 App Sequencing:** Never build a diner-facing Play Store / App Store app before closing **10–15 paying Phase 1 cafes** (`QR + WhatsApp` avoids the 95% table download drop-off). Only consider a **Staff/Owner Management App (or PWA)** + **Private Card Consumer Wallet** (`showing ONLY signed-up venues`) at **Tier 2 / 15+ paid venues**.
+- **Tier 2 App Sequencing & Manual vs. Autopilot Boundary (Locked Dec 21, 2026):**
+  - **Clean Tier Differentiation:** **Tier 1 (`₹2,500/mo`) = Manual Only** (VIP Vault view, floor alerts, direct Google reviews, optional manual prepaid Ad-Coin broadcasts). **Tier 2 (`₹4,500/mo`) = Autopilot Retention & Staff Accountability** (Digital Stamp Cards via `QR + ₹0.14 WA Utility`, Birthday/Anniversary Auto-Triggers `-3d`, 30-Day Win-Back Autopilot, Post-Meal Review Auto-Pings, Scheduled/Segmented WA Broadcasts, Staff VIP/Speed Leaderboard PWA, and Weekly Owner WhatsApp ROI Digest).
+  - **App Sequencing:** Never build a diner-facing Play Store / App Store app before closing **10–15 paying Phase 1 cafes** (`QR + WhatsApp` avoids the 95% table download drop-off). Only consider a **Staff/Owner Management App (or PWA)** + **Private Card Consumer Wallet** (`showing ONLY signed-up venues`) at **Tier 2 / 15+ paid venues**.
 
 
 
