@@ -110,7 +110,21 @@ Features actively selling to restaurants and cafes today:
 ### 3. Automated WhatsApp D2C with Catalog + 3PL Fleet Dispatch (Anti-Aggregator Full Build)
 - **What:** Diners order food directly from the METRIX portal (branded as the restaurant). Payment goes direct to venue. METRIX dispatches order to kitchen and triggers 3PL fleet (Yango, Borzo, Careem) for delivery.
 - **Why:** Eliminates Zomato / Swiggy 25–30% commission. Venue saves ₹30–40 per order on average.
-- **Status:** Architecture fully designed (see Section 6, Business Architecture). Pending Phase 3 execution.
+- **Status:** UI MVP live (`dashboard.html` Menu Builder + `portal.html` Direct Cart + `counter.html` Live Kitchen Queue). Full automation pending items logged below.
+
+---
+
+## 🔧 RECORDED TIER 2 & TIER 3 GAPS & PENDING UPGRADES (Logged Dec 22, 2026)
+
+*Solve after core Tier 1 sales traction, client onboarding, and business prerequisites are aligned:*
+
+| # | Area | Current Limitation (Manual Today) | Planned Real Solution When Ready | Prerequisite / Blocker Before Building |
+|---|---|---|---|---|
+| **1** | **Tier 2 Automated Messaging** | Smart segment lists work (`dashboard.html`), but clicking `Send WhatsApp` opens `wa.me` manually per guest; `Weekly ROI` digest is also manual click. | Add `/api/retention-cron.js` (daily Vercel Cron) + `/api/send-campaign.js` (1-click bulk segment blast) firing via Meta Cloud API. | Approved Meta templates (`birthday`, `winback`, `review`, `weekly_roi`) + **Prepaid Ad Coin / included monthly message cap** (`~₹1.02/msg` cost guard). |
+| **2** | **Tier 3 Auto-Distance Delivery Pricing** | Owner enters a single fixed delivery fee (`e.g. ₹30`); no automatic km calculation. | Paste venue Google Maps URL in `dashboard.html` (`@lat,lng` auto-extract) + **3 km slabs** (`0–2 / 2–4 / 4–6 km`) + diner GPS **`Detect Distance`** (`or fallback area picker`). | Lock whether denied GPS falls back to area dropdown or requires location permission. |
+| **3** | **Tier 3 Verified Online Payment + COD** | `portal.html` builds a raw `upi://pay` link only (cannot auto-verify payment or split `₹20`), and lacks explicit COD vs Online verification flow. | Guest selects **Pay Online (`Venue's Own Razorpay Checkout` OR `Venue UPI + 4-digit UTR Soundbox check`)** OR **COD (`Cash/UPI on Delivery` with VIP verified badge / `📞 Call to Confirm` for new guests)**. | Keep food money out of ONEGRV's Slice account (`zero RBI PA pooling`). **CA confirmation on GST Section 9(5) / ECO rules** required before ever using **Razorpay Route (`₹20` auto-split)**; otherwise use venue's own Razorpay/UPI + flat monthly SaaS. |
+| **4** | **Apps for Flawless Tier 2 & 3 Experience** | Browser tabs can sleep at the counter (`no lock-screen alarm`), and consumer WhatsApp blasts cost `₹1.02/msg`. | **Phase A (Fast):** Upgrade `counter.html` & `portal.html` into installable **PWAs** (`Add to Home Screen` + `₹0` Web Push Notifications).<br>**Phase B (`15+` paid venues):** Build **Merchant Counter App** + **Private Consumer Diner Wallet App** (`₹0` push, saved GPS, native Loyalty Card wallet). | Keep **Tier 1 QR web capture zero-download** at dining tables so ~95% aren't lost to Play Store friction. |
+| **5** | **Delivery Fleet Scaling (India)** | No owned riders yet; 3PL P2P (`₹109–₹220/drop`) is unprofitable on `₹350–₹450` orders. | Stack `15–20` restaurants inside one tight `2–3 km` zone on Tier 1 first → launch **shift-salaried or well-paid per-order (`₹50/drop`) shared zone riders** once zone hits `40–50` daily direct orders. | Dense venue concentration in 1 neighborhood (`Borivali / Goa`). |
 
 ---
 
