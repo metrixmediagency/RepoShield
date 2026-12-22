@@ -1159,6 +1159,56 @@
         return { ok: true, formatted };
     }
 
+    const vipDobDayEl = document.getElementById('vip-dob-day');
+    const vipDobMonthEl = document.getElementById('vip-dob-month');
+    const vipAnnivDayEl = document.getElementById('vip-anniv-day');
+    const vipAnnivMonthEl = document.getElementById('vip-anniv-month');
+    const vipDobErrEl = document.getElementById('vip-dob-error');
+    const MAX_DAYS_BY_MONTH = { Jan: 31, Feb: 29, Mar: 31, Apr: 30, May: 31, Jun: 30, Jul: 31, Aug: 31, Sep: 30, Oct: 31, Nov: 30, Dec: 31 };
+    const MONTH_NAMES_SHORT = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    let sameDayDobWarnedFor = '';
+
+    function syncMonthDayOptions(dayEl, monthEl) {
+        if (!dayEl || !monthEl) return;
+        const maxDays = MAX_DAYS_BY_MONTH[monthEl.value] || 31;
+        Array.from(dayEl.options).forEach(opt => {
+            if (!opt.value) return;
+            const dNum = parseInt(opt.value, 10);
+            opt.disabled = dNum > maxDays;
+        });
+        if (dayEl.value && parseInt(dayEl.value, 10) > maxDays) {
+            dayEl.value = '';
+        }
+        sameDayDobWarnedFor = '';
+        if (vipDobErrEl) vipDobErrEl.style.display = 'none';
+    }
+
+    function validateOptionalDatePair(dayVal, monthVal, fieldLabel) {
+        if (!dayVal && !monthVal) return { ok: true, value: '' };
+        if (!dayVal || !monthVal) {
+            return { ok: false, error: `Please select both Day and Month for ${fieldLabel}, or leave both blank.` };
+        }
+        const dNum = parseInt(dayVal, 10);
+        const maxDays = MAX_DAYS_BY_MONTH[monthVal] || 31;
+        if (dNum < 1 || dNum > maxDays) {
+            return { ok: false, error: `${dayVal} ${monthVal} is not a valid calendar date.` };
+        }
+        return { ok: true, value: `${dayVal} ${monthVal}` };
+    }
+
+    function isTodayMonthDay(dayVal, monthVal) {
+        if (!dayVal || !monthVal) return false;
+        const now = new Date();
+        const todayDay = String(now.getDate()).padStart(2, '0');
+        const todayMonth = MONTH_NAMES_SHORT[now.getMonth()];
+        return dayVal === todayDay && monthVal === todayMonth;
+    }
+
+    if (vipDobMonthEl) vipDobMonthEl.addEventListener('change', () => syncMonthDayOptions(vipDobDayEl, vipDobMonthEl));
+    if (vipDobDayEl) vipDobDayEl.addEventListener('change', () => { sameDayDobWarnedFor = ''; if (vipDobErrEl) vipDobErrEl.style.display = 'none'; });
+    if (vipAnnivMonthEl) vipAnnivMonthEl.addEventListener('change', () => syncMonthDayOptions(vipAnnivDayEl, vipAnnivMonthEl));
+    if (vipAnnivDayEl) vipAnnivDayEl.addEventListener('change', () => { if (vipDobErrEl) vipDobErrEl.style.display = 'none'; });
+
     const toggleAnnivBtn = document.getElementById('btn-toggle-anniv');
     const annivFieldsWrap = document.getElementById('anniv-fields-wrap');
     if (toggleAnnivBtn && annivFieldsWrap) {
@@ -1239,6 +1289,42 @@
             }
             const phone = phoneCheck.formatted;
 
+            const dobDay = (vipDobDayEl?.value || '').trim();
+            const dobMonth = (vipDobMonthEl?.value || '').trim();
+            const dobCheck = validateOptionalDatePair(dobDay, dobMonth, 'Birthday');
+            if (!dobCheck.ok) {
+                if (vipDobErrEl) {
+                    vipDobErrEl.textContent = dobCheck.error;
+                    vipDobErrEl.style.color = '#fca5a5';
+                    vipDobErrEl.style.display = 'block';
+                }
+                return;
+            }
+
+            const annivDay = (vipAnnivDayEl?.value || '').trim();
+            const annivMonth = (vipAnnivMonthEl?.value || '').trim();
+            const annivCheck = validateOptionalDatePair(annivDay, annivMonth, 'Anniversary');
+            if (!annivCheck.ok) {
+                if (vipDobErrEl) {
+                    vipDobErrEl.textContent = annivCheck.error;
+                    vipDobErrEl.style.color = '#fca5a5';
+                    vipDobErrEl.style.display = 'block';
+                }
+                return;
+            }
+
+            const isSameDayDob = isTodayMonthDay(dobDay, dobMonth);
+            const dobKey = `${dobDay}-${dobMonth}`;
+            if (isSameDayDob && sameDayDobWarnedFor !== dobKey) {
+                sameDayDobWarnedFor = dobKey;
+                if (vipDobErrEl) {
+                    vipDobErrEl.textContent = `Picked today (${dobDay} ${dobMonth})? Birthday perks require ID check & unlock 3 days prior. Enter your real birthday — or tap Claim again if today is genuinely your birthday.`;
+                    vipDobErrEl.style.color = '#fbbf24';
+                    vipDobErrEl.style.display = 'block';
+                }
+                return;
+            }
+
             if (submitBtn) {
                 submitBtn.dataset.busy = '1';
                 submitBtn.disabled = true;
@@ -1253,18 +1339,14 @@
                 submitBtn.disabled = false;
             }
 
-            const dobDay = (document.getElementById('vip-dob-day')?.value || '').trim();
-            const dobMonth = (document.getElementById('vip-dob-month')?.value || '').trim();
-            const bdayStr = (dobDay && dobMonth) ? `${dobDay} ${dobMonth}` : (dobMonth || '');
-
-            const annivDay = (document.getElementById('vip-anniv-day')?.value || '').trim();
-            const annivMonth = (document.getElementById('vip-anniv-month')?.value || '').trim();
-            const annivStr = (annivDay && annivMonth) ? `${annivDay} ${annivMonth}` : (annivMonth || '');
+            const bdayStr = dobCheck.value;
+            const annivStr = annivCheck.value;
 
             let dob = (bdayStr && annivStr)
                 ? `${bdayStr} · Anniv: ${annivStr}`
                 : (annivStr ? `Anniv: ${annivStr}` : bdayStr);
             if (!dob && history.previousDob) dob = history.previousDob;
+            const sameDayDobTag = isSameDayDob ? ' [SAME_DAY_DOB]' : '';
 
             const sourceEl = document.getElementById('vip-source');
             const sourceVal = sourceEl ? sourceEl.value : '';
@@ -1305,7 +1387,7 @@
                 clientPhone: phone,
                 clientDOB: dob,
                 clientSource: sourceVal,
-                clientMessage: `${currentProfile.name} VIP Loyalty Club Opt-In${tableTag}${sourceTag}${repeatTag}${giftTag}${vidTag}`,
+                clientMessage: `${currentProfile.name} VIP Loyalty Club Opt-In${tableTag}${sourceTag}${repeatTag}${sameDayDobTag}${giftTag}${vidTag}`,
                 submittedAt: new Date().toLocaleString()
             });
 
