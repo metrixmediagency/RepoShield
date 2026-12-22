@@ -606,7 +606,11 @@
         async function redeemGuestGiftCard(phoneKey, giftCode) {
             if (!activeVenue) return;
             const guest = currentLedger.vips.find(v => v.phoneKey === phoneKey);
-            if (!guest || !guest.gift || guest.gift.redeemed) return;
+            if (!guest || !guest.gift || guest.gift.redeemed || guest.gift.isExpired) return;
+            if (activeVenue.giftNextVisitOnly !== false && guest.gift.isIssuedToday) {
+                showToast('Locked until tomorrow — Next Visit Only!');
+                return;
+            }
 
             const minBill = guest.gift.minBill || activeVenue.giftMinBill || 500;
             const billBracket = selectedBillBracketByPhone[phoneKey] || `${minBill}+`;
@@ -726,19 +730,23 @@
                                     <span style="font-size:0.7rem; font-weight:800; padding:3px 8px; border-radius:99px; background:${blockedSameDay ? 'rgba(245,158,11,0.2)' : 'rgba(16,185,129,0.2)'}; color:${blockedSameDay ? '#fbbf24' : '#34d399'};">${blockedSameDay ? 'ISSUED TODAY' : 'ACTIVE'}</span>
                                 </div>
                                 ${blockedSameDay ? `
-                                    <div style="font-size:0.78rem; color:#fbbf24; background:rgba(245,158,11,0.12); padding:8px 10px; border-radius:8px;">
-                                        ⏳ Claimed today — rule is <strong>Next Visit (₹${minBill}+)</strong>. Only override if owner allows same-day redemption.
+                                    <div style="font-size:0.8rem; color:#fbbf24; background:rgba(245,158,11,0.12); padding:10px 12px; border-radius:8px;">
+                                        🔒 <strong>Unlocks Tomorrow (Next Visit Only):</strong> Claimed today — ask guest to bring this Gift Card on their next visit (₹${minBill}+).
                                     </div>
-                                ` : ''}
-                                <div>
-                                    <div style="font-size:0.7rem; color:var(--muted); text-transform:uppercase; font-weight:700; margin-bottom:6px;">Confirm Bill Bracket (₹${minBill}+):</div>
-                                    <div class="bill-pills">
-                                        ${brackets.map(b => `<button type="button" class="bill-pill ${selectedBracket === b ? 'active' : ''}" onclick="setBillBracket('${g.phoneKey}', '${b}')">₹${b}</button>`).join('')}
+                                    <button type="button" class="btn-gold" disabled>
+                                        <i class="fa-solid fa-lock"></i> Locked Today · Valid From Tomorrow
+                                    </button>
+                                ` : `
+                                    <div>
+                                        <div style="font-size:0.7rem; color:var(--muted); text-transform:uppercase; font-weight:700; margin-bottom:6px;">Confirm Bill Bracket (₹${minBill}+):</div>
+                                        <div class="bill-pills">
+                                            ${brackets.map(b => `<button type="button" class="bill-pill ${selectedBracket === b ? 'active' : ''}" onclick="setBillBracket('${g.phoneKey}', '${b}')">₹${b}</button>`).join('')}
+                                        </div>
                                     </div>
-                                </div>
-                                <button type="button" class="btn-gold" onclick="redeemGuestGiftCard('${g.phoneKey}', '${escapeHtml(g.gift.code).replace(/'/g, "\\'")}')">
-                                    <i class="fa-solid fa-circle-check"></i> ${blockedSameDay ? `Override Same-Day &amp; Redeem (₹${selectedBracket})` : `Verify ₹${minBill}+ Bill &amp; Redeem Gift Card`}
-                                </button>
+                                    <button type="button" class="btn-gold" onclick="redeemGuestGiftCard('${g.phoneKey}', '${escapeHtml(g.gift.code).replace(/'/g, "\\'")}')">
+                                        <i class="fa-solid fa-circle-check"></i> Verify ₹${minBill}+ Bill &amp; Redeem Gift Card
+                                    </button>
+                                `}
                             </div>`;
                     }
                 }
