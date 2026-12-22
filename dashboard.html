@@ -1183,8 +1183,93 @@
                 </a>
             </div>
             <div class="panel-box" id="growthUnlockedContent" style="display: none;">
-                <h2><i class="fa-solid fa-cake-candles" style="color: #38bdf8;"></i> Tier 2 Growth Suite Active</h2>
-                <p style="color: var(--text-muted); margin-top: 8px;">Your Tier 2 Growth modules (Birthday Radar, Broadcasts &amp; Stamp Cards) are unlocked for this venue.</p>
+                <div class="panel-head">
+                    <div>
+                        <h2><i class="fa-solid fa-cake-candles" style="color: #38bdf8;"></i> Tier 2 — Growth &amp; Retention Autopilot</h2>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Loyalty stamp rules, birthday/win-back WhatsApp segments, post-meal review pings, and table capture metrics.</p>
+                    </div>
+                    <button type="button" class="btn-outline" style="border-color: rgba(37,211,102,0.45); color: #25d366;" onclick="sendOwnerWeeklyDigest()">
+                        <i class="fa-brands fa-whatsapp"></i> Send Weekly ROI to Owner
+                    </button>
+                </div>
+
+                <!-- 1. Weekly ROI Strip -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                    <div style="background: #080c14; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px;">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">New VIPs (7 Days)</div>
+                        <div id="grStat7d" style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 4px;">0</div>
+                    </div>
+                    <div style="background: #080c14; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px;">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Repeat Diners</div>
+                        <div id="grStatRepeat" style="font-size: 1.55rem; font-weight: 800; color: #f59e0b; margin-top: 4px;">0</div>
+                    </div>
+                    <div style="background: #080c14; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px;">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Stamps / Rewards</div>
+                        <div id="grStatStamps" style="font-size: 1.55rem; font-weight: 800; color: #38bdf8; margin-top: 4px;">0 / 0</div>
+                    </div>
+                    <div style="background: #080c14; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px;">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Upcoming Celebrations (14d)</div>
+                        <div id="grStatBday14" style="font-size: 1.55rem; font-weight: 800; color: #10b981; margin-top: 4px;">0</div>
+                    </div>
+                </div>
+
+                <!-- 2. Loyalty Stamp Card Designer -->
+                <div style="background: #080c14; border: 1px solid rgba(56,189,248,0.3); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+                    <div style="font-size: 0.82rem; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px;">
+                        <i class="fa-solid fa-stamp"></i> Loyalty Stamp Card Rules (Live on Portal &amp; counter.html)
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; align-items: end;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Stamps Required for Free Reward</label>
+                            <div class="form-input-wrap">
+                                <i class="fa-solid fa-hashtag" style="color: #38bdf8;"></i>
+                                <input type="number" id="cfgStampGoal" class="form-control" min="2" max="20" value="8" placeholder="8">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Loyalty Reward Item</label>
+                            <div class="form-input-wrap">
+                                <i class="fa-solid fa-mug-hot" style="color: #38bdf8;"></i>
+                                <input type="text" id="cfgStampReward" class="form-control" placeholder="Complimentary Dessert / Coffee">
+                            </div>
+                        </div>
+                        <button type="button" class="btn-gold" style="height: 44px; justify-content: center;" onclick="saveLoyaltySettings()">
+                            <i class="fa-solid fa-floppy-disk"></i> Save Loyalty Rules
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. Segmented Retention Radar & 1-Click WhatsApp -->
+                <div style="background: #080c14; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                        <div style="font-size: 0.82rem; font-weight: 800; color: var(--gold-primary); text-transform: uppercase; letter-spacing: 0.6px;">
+                            <i class="fa-solid fa-bullseye"></i> Smart Retention Segments (1-Click WhatsApp)
+                        </div>
+                        <div style="display: flex; gap: 6px; flex-wrap: wrap;" id="growthSegmentTabs">
+                            <button type="button" class="btn-outline growth-seg-btn" data-seg="celebrations" onclick="setGrowthSegment('celebrations')" style="padding: 6px 11px; font-size: 0.78rem;">🎂 Celebrations (14d)</button>
+                            <button type="button" class="btn-outline growth-seg-btn" data-seg="winback" onclick="setGrowthSegment('winback')" style="padding: 6px 11px; font-size: 0.78rem;">🧲 Win-Back (21d+)</button>
+                            <button type="button" class="btn-outline growth-seg-btn" data-seg="review" onclick="setGrowthSegment('review')" style="padding: 6px 11px; font-size: 0.78rem;">⭐ Post-Meal Review</button>
+                            <button type="button" class="btn-outline growth-seg-btn" data-seg="loyalty" onclick="setGrowthSegment('loyalty')" style="padding: 6px 11px; font-size: 0.78rem;">🔁 Repeat &amp; Stamps</button>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 14px;">
+                        <label style="display: block; font-size: 0.76rem; color: var(--text-muted); margin-bottom: 6px;">
+                            Personalized Message Template <span style="color: #64748b;">(Variables: <code>{name}</code>, <code>{venue}</code>, <code>{stamps}</code>, <code>{goal}</code>, <code>{reward}</code>, <code>{gmb}</code>)</span>
+                        </label>
+                        <textarea id="growthMessageTemplate" rows="2" class="form-control" style="padding: 10px 12px; width: 100%; resize: vertical;"></textarea>
+                    </div>
+
+                    <div id="growthSegmentList" style="display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto;"></div>
+                </div>
+
+                <!-- 4. Table VIP Capture Leaderboard -->
+                <div style="background: #080c14; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px;">
+                    <div style="font-size: 0.82rem; font-weight: 800; color: #10b981; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px;">
+                        <i class="fa-solid fa-ranking-star"></i> Top VIP-Capturing Tables Leaderboard
+                    </div>
+                    <div id="growthTableLeaderboard" style="display: flex; flex-direction: column; gap: 8px;"></div>
+                </div>
             </div>
         </div>
 
@@ -1689,6 +1774,10 @@
             document.getElementById('cfgGiftMinBill').value = cfg.giftMinBill || savedSettings.giftMinBill || 500;
             document.getElementById('cfgGiftExpiryDays').value = cfg.giftExpiryDays || savedSettings.giftExpiryDays || 14;
             document.getElementById('cfgCounterPass').value = cfg.counterPass || savedSettings.counterPass || '';
+            const sgEl = document.getElementById('cfgStampGoal');
+            const srEl = document.getElementById('cfgStampReward');
+            if (sgEl) sgEl.value = cfg.stampGoal || savedSettings.stampGoal || 8;
+            if (srEl) srEl.value = cfg.stampReward || savedSettings.stampReward || 'Complimentary Dessert / Coffee';
 
             const ft = cfg.features || savedSettings.features || {};
             document.getElementById('ftVip').checked = ft.vip !== false;
@@ -1775,8 +1864,10 @@
                 if (redEl) redEl.textContent = ledger.stats.giftsRedeemed;
                 if (subEl) subEl.textContent = `${ledger.stats.giftsIssued} gift cards issued`;
 
+                latestLedgerStats = ledger.stats;
                 renderLiveRadar(activeAlertsList);
                 renderVIPTable(realVIPList);
+                renderGrowthSuite();
             } catch (e) {
                 console.warn("Supabase activity query:", e);
             }
@@ -2084,6 +2175,8 @@
             const giftMinBill = Number(document.getElementById('cfgGiftMinBill').value) || 500;
             const giftExpiryDays = Number(document.getElementById('cfgGiftExpiryDays').value) || 14;
             const counterPass = document.getElementById('cfgCounterPass').value.trim();
+            const stampGoal = Math.max(2, Math.min(20, Number(document.getElementById('cfgStampGoal')?.value) || 8));
+            const stampReward = (document.getElementById('cfgStampReward')?.value || '').trim() || 'Complimentary Dessert / Coffee';
             const features = {
                 vip: document.getElementById('ftVip').checked,
                 service: document.getElementById('ftService').checked,
@@ -2097,7 +2190,7 @@
 
             localStorage.setItem(`metrix_settings_${currentUser.id}`, JSON.stringify({
                 wa, gmb, menu, biz, ntfyTopic, webhook, wifiSsid, wifiPass, vipOffer, vipSub,
-                giftEnabled, giftNextVisitOnly, giftOffer, giftMinBill, giftExpiryDays, counterPass, features
+                giftEnabled, giftNextVisitOnly, giftOffer, giftMinBill, giftExpiryDays, counterPass, stampGoal, stampReward, features
             }));
 
             if (window.MetrixCloud) {
@@ -2123,6 +2216,8 @@
                     giftMinBill,
                     giftExpiryDays,
                     counterPass,
+                    stampGoal,
+                    stampReward,
                     features,
                     tier: existing.tier || currentUser.tier || 'starter'
                 });
@@ -2293,6 +2388,194 @@
                 alert('Failed to save visual menu: ' + err.message);
             } finally {
                 if (btn) { btn.disabled = false; btn.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save Photos to Menu'; }
+            }
+        }
+
+        let latestLedgerStats = { vipTotal: 0, recent7dVips: 0, giftsIssued: 0, giftsRedeemed: 0, totalStamps: 0, totalRewardsClaimed: 0, tableStats: [] };
+        let activeGrowthSegment = 'celebrations';
+        const growthSentThisSession = new Set();
+
+        const GROWTH_DEFAULT_TEMPLATES = {
+            celebrations: 'Hi {name}! 🎉 Your celebration at {venue} is coming up soon. Reply here to reserve your VIP table for a complimentary birthday surprise!',
+            winback: 'Hi {name}, it has been a while since your last visit to {venue}! Come in Mon–Thu this week and show this message for a special VIP treat on us.',
+            review: 'Hi {name}, thank you for dining with us at {venue}! Loved having you — share a quick 10-sec Google review here: {gmb}',
+            loyalty: 'Hi {name}! ⭐ You currently have {stamps}/{goal} stamps at {venue}. Drop by soon to unlock your {reward}!'
+        };
+
+        function setGrowthSegment(seg) {
+            activeGrowthSegment = seg || 'celebrations';
+            const tplEl = document.getElementById('growthMessageTemplate');
+            if (tplEl) tplEl.value = GROWTH_DEFAULT_TEMPLATES[activeGrowthSegment] || '';
+            document.querySelectorAll('.growth-seg-btn').forEach(btn => {
+                const on = btn.getAttribute('data-seg') === activeGrowthSegment;
+                btn.style.borderColor = on ? '#38bdf8' : '';
+                btn.style.color = on ? '#38bdf8' : '';
+                btn.style.background = on ? 'rgba(56,189,248,0.12)' : '';
+            });
+            renderGrowthSuite();
+        }
+
+        function getGrowthSegmentGuests() {
+            const enriched = (realVIPList || []).map(v => ({
+                ...v,
+                cel: getCelebrationMeta(v.dob)
+            }));
+            const celebrations = enriched
+                .filter(v => v.cel.soonestDays !== null && v.cel.soonestDays <= 14)
+                .sort((a, b) => a.cel.soonestDays - b.cel.soonestDays);
+            const winback = enriched
+                .filter(v => (v.daysSinceLastVisit || 0) >= 21)
+                .sort((a, b) => b.daysSinceLastVisit - a.daysSinceLastVisit);
+            const review = enriched.filter(v => (v.daysSinceLastVisit || 0) <= 3);
+            const loyalty = enriched
+                .filter(v => (v.stamps || 0) > 0 || v.isRepeat)
+                .sort((a, b) => (b.stamps || 0) - (a.stamps || 0));
+            return { celebrations, winback, review, loyalty };
+        }
+
+        function renderGrowthSuite() {
+            const tplEl = document.getElementById('growthMessageTemplate');
+            if (tplEl && !tplEl.value.trim()) {
+                tplEl.value = GROWTH_DEFAULT_TEMPLATES[activeGrowthSegment] || '';
+            }
+
+            const segs = getGrowthSegmentGuests();
+            const repeatCount = (realVIPList || []).filter(v => v.isRepeat).length;
+
+            const s7 = document.getElementById('grStat7d');
+            const sRep = document.getElementById('grStatRepeat');
+            const sSt = document.getElementById('grStatStamps');
+            const sBd = document.getElementById('grStatBday14');
+            if (s7) s7.textContent = latestLedgerStats.recent7dVips || 0;
+            if (sRep) sRep.textContent = repeatCount;
+            if (sSt) sSt.textContent = `${latestLedgerStats.totalStamps || 0} / ${latestLedgerStats.totalRewardsClaimed || 0}`;
+            if (sBd) sBd.textContent = segs.celebrations.length;
+
+            const tabLabels = {
+                celebrations: `🎂 Celebrations 14d (${segs.celebrations.length})`,
+                winback: `🧲 Win-Back 21d+ (${segs.winback.length})`,
+                review: `⭐ Post-Meal Ping (${segs.review.length})`,
+                loyalty: `🔁 Repeat & Stamps (${segs.loyalty.length})`
+            };
+            document.querySelectorAll('.growth-seg-btn').forEach(btn => {
+                const key = btn.getAttribute('data-seg');
+                if (tabLabels[key]) btn.textContent = tabLabels[key];
+                const on = key === activeGrowthSegment;
+                btn.style.borderColor = on ? '#38bdf8' : '';
+                btn.style.color = on ? '#38bdf8' : '';
+                btn.style.background = on ? 'rgba(56,189,248,0.12)' : '';
+            });
+
+            const listEl = document.getElementById('growthSegmentList');
+            if (listEl) {
+                const targetList = segs[activeGrowthSegment] || [];
+                if (targetList.length === 0) {
+                    listEl.innerHTML = `<div style="text-align:center; padding:20px; color:var(--text-muted); font-size:0.86rem;">No VIP guests match this segment yet.</div>`;
+                } else {
+                    listEl.innerHTML = '';
+                    targetList.forEach(g => {
+                        const isSent = growthSentThisSession.has(`${activeGrowthSegment}:${g.phoneKey}`);
+                        const metaTag = activeGrowthSegment === 'celebrations'
+                            ? g.cel.label
+                            : (activeGrowthSegment === 'winback'
+                                ? `${g.daysSinceLastVisit}d absent`
+                                : (activeGrowthSegment === 'loyalty' ? `${g.stamps}/${g.stampGoal} stamps · ${g.visits} visits` : `Visited ${g.date}`));
+                        const row = document.createElement('div');
+                        row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#0d131f; border:1px solid var(--border-subtle); border-radius:10px; padding:10px 14px;';
+                        row.innerHTML = `
+                            <div>
+                                <div style="font-weight:700; color:#fff; font-size:0.92rem;">${escapeHtml(g.name)} <span style="font-size:0.72rem; color:#38bdf8; margin-left:6px;">${escapeHtml(metaTag)}</span></div>
+                                <div style="font-size:0.78rem; color:var(--text-muted); font-family:var(--font-mono);">${escapeHtml(g.phone)}</div>
+                            </div>
+                            <button type="button" class="btn-outline" style="padding:7px 12px; font-size:0.8rem; border-color:${isSent ? '#10b981' : 'rgba(37,211,102,0.45)'}; color:${isSent ? '#10b981' : '#25d366'};" onclick="sendGrowthWhatsapp('${escapeHtml(g.phoneKey)}')">
+                                <i class="fa-brands fa-whatsapp"></i> ${isSent ? 'Opened ✓' : 'Send WhatsApp'}
+                            </button>
+                        `;
+                        listEl.appendChild(row);
+                    });
+                }
+            }
+
+            const lbEl = document.getElementById('growthTableLeaderboard');
+            if (lbEl) {
+                const tStats = latestLedgerStats.tableStats || [];
+                if (tStats.length === 0) {
+                    lbEl.innerHTML = `<div style="color:var(--text-muted); font-size:0.85rem;">Per-table capture counts appear automatically as guests scan table QR codes (e.g. Table 04).</div>`;
+                } else {
+                    const maxCount = Math.max(1, tStats[0].count);
+                    lbEl.innerHTML = tStats.slice(0, 8).map((t, idx) => {
+                        const pct = Math.round((t.count / maxCount) * 100);
+                        return `
+                            <div style="display:flex; align-items:center; gap:12px;">
+                                <span style="width:26px; font-size:0.78rem; font-weight:800; color:var(--gold-primary);">#${idx + 1}</span>
+                                <span style="width:90px; font-size:0.86rem; font-weight:700; color:#fff;">${escapeHtml(t.table)}</span>
+                                <div style="flex:1; background:#0d131f; border-radius:99px; height:10px; overflow:hidden;">
+                                    <div style="width:${pct}%; height:100%; background:linear-gradient(90deg, #10b981, #38bdf8);"></div>
+                                </div>
+                                <span style="width:64px; text-align:right; font-size:0.8rem; font-weight:700; color:#cbd5e1;">${t.count} VIPs</span>
+                            </div>`;
+                    }).join('');
+                }
+            }
+        }
+
+        function sendGrowthWhatsapp(phoneKey) {
+            const g = (realVIPList || []).find(v => v.phoneKey === phoneKey);
+            if (!g) return;
+            const tpl = (document.getElementById('growthMessageTemplate')?.value || GROWTH_DEFAULT_TEMPLATES[activeGrowthSegment] || '').trim();
+            const gmbLink = (document.getElementById('cfgGoogleReview')?.value || currentUser?.cloudConfig?.gmbUrl || '').trim();
+            const rewardText = (document.getElementById('cfgStampReward')?.value || currentUser?.cloudConfig?.stampReward || 'Complimentary Dessert / Coffee').trim();
+            const goalNum = Number(document.getElementById('cfgStampGoal')?.value) || currentUser?.cloudConfig?.stampGoal || 8;
+            const firstName = (g.name || 'Friend').split(/\s+/)[0];
+
+            const finalMsg = tpl
+                .replace(/\{name\}/g, firstName)
+                .replace(/\{venue\}/g, currentUser?.venueName || 'our restaurant')
+                .replace(/\{stamps\}/g, String(g.stamps || 0))
+                .replace(/\{goal\}/g, String(goalNum))
+                .replace(/\{reward\}/g, rewardText)
+                .replace(/\{gmb\}/g, gmbLink || 'https://google.com/maps');
+
+            const waDigits = String(g.phone || '').replace(/\D/g, '');
+            if (!waDigits) return;
+            growthSentThisSession.add(`${activeGrowthSegment}:${phoneKey}`);
+            window.open(`https://wa.me/${waDigits}?text=${encodeURIComponent(finalMsg)}`, '_blank');
+            renderGrowthSuite();
+        }
+
+        function sendOwnerWeeklyDigest() {
+            if (!currentUser) return;
+            const rawOwnerWa = (document.getElementById('cfgWhatsapp')?.value || currentUser.phone || '').split(',')[0].replace(/\D/g, '');
+            const segs = getGrowthSegmentGuests();
+            const summary = `📊 METRIX Weekly ROI — ${currentUser.venueName}\n` +
+                `• Total VIPs: ${latestLedgerStats.vipTotal || 0} (+${latestLedgerStats.recent7dVips || 0} last 7d)\n` +
+                `• Repeat VIP Diners: ${(realVIPList || []).filter(v => v.isRepeat).length}\n` +
+                `• ₹500+ Gift Cards Redeemed: ${latestLedgerStats.giftsRedeemed || 0} / ${latestLedgerStats.giftsIssued || 0}\n` +
+                `• Loyalty Stamps Issued: ${latestLedgerStats.totalStamps || 0} (Rewards Claimed: ${latestLedgerStats.totalRewardsClaimed || 0})\n` +
+                `• Upcoming Birthdays/Anniv (14d): ${segs.celebrations.length}`;
+            const target = rawOwnerWa.length >= 10 ? `https://wa.me/${rawOwnerWa}?text=${encodeURIComponent(summary)}` : `https://wa.me/?text=${encodeURIComponent(summary)}`;
+            window.open(target, '_blank');
+        }
+
+        async function saveLoyaltySettings() {
+            if (!currentUser || !window.MetrixCloud) return;
+            const stampGoal = Math.max(2, Math.min(20, Number(document.getElementById('cfgStampGoal')?.value) || 8));
+            const stampReward = (document.getElementById('cfgStampReward')?.value || '').trim() || 'Complimentary Dessert / Coffee';
+            const existing = currentUser.cloudConfig || await window.MetrixCloud.getVenueConfig({ id: currentUser.id, email: currentUser.email, name: currentUser.venueName }) || {};
+            const res = await window.MetrixCloud.upsertVenueConfig({
+                ...existing,
+                id: existing.id || currentUser.id,
+                name: existing.name || currentUser.venueName,
+                email: existing.email || currentUser.email,
+                stampGoal,
+                stampReward,
+                tier: existing.tier || currentUser.tier || 'starter'
+            });
+            if (res?.data) {
+                currentUser.cloudConfig = res.data;
+                localStorage.setItem('metrix_client_auth_session', JSON.stringify(currentUser));
+                showToast('Loyalty Stamp Card rules saved live!');
+                fetchVenueActivity(false);
             }
         }
 

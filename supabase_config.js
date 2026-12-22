@@ -227,6 +227,7 @@ function parseVenueLedger(rows, cfg = {}) {
 
     const activeAlerts = [];
     const vipMap = new Map();
+    const tableCaptureMap = new Map();
     const stampEventsByPhone = new Map();
     const giftRedeemsByPhone = new Map();
     const giftIssuedByPhone = new Map();
@@ -284,6 +285,11 @@ function parseVenueLedger(rows, cfg = {}) {
         if (pKey && pKey.length >= 7) {
             const dobVal = (item.client_dob || item.dob || '').trim();
             const visitDate = tsIso ? new Date(tsIso).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : 'Recent';
+            const tblMatch = msg.match(/\((Table[^)]+)\)/i);
+            if (tblMatch) {
+                const tName = tblMatch[1].trim();
+                tableCaptureMap.set(tName, (tableCaptureMap.get(tName) || 0) + 1);
+            }
             const giftMatch = msg.match(/\[GIFT_ISSUED:([^|\]]+)(?:\|exp=([^|\]]+))?(?:\|min=([^|\]]+))?(?:\|offer=([^\]]+))?\]/);
             if (giftMatch && !giftIssuedByPhone.has(pKey)) {
                 giftIssuedByPhone.set(pKey, {
@@ -380,8 +386,12 @@ function parseVenueLedger(rows, cfg = {}) {
             };
         }
 
+        const lastMs = v.lastVisitIso ? new Date(v.lastVisitIso).getTime() : 0;
+        const daysSinceLastVisit = lastMs ? Math.max(0, Math.floor((Date.now() - lastMs) / 86400000)) : 0;
+
         return {
             ...v,
+            daysSinceLastVisit,
             isRepeat: v.visits > 1,
             status: v.visits > 1 ? `🔁 REPEAT · ${v.visits} Visits` : '🆕 NEW VIP',
             gift,
@@ -394,15 +404,23 @@ function parseVenueLedger(rows, cfg = {}) {
     const giftsIssuedCount = vips.filter(v => v.gift).length;
     const giftsRedeemedCount = vips.filter(v => v.gift && v.gift.redeemed).length;
     const totalStampsCount = Array.from(stampEventsByPhone.values()).reduce((s, x) => s + x.count + (x.rewards * stampGoal), 0);
+    const totalRewardsClaimed = Array.from(stampEventsByPhone.values()).reduce((s, x) => s + x.rewards, 0);
+    const recent7dVips = vips.filter(v => v.daysSinceLastVisit <= 7).length;
+    const tableStats = Array.from(tableCaptureMap.entries())
+        .map(([table, count]) => ({ table, count }))
+        .sort((a, b) => b.count - a.count);
 
     return {
         alerts: activeAlerts,
         vips,
         stats: {
             vipTotal: vips.length,
+            recent7dVips,
             giftsIssued: giftsIssuedCount,
             giftsRedeemed: giftsRedeemedCount,
-            totalStamps: totalStampsCount
+            totalStamps: totalStampsCount,
+            totalRewardsClaimed,
+            tableStats
         }
     };
 }
