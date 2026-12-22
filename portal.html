@@ -57,6 +57,18 @@
                     <i class="fa-solid fa-chevron-right hub-action-arrow"></i>
                 </button>
 
+                <!-- 3. Direct Ordering Option (Tier 3 Pro D2C Only) -->
+                <button type="button" class="hub-action-card" id="btn-open-order" style="display: none; border-color: rgba(16, 185, 129, 0.45);">
+                    <div class="hub-action-icon" style="background: rgba(16, 185, 129, 0.15); color: #34d399; border-color: rgba(16, 185, 129, 0.45);">
+                        <i class="fa-solid fa-bag-shopping"></i>
+                    </div>
+                    <div class="hub-action-text">
+                        <h4 id="order-action-title">Order Direct (0% Commission) 🛒</h4>
+                        <p id="order-action-sub">At-table, self-pickup &amp; direct delivery at real menu prices</p>
+                    </div>
+                    <i class="fa-solid fa-chevron-right hub-action-arrow"></i>
+                </button>
+
 
 
                 <!-- 4. Table Arcade (Wait-Time Distraction Games) -->
@@ -314,6 +326,52 @@
                 </button>
             </div>
 
+            <!-- Direct D2C Ordering Screen (Tier 3 Pro) -->
+            <div class="service-screen" id="order-screen" style="display: none;">
+                <div class="screen-header">
+                    <button class="back-btn" id="order-back-to-hub" aria-label="Go back"><i class="fa-solid fa-arrow-left"></i></button>
+                    <h3>Order Direct · 0% Markup 🛒</h3>
+                </div>
+                <p class="feedback-subtitle">Order directly from the kitchen at real dine-in prices:</p>
+
+                <div id="order-category-pills" style="display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px;"></div>
+                <div id="order-menu-list" style="display: flex; flex-direction: column; gap: 8px; max-height: 270px; overflow-y: auto; margin-bottom: 12px;"></div>
+
+                <div id="order-checkout-box" style="display: none; background: rgba(255,255,255,0.04); border: 1px solid rgba(16,185,129,0.35); border-radius: 14px; padding: 14px; flex-direction: column; gap: 10px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span style="font-size: 0.78rem; font-weight: 800; color: #34d399; text-transform: uppercase;">Your Direct Order</span>
+                        <span id="order-cart-summary-top" style="font-size: 0.82rem; font-weight: 700; color: #f8fafc;">0 items</span>
+                    </div>
+
+                    <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px;">
+                        <button type="button" class="service-tile order-mode-btn active" data-mode="dinein" style="padding: 8px 4px; font-size: 0.75rem;">🪑 Table</button>
+                        <button type="button" class="service-tile order-mode-btn" data-mode="pickup" style="padding: 8px 4px; font-size: 0.75rem;">🛍️ Pickup</button>
+                        <button type="button" class="service-tile order-mode-btn" data-mode="delivery" style="padding: 8px 4px; font-size: 0.75rem;">🛵 Delivery</button>
+                    </div>
+
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <input type="text" id="order-guest-name" placeholder="Your Name" required style="width:100%;">
+                    </div>
+                    <div class="form-group" style="margin-bottom: 0;">
+                        <input type="tel" id="order-guest-phone" inputmode="numeric" placeholder="WhatsApp Number (for order updates)" required style="width:100%;">
+                    </div>
+                    <div class="form-group" id="order-loc-wrap" style="margin-bottom: 0;">
+                        <input type="text" id="order-guest-location" placeholder="Table Number (e.g. Table 04)" style="width:100%;">
+                    </div>
+
+                    <div id="order-totals-box" style="font-size: 0.8rem; color: #cbd5e1; background: rgba(0,0,0,0.28); padding: 10px 12px; border-radius: 8px; display: flex; flex-direction: column; gap: 4px;"></div>
+
+                    <a href="#" id="btn-order-upi-pay" target="_blank" style="display: none; text-align: center; background: rgba(56,189,248,0.14); border: 1px solid rgba(56,189,248,0.45); color: #7dd3fc; border-radius: 10px; padding: 10px; font-size: 0.84rem; font-weight: 700; text-decoration: none;">
+                        <i class="fa-solid fa-qrcode"></i> Pay Now via UPI App (<span id="order-upi-amt">₹0</span>)
+                    </a>
+
+                    <button type="button" class="submit-btn" id="btn-submit-d2c-order" style="background: linear-gradient(135deg, #10b981, #059669); color: #051b11;">
+                        <span>Place Direct Order</span> <i class="fa-solid fa-check-circle"></i>
+                    </button>
+                    <div id="order-error-msg" style="display: none; font-size: 0.76rem; color: #fca5a5;"></div>
+                </div>
+            </div>
+
             <!-- Guest Wi-Fi Screen -->
             <div class="service-screen" id="wifi-screen" style="display: none;">
                 <div class="screen-header">
@@ -414,6 +472,6 @@
     </div>
 
     <script src="supabase_config.js"></script>
-    <script src="portal.js?v=6.9"></script>
+    <script src="portal.js?v=7.0"></script>
 </body>
 </html>

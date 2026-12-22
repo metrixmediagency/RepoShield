@@ -352,8 +352,16 @@
         </header>
 
         <main class="main-grid">
-            <!-- LEFT: LIVE TABLE BELLS -->
+            <!-- LEFT: LIVE TABLE BELLS & DIRECT ORDERS -->
             <section class="panel">
+                <div id="counterOrdersSection" style="display: none; flex-direction: column; gap: 10px; padding-bottom: 14px; border-bottom: 1px solid var(--border);">
+                    <div class="panel-head">
+                        <h2><i class="fa-solid fa-bag-shopping" style="color: var(--green);"></i> Live Direct Orders</h2>
+                        <span class="count-badge" id="counterOrderCount" style="background: rgba(16,185,129,0.18); color: #34d399;">0</span>
+                    </div>
+                    <div id="counterOrdersList" style="display: flex; flex-direction: column; gap: 10px;"></div>
+                </div>
+
                 <div class="panel-head">
                     <h2><i class="fa-solid fa-bell-concierge" style="color: var(--blue);"></i> Live Table Calls</h2>
                     <span class="count-badge" id="counterAlertCount">0</span>
@@ -404,6 +412,7 @@
         let currentLedger = { alerts: [], vips: [], stats: { vipTotal: 0, giftsIssued: 0, giftsRedeemed: 0, totalStamps: 0 } };
         let soundEnabled = true;
         let seenAlertKeys = new Set();
+        let seenOrderIds = new Set();
         let firstPoll = true;
         let pollTimer = null;
         let selectedBillBracketByPhone = {};
@@ -505,15 +514,86 @@
                     if (!firstPoll) hasNewAlert = true;
                 }
             });
+            let hasNewOrder = false;
+            (currentLedger.orders || []).forEach(o => {
+                if (!seenOrderIds.has(o.id)) {
+                    seenOrderIds.add(o.id);
+                    if (!firstPoll && o.status === 'new') hasNewOrder = true;
+                }
+            });
             firstPoll = false;
-            if (hasNewAlert) {
+            if (hasNewAlert || hasNewOrder) {
                 playBellChime();
-                if (isPoll) showToast('New table request!');
+                if (isPoll) showToast(hasNewOrder ? 'New Direct Order received!' : 'New table request!');
             }
 
+            renderCounterOrders();
             renderAlerts();
             renderStats();
             renderLookupResults();
+        }
+
+        function renderCounterOrders() {
+            const sec = document.getElementById('counterOrdersSection');
+            const listEl = document.getElementById('counterOrdersList');
+            const countEl = document.getElementById('counterOrderCount');
+            if (!sec || !listEl) return;
+
+            const isPro = (activeVenue?.tier || '').toLowerCase() === 'pro';
+            const allOrders = currentLedger.orders || [];
+            const activeOrders = allOrders.filter(o => o.status !== 'completed' && o.status !== 'cancelled');
+            if (countEl) countEl.textContent = activeOrders.length;
+
+            if (!isPro && activeOrders.length === 0) {
+                sec.style.display = 'none';
+                return;
+            }
+            sec.style.display = 'flex';
+
+            if (activeOrders.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:16px 10px; color:var(--muted); font-size:0.84rem;">No open direct orders right now.</div>`;
+                return;
+            }
+
+            listEl.innerHTML = '';
+            activeOrders.forEach(o => {
+                const itemsText = Array.isArray(o.items) ? o.items.map(i => `${i.qty}× ${i.name}`).join(', ') : '';
+                const statusBadge = o.status === 'ready' ? 'READY FOR PICKUP/DROP' : (o.status === 'accepted' ? 'IN KITCHEN' : 'NEW ORDER');
+                const badgeColor = o.status === 'ready' ? '#38bdf8' : (o.status === 'accepted' ? '#fbbf24' : '#34d399');
+                const nextAction = o.status === 'new'
+                    ? { next: 'accepted', label: 'Accept Order', icon: 'fa-fire-burner' }
+                    : (o.status === 'accepted'
+                        ? { next: 'ready', label: 'Mark Ready', icon: 'fa-bell' }
+                        : { next: 'completed', label: 'Complete & Delivered', icon: 'fa-check-double' });
+
+                const card = document.createElement('div');
+                card.style.cssText = 'background:rgba(16,185,129,0.08); border:1px solid rgba(16,185,129,0.45); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px;';
+                card.innerHTML = `
+                    <div style="display:flex; justify-content:space-between; align-items:center;">
+                        <span class="mono" style="font-size:0.74rem; font-weight:800; color:${badgeColor};">🛒 ${escapeHtml(o.id)} · ${statusBadge}</span>
+                        <span style="font-size:0.88rem; font-weight:800; color:#34d399;">₹${Number(o.total) || 0}</span>
+                    </div>
+                    <div style="font-size:0.95rem; font-weight:800;">${escapeHtml(o.guestName || 'Guest')} · <span class="mono" style="font-size:0.8rem; color:var(--muted);">${escapeHtml(o.guestPhone || '')}</span></div>
+                    <div style="font-size:0.8rem; color:#cbd5e1;"><strong>${escapeHtml((o.mode || 'dinein').toUpperCase())}:</strong> ${escapeHtml(o.tableOrAddress || '')}</div>
+                    <div style="font-size:0.84rem; color:#f8fafc; background:rgba(0,0,0,0.28); padding:8px 10px; border-radius:8px;">${escapeHtml(itemsText)}</div>
+                    <button type="button" class="btn-gold" style="padding:8px 12px; font-size:0.82rem;" onclick="updateCounterOrderStatus('${escapeHtml(o.id).replace(/'/g, "\\'")}', '${nextAction.next}')">
+                        <i class="fa-solid ${nextAction.icon}"></i> ${nextAction.label}
+                    </button>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        async function updateCounterOrderStatus(orderId, nextStatus) {
+            if (!activeVenue) return;
+            const vidTag = window.MetrixCloud.buildVidTag(activeVenue.id);
+            await postVenueEvent({
+                client_name: 'Kitchen Counter Update',
+                client_phone: 'Counter',
+                client_message: `[D2C_STATUS:${orderId}|status=${nextStatus}]${vidTag}`
+            });
+            showToast(`Order ${orderId} marked ${nextStatus.toUpperCase()}!`);
+            await refreshCounterData(false);
         }
 
         function renderStats() {

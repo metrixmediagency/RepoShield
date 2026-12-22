@@ -44,6 +44,13 @@
         goal: 8,
         reward: 'Complimentary Dessert / Coffee'
     };
+    let d2cConfig = {
+        enabled: false,
+        menuItems: [],
+        serviceFee: 20,
+        deliveryFee: 30,
+        upiId: ''
+    };
     const rawTable = urlParams.get('table') || '';
 
     // Sector Normalization
@@ -635,6 +642,18 @@
                     goal: Number(cfg.stampGoal) || 8,
                     reward: cfg.stampReward || 'Complimentary Dessert / Coffee'
                 };
+                d2cConfig = {
+                    enabled: Boolean(cfg.d2cEnabled) && (String(cfg.tier || '').toLowerCase() === 'pro'),
+                    menuItems: Array.isArray(cfg.menuItems) ? cfg.menuItems : [],
+                    serviceFee: (typeof cfg.serviceFee === 'number') ? cfg.serviceFee : 20,
+                    deliveryFee: (typeof cfg.deliveryFee === 'number') ? cfg.deliveryFee : 30,
+                    upiId: (cfg.upiId || '').trim()
+                };
+                const orderHubBtn = document.getElementById('btn-open-order');
+                if (orderHubBtn) {
+                    const hasAvail = d2cConfig.menuItems.some(i => i.available !== false);
+                    orderHubBtn.style.display = (d2cConfig.enabled && hasAvail) ? 'flex' : 'none';
+                }
                 applyVipCopy();
                 if (typeof renderServiceTiles === 'function') renderServiceTiles();
                 refreshQuickLinks();
@@ -697,12 +716,13 @@
     const serviceScreen = document.getElementById('service-screen');
     const shieldScreen = document.getElementById('shield-screen');
     const gamesScreen = document.getElementById('games-screen');
+    const orderScreen = document.getElementById('order-screen');
     const wifiScreen = document.getElementById('wifi-screen');
     const successScreen = document.getElementById('success-screen');
     const customServiceForm = document.getElementById('custom-service-form');
 
     function showScreen(screen) {
-        [hubScreen, vipScreen, serviceScreen, shieldScreen, gamesScreen, wifiScreen, successScreen].forEach(s => {
+        [hubScreen, vipScreen, serviceScreen, shieldScreen, gamesScreen, orderScreen, wifiScreen, successScreen].forEach(s => {
             if (s) s.style.display = 'none';
         });
         if (screen) screen.style.display = 'flex';
@@ -1698,4 +1718,238 @@
     }
 
     renderGamePrompt();
+
+    // ----------------------------------------------------
+    // 12. Tier 3 Pro Direct Ordering Cart Engine
+    // ----------------------------------------------------
+    const orderCart = new Map();
+    let activeOrderCategory = 'All';
+    let activeOrderMode = 'dinein';
+
+    function renderOrderMenuAndCart() {
+        const catsEl = document.getElementById('order-category-pills');
+        const listEl = document.getElementById('order-menu-list');
+        const checkoutEl = document.getElementById('order-checkout-box');
+        if (!catsEl || !listEl || !checkoutEl) return;
+
+        const availItems = (d2cConfig.menuItems || []).filter(i => i.available !== false);
+        const categories = ['All', ...new Set(availItems.map(i => i.category || 'Chef Specials'))];
+
+        catsEl.innerHTML = '';
+        categories.forEach(cat => {
+            const pill = document.createElement('button');
+            pill.type = 'button';
+            const active = cat === activeOrderCategory;
+            pill.style.cssText = `padding:5px 10px; border-radius:99px; font-size:0.74rem; font-weight:700; cursor:pointer; border:1px solid ${active ? '#10b981' : 'rgba(255,255,255,0.14)'}; background:${active ? 'rgba(16,185,129,0.2)' : 'rgba(255,255,255,0.04)'}; color:${active ? '#34d399' : '#cbd5e1'};`;
+            pill.textContent = cat;
+            pill.addEventListener('click', () => { activeOrderCategory = cat; renderOrderMenuAndCart(); });
+            catsEl.appendChild(pill);
+        });
+
+        const visibleItems = activeOrderCategory === 'All'
+            ? availItems
+            : availItems.filter(i => (i.category || 'Chef Specials') === activeOrderCategory);
+
+        listEl.innerHTML = '';
+        visibleItems.forEach(item => {
+            const qty = orderCart.get(item.id) || 0;
+            const row = document.createElement('div');
+            row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:8px; background:rgba(255,255,255,0.04); border:1px solid rgba(255,255,255,0.1); border-radius:10px; padding:10px 12px;';
+            row.innerHTML = `
+                <div>
+                    <div style="font-size:0.88rem; font-weight:700; color:#f8fafc;">${item.veg !== false ? '🟢' : '🔴'} ${item.name}</div>
+                    <div style="font-size:0.78rem; font-weight:700; color:#34d399; margin-top:2px;">₹${Number(item.price) || 0}</div>
+                </div>
+                <div style="display:flex; align-items:center; gap:8px;">
+                    ${qty > 0 ? `<button type="button" class="ord-dec" style="width:28px; height:28px; border-radius:8px; border:1px solid rgba(255,255,255,0.2); background:rgba(255,255,255,0.08); color:#fff; font-weight:800; cursor:pointer;">-</button><span style="font-weight:800; min-width:16px; text-align:center;">${qty}</span>` : ''}
+                    <button type="button" class="ord-inc" style="width:28px; height:28px; border-radius:8px; border:none; background:#10b981; color:#051b11; font-weight:800; cursor:pointer;">+</button>
+                </div>
+            `;
+            row.querySelector('.ord-inc').addEventListener('click', () => {
+                orderCart.set(item.id, qty + 1);
+                renderOrderMenuAndCart();
+            });
+            const dec = row.querySelector('.ord-dec');
+            if (dec) {
+                dec.addEventListener('click', () => {
+                    if (qty <= 1) orderCart.delete(item.id);
+                    else orderCart.set(item.id, qty - 1);
+                    renderOrderMenuAndCart();
+                });
+            }
+            listEl.appendChild(row);
+        });
+
+        let itemCount = 0;
+        let subtotal = 0;
+        availItems.forEach(i => {
+            const q = orderCart.get(i.id) || 0;
+            if (q > 0) {
+                itemCount += q;
+                subtotal += q * (Number(i.price) || 0);
+            }
+        });
+
+        if (itemCount === 0) {
+            checkoutEl.style.display = 'none';
+            return;
+        }
+        checkoutEl.style.display = 'flex';
+
+        const svcFee = Number(d2cConfig.serviceFee) || 0;
+        const delFee = activeOrderMode === 'delivery' ? (Number(d2cConfig.deliveryFee) || 0) : 0;
+        const total = subtotal + svcFee + delFee;
+
+        const sumTop = document.getElementById('order-cart-summary-top');
+        if (sumTop) sumTop.textContent = `${itemCount} item${itemCount > 1 ? 's' : ''} · ₹${total}`;
+
+        const totBox = document.getElementById('order-totals-box');
+        if (totBox) {
+            totBox.innerHTML = `
+                <div style="display:flex; justify-content:space-between;"><span>Items Subtotal</span><span>₹${subtotal}</span></div>
+                ${delFee > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Direct Delivery</span><span>₹${delFee}</span></div>` : ''}
+                ${svcFee > 0 ? `<div style="display:flex; justify-content:space-between;"><span>Direct Platform Convenience Fee</span><span>₹${svcFee}</span></div>` : ''}
+                <div style="display:flex; justify-content:space-between; font-weight:800; color:#fff; border-top:1px solid rgba(255,255,255,0.1); padding-top:4px; margin-top:2px;"><span>Total Payable</span><span>₹${total}</span></div>
+            `;
+        }
+
+        const upiBtn = document.getElementById('btn-order-upi-pay');
+        const upiAmt = document.getElementById('order-upi-amt');
+        if (upiBtn && d2cConfig.upiId) {
+            upiBtn.href = `upi://pay?pa=${encodeURIComponent(d2cConfig.upiId)}&pn=${encodeURIComponent(bizName)}&am=${total}&cu=INR&tn=${encodeURIComponent('Direct Order ' + bizName)}`;
+            if (upiAmt) upiAmt.textContent = `₹${total}`;
+            upiBtn.style.display = 'block';
+        } else if (upiBtn) {
+            upiBtn.style.display = 'none';
+        }
+    }
+
+    const btnOpenOrder = document.getElementById('btn-open-order');
+    if (btnOpenOrder) {
+        btnOpenOrder.addEventListener('click', () => {
+            const saved = getSavedVipProfile();
+            const gNameEl = document.getElementById('order-guest-name');
+            const gPhoneEl = document.getElementById('order-guest-phone');
+            const gLocEl = document.getElementById('order-guest-location');
+            if (saved && gNameEl && !gNameEl.value) gNameEl.value = saved.name || '';
+            if (saved && gPhoneEl && !gPhoneEl.value) gPhoneEl.value = String(saved.phone || '').replace(/^\+\d+\s*/, '');
+            if (gLocEl && !gLocEl.value && activeOrderMode === 'dinein') gLocEl.value = tableParam || 'Table 01';
+            renderOrderMenuAndCart();
+            showScreen(orderScreen);
+        });
+    }
+
+    const orderBackBtn = document.getElementById('order-back-to-hub');
+    if (orderBackBtn) orderBackBtn.addEventListener('click', () => showScreen(hubScreen));
+
+    document.querySelectorAll('.order-mode-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.order-mode-btn').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            activeOrderMode = btn.getAttribute('data-mode') || 'dinein';
+            const locWrap = document.getElementById('order-loc-wrap');
+            const locInput = document.getElementById('order-guest-location');
+            if (locWrap && locInput) {
+                if (activeOrderMode === 'pickup') {
+                    locWrap.style.display = 'none';
+                } else {
+                    locWrap.style.display = 'block';
+                    locInput.placeholder = activeOrderMode === 'delivery' ? 'Full Delivery Address & Landmark' : 'Table Number (e.g. Table 04)';
+                    if (activeOrderMode === 'dinein' && !locInput.value) locInput.value = tableParam || 'Table 01';
+                    if (activeOrderMode === 'delivery' && locInput.value.startsWith('Table ')) locInput.value = '';
+                }
+            }
+            renderOrderMenuAndCart();
+        });
+    });
+
+    const submitOrderBtn = document.getElementById('btn-submit-d2c-order');
+    if (submitOrderBtn) {
+        submitOrderBtn.addEventListener('click', () => {
+            const errEl = document.getElementById('order-error-msg');
+            if (errEl) errEl.style.display = 'none';
+
+            const gName = (document.getElementById('order-guest-name')?.value || '').trim();
+            const gPhoneRaw = (document.getElementById('order-guest-phone')?.value || '').trim();
+            const gLoc = activeOrderMode === 'pickup' ? 'Self-Pickup' : (document.getElementById('order-guest-location')?.value || '').trim();
+
+            if (!gName || gName.length < 2) {
+                if (errEl) { errEl.textContent = 'Please enter your name.'; errEl.style.display = 'block'; }
+                return;
+            }
+            const digits = gPhoneRaw.replace(/\D/g, '');
+            if (digits.length < 8) {
+                if (errEl) { errEl.textContent = 'Please enter a valid WhatsApp/mobile number.'; errEl.style.display = 'block'; }
+                return;
+            }
+            if (activeOrderMode === 'delivery' && gLoc.length < 5) {
+                if (errEl) { errEl.textContent = 'Please enter your delivery address.'; errEl.style.display = 'block'; }
+                return;
+            }
+
+            const availItems = (d2cConfig.menuItems || []).filter(i => i.available !== false);
+            const items = [];
+            let subtotal = 0;
+            availItems.forEach(i => {
+                const q = orderCart.get(i.id) || 0;
+                if (q > 0) {
+                    const pr = Number(i.price) || 0;
+                    items.push({ name: i.name, qty: q, price: pr });
+                    subtotal += q * pr;
+                }
+            });
+            if (items.length === 0) return;
+
+            const svcFee = Number(d2cConfig.serviceFee) || 0;
+            const delFee = activeOrderMode === 'delivery' ? (Number(d2cConfig.deliveryFee) || 0) : 0;
+            const total = subtotal + svcFee + delFee;
+            const ordId = 'ORD-' + String(Math.floor(1000 + Math.random() * 9000));
+            const vidTag = (window.MetrixCloud && window.MetrixCloud.buildVidTag) ? window.MetrixCloud.buildVidTag(venueIdParam) : (venueIdParam ? ` [VID:${venueIdParam}]` : '');
+
+            const orderPayload = {
+                id: ordId,
+                guestName: gName,
+                guestPhone: gPhoneRaw,
+                mode: activeOrderMode,
+                tableOrAddress: gLoc || (tableParam || 'Table Guest'),
+                items,
+                subtotal,
+                serviceFee: svcFee,
+                deliveryFee: delFee,
+                total,
+                status: 'new',
+                createdAtIso: new Date().toISOString()
+            };
+
+            const summaryItems = items.map(i => `${i.qty}x ${i.name}`).join(', ');
+            dispatchData({
+                id: Date.now().toString(),
+                businessName: bizName,
+                businessEmail: bizEmail,
+                rating: 5,
+                clientName: gName,
+                clientPhone: gPhoneRaw,
+                clientDOB: '',
+                clientMessage: `[D2C_ORDER]${JSON.stringify(orderPayload)}${vidTag}`,
+                submittedAt: new Date().toLocaleString(),
+                pushTitle: `🛒 NEW ORDER ${ordId} · ₹${total}`,
+                pushBody: `${activeOrderMode.toUpperCase()} (${gLoc}) — ${summaryItems}`,
+                pushUrgent: true,
+                waAlert: {
+                    table: `${activeOrderMode.toUpperCase()} (${gLoc})`,
+                    alertType: 'service',
+                    message: `NEW ORDER ${ordId}: ${summaryItems} · Total ₹${total}`,
+                    guestPhone: gPhoneRaw
+                }
+            });
+
+            orderCart.clear();
+            const titleEl = document.getElementById('success-title');
+            const msgEl = document.getElementById('success-message');
+            if (titleEl) titleEl.textContent = `Order ${ordId} Sent to Kitchen! 🎉`;
+            if (msgEl) msgEl.textContent = `Total: ₹${total} (${summaryItems}). Our team received your direct order with zero aggregator markup.`;
+            hideVipLivePass();
+            showScreen(successScreen);
+        });
+    }
 });

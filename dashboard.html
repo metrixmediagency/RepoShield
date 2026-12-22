@@ -1288,8 +1288,97 @@
                 </a>
             </div>
             <div class="panel-box" id="proUnlockedContent" style="display: none;">
-                <h2><i class="fa-solid fa-cart-shopping" style="color: #10b981;"></i> Tier 3 Pro D2C Engine Active</h2>
-                <p style="color: var(--text-muted); margin-top: 8px;">Your Tier 3 D2C Ordering &amp; Payment Suite is unlocked for this venue.</p>
+                <div class="panel-head">
+                    <div>
+                        <h2><i class="fa-solid fa-cart-shopping" style="color: #10b981;"></i> Tier 3 — Pro D2C Direct Ordering Engine (0% Commission)</h2>
+                        <p style="font-size: 0.85rem; color: var(--text-muted); margin-top: 4px;">Build your direct menu, set UPI &amp; delivery fees, and track zero-commission orders live.</p>
+                    </div>
+                    <a href="/counter.html" target="_blank" class="btn-outline" style="border-color: rgba(16,185,129,0.45); color: #10b981;">
+                        <i class="fa-solid fa-kitchen-set"></i> Live Kitchen Queue (counter.html)
+                    </a>
+                </div>
+
+                <!-- 1. D2C Revenue & Savings KPIs -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 12px; margin-bottom: 20px;">
+                    <div style="background: #080c14; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px;">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Direct Orders</div>
+                        <div id="proStatOrders" style="font-size: 1.55rem; font-weight: 800; color: #fff; margin-top: 4px;">0</div>
+                    </div>
+                    <div style="background: #080c14; border: 1px solid var(--border-subtle); border-radius: 12px; padding: 14px;">
+                        <div style="font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase;">Direct Sales (₹)</div>
+                        <div id="proStatRevenue" style="font-size: 1.55rem; font-weight: 800; color: #10b981; margin-top: 4px;">₹0</div>
+                    </div>
+                    <div style="background: #080c14; border: 1px solid rgba(16,185,129,0.3); border-radius: 12px; padding: 14px;">
+                        <div style="font-size: 0.72rem; color: #6ee7b7; text-transform: uppercase;">Est. Commission Saved (30%)</div>
+                        <div id="proStatSaved" style="font-size: 1.55rem; font-weight: 800; color: #34d399; margin-top: 4px;">₹0</div>
+                    </div>
+                </div>
+
+                <!-- 2. D2C Ordering Settings -->
+                <div style="background: #080c14; border: 1px solid rgba(16,185,129,0.3); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 12px;">
+                        <span style="font-size: 0.82rem; font-weight: 800; color: #10b981; text-transform: uppercase; letter-spacing: 0.6px;">
+                            <i class="fa-solid fa-sliders"></i> Direct Checkout &amp; UPI Settings
+                        </span>
+                        <label style="display:flex; align-items:center; gap:8px; cursor:pointer; background:#0d131f; padding:7px 12px; border-radius:8px; border:1px solid var(--border-subtle); font-size:0.84rem;">
+                            <input type="checkbox" id="cfgD2cEnabled" checked> <span>Show "Order Direct" on Guest Portal</span>
+                        </label>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; align-items: end;">
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Venue UPI ID (Optional Instant Pay)</label>
+                            <div class="form-input-wrap">
+                                <i class="fa-solid fa-qrcode" style="color: #10b981;"></i>
+                                <input type="text" id="cfgUpiId" class="form-control" placeholder="e.g. cafe@okicici">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Delivery Fee (₹)</label>
+                            <div class="form-input-wrap">
+                                <i class="fa-solid fa-motorcycle" style="color: #10b981;"></i>
+                                <input type="number" id="cfgDeliveryFee" class="form-control" min="0" value="30" placeholder="30">
+                            </div>
+                        </div>
+                        <div class="form-group" style="margin-bottom: 0;">
+                            <label>Tech Convenience Fee (₹)</label>
+                            <div class="form-input-wrap">
+                                <i class="fa-solid fa-receipt" style="color: #10b981;"></i>
+                                <input type="number" id="cfgServiceFee" class="form-control" min="0" value="20" placeholder="20">
+                            </div>
+                        </div>
+                        <button type="button" class="btn-gold" style="height: 44px; justify-content: center;" onclick="saveProD2cSettings()">
+                            <i class="fa-solid fa-floppy-disk"></i> Save D2C Settings
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 3. D2C Menu Catalog Builder -->
+                <div style="background: #080c14; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px; margin-bottom: 20px;">
+                    <div style="font-size: 0.82rem; font-weight: 800; color: var(--gold-primary); text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px;">
+                        <i class="fa-solid fa-utensils"></i> Direct Order Menu Catalog (<span id="proMenuCountLabel">0</span> Items)
+                    </div>
+                    <div style="display: grid; grid-template-columns: 1.5fr 0.7fr 1fr 0.8fr auto; gap: 8px; margin-bottom: 14px;">
+                        <input type="text" id="proAddItemName" class="form-control" placeholder="Dish Name (e.g. Crispy Veg Burger)" style="padding: 10px 12px;">
+                        <input type="number" id="proAddItemPrice" class="form-control" min="1" placeholder="₹ Price" style="padding: 10px 12px;">
+                        <input type="text" id="proAddItemCategory" class="form-control" placeholder="Category (e.g. Burgers)" value="Chef Specials" style="padding: 10px 12px;">
+                        <select id="proAddItemVeg" class="form-control" style="padding: 10px 10px;">
+                            <option value="veg">🟢 Veg</option>
+                            <option value="nonveg">🔴 Non-Veg</option>
+                        </select>
+                        <button type="button" class="btn-gold" style="padding: 10px 16px;" onclick="addProMenuItem()">
+                            <i class="fa-solid fa-plus"></i> Add
+                        </button>
+                    </div>
+                    <div id="proMenuItemsList" style="display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto;"></div>
+                </div>
+
+                <!-- 4. Recent Direct Orders -->
+                <div style="background: #080c14; border: 1px solid var(--border-subtle); border-radius: 14px; padding: 18px;">
+                    <div style="font-size: 0.82rem; font-weight: 800; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px;">
+                        <i class="fa-solid fa-bag-shopping"></i> Recent Direct Orders
+                    </div>
+                    <div id="proOrdersList" style="display: flex; flex-direction: column; gap: 8px; max-height: 280px; overflow-y: auto;"></div>
+                </div>
             </div>
         </div>
 
@@ -1305,6 +1394,7 @@
     <script>
         let currentUser = null;
         let realVIPList = [];
+        let realOrdersList = [];
         let activeAlertsList = [];
         let seenAlertKeys = new Set();
         let radarSoundEnabled = true;
@@ -1779,6 +1869,17 @@
             if (sgEl) sgEl.value = cfg.stampGoal || savedSettings.stampGoal || 8;
             if (srEl) srEl.value = cfg.stampReward || savedSettings.stampReward || 'Complimentary Dessert / Coffee';
 
+            const d2cOnEl = document.getElementById('cfgD2cEnabled');
+            const upiEl = document.getElementById('cfgUpiId');
+            const delEl = document.getElementById('cfgDeliveryFee');
+            const svcEl = document.getElementById('cfgServiceFee');
+            if (d2cOnEl) d2cOnEl.checked = cfg.d2cEnabled !== false;
+            if (upiEl) upiEl.value = cfg.upiId || '';
+            if (delEl) delEl.value = (typeof cfg.deliveryFee === 'number') ? cfg.deliveryFee : 30;
+            if (svcEl) svcEl.value = (typeof cfg.serviceFee === 'number') ? cfg.serviceFee : 20;
+            proMenuItems = Array.isArray(cfg.menuItems) ? [...cfg.menuItems] : [];
+            renderProMenuCatalog();
+
             const ft = cfg.features || savedSettings.features || {};
             document.getElementById('ftVip').checked = ft.vip !== false;
             document.getElementById('ftService').checked = ft.service !== false;
@@ -1858,6 +1959,7 @@
 
                 activeAlertsList = nextAlerts;
                 realVIPList = nextVIPs;
+                realOrdersList = ledger.orders || [];
 
                 const redEl = document.getElementById('statGiftRedeemed');
                 const subEl = document.getElementById('statGiftSub');
@@ -1868,6 +1970,7 @@
                 renderLiveRadar(activeAlertsList);
                 renderVIPTable(realVIPList);
                 renderGrowthSuite();
+                renderProSuite();
             } catch (e) {
                 console.warn("Supabase activity query:", e);
             }
@@ -2557,26 +2660,140 @@
             window.open(target, '_blank');
         }
 
-        async function saveLoyaltySettings() {
-            if (!currentUser || !window.MetrixCloud) return;
-            const stampGoal = Math.max(2, Math.min(20, Number(document.getElementById('cfgStampGoal')?.value) || 8));
-            const stampReward = (document.getElementById('cfgStampReward')?.value || '').trim() || 'Complimentary Dessert / Coffee';
+        async function persistCloudPatch(patch, toastMessage) {
+            if (!currentUser || !window.MetrixCloud) return null;
             const existing = currentUser.cloudConfig || await window.MetrixCloud.getVenueConfig({ id: currentUser.id, email: currentUser.email, name: currentUser.venueName }) || {};
             const res = await window.MetrixCloud.upsertVenueConfig({
                 ...existing,
                 id: existing.id || currentUser.id,
                 name: existing.name || currentUser.venueName,
                 email: existing.email || currentUser.email,
-                stampGoal,
-                stampReward,
-                tier: existing.tier || currentUser.tier || 'starter'
+                tier: existing.tier || currentUser.tier || 'starter',
+                ...patch
             });
             if (res?.data) {
                 currentUser.cloudConfig = res.data;
                 localStorage.setItem('metrix_client_auth_session', JSON.stringify(currentUser));
-                showToast('Loyalty Stamp Card rules saved live!');
+                if (toastMessage) showToast(toastMessage);
                 fetchVenueActivity(false);
             }
+            return res;
+        }
+
+        async function saveLoyaltySettings() {
+            const stampGoal = Math.max(2, Math.min(20, Number(document.getElementById('cfgStampGoal')?.value) || 8));
+            const stampReward = (document.getElementById('cfgStampReward')?.value || '').trim() || 'Complimentary Dessert / Coffee';
+            await persistCloudPatch({ stampGoal, stampReward }, 'Loyalty Stamp Card rules saved live!');
+        }
+
+        let proMenuItems = [];
+
+        function renderProMenuCatalog() {
+            const listEl = document.getElementById('proMenuItemsList');
+            const countEl = document.getElementById('proMenuCountLabel');
+            if (countEl) countEl.textContent = proMenuItems.length;
+            if (!listEl) return;
+            if (proMenuItems.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.86rem;">No menu items yet. Add dishes above to enable guest cart ordering in portal.html!</div>`;
+                return;
+            }
+            listEl.innerHTML = '';
+            proMenuItems.forEach((item, idx) => {
+                const isVeg = item.veg !== false;
+                const avail = item.available !== false;
+                const row = document.createElement('div');
+                row.style.cssText = 'display:flex; justify-content:space-between; align-items:center; gap:10px; flex-wrap:wrap; background:#0d131f; border:1px solid var(--border-subtle); border-radius:10px; padding:10px 14px;';
+                row.innerHTML = `
+                    <div>
+                        <div style="font-weight:700; color:#fff; font-size:0.92rem;">${isVeg ? '🟢' : '🔴'} ${escapeHtml(item.name)} <span style="color:#10b981; margin-left:8px;">₹${Number(item.price) || 0}</span></div>
+                        <div style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(item.category || 'Specials')} · ${avail ? 'In Stock' : 'Paused'}</div>
+                    </div>
+                    <div style="display:flex; gap:8px;">
+                        <button type="button" class="btn-outline" style="padding:5px 10px; font-size:0.76rem; color:${avail ? '#34d399' : '#f59e0b'};" onclick="toggleProMenuItem(${idx})">${avail ? '✓ Active' : 'Paused'}</button>
+                        <button type="button" class="btn-outline" style="padding:5px 10px; font-size:0.76rem; color:#fca5a5;" onclick="deleteProMenuItem(${idx})"><i class="fa-solid fa-trash"></i></button>
+                    </div>
+                `;
+                listEl.appendChild(row);
+            });
+        }
+
+        async function addProMenuItem() {
+            const nameEl = document.getElementById('proAddItemName');
+            const priceEl = document.getElementById('proAddItemPrice');
+            const catEl = document.getElementById('proAddItemCategory');
+            const vegEl = document.getElementById('proAddItemVeg');
+            const name = (nameEl?.value || '').trim();
+            const price = Number(priceEl?.value || 0);
+            if (!name || price <= 0) {
+                alert('Enter both item name and a valid ₹ price.');
+                return;
+            }
+            proMenuItems.push({
+                id: 'itm_' + Date.now(),
+                name,
+                price,
+                category: (catEl?.value || '').trim() || 'Chef Specials',
+                veg: (vegEl?.value || 'veg') === 'veg',
+                available: true
+            });
+            if (nameEl) nameEl.value = '';
+            if (priceEl) priceEl.value = '';
+            renderProMenuCatalog();
+            await persistCloudPatch({ menuItems: proMenuItems }, 'Dish added & published to Direct Order menu!');
+        }
+
+        async function toggleProMenuItem(idx) {
+            if (!proMenuItems[idx]) return;
+            proMenuItems[idx].available = proMenuItems[idx].available === false;
+            renderProMenuCatalog();
+            await persistCloudPatch({ menuItems: proMenuItems }, 'Item availability updated!');
+        }
+
+        async function deleteProMenuItem(idx) {
+            proMenuItems.splice(idx, 1);
+            renderProMenuCatalog();
+            await persistCloudPatch({ menuItems: proMenuItems }, 'Dish removed from menu!');
+        }
+
+        async function saveProD2cSettings() {
+            const d2cEnabled = document.getElementById('cfgD2cEnabled')?.checked !== false;
+            const upiId = (document.getElementById('cfgUpiId')?.value || '').trim();
+            const deliveryFee = Math.max(0, Number(document.getElementById('cfgDeliveryFee')?.value) || 0);
+            const serviceFee = Math.max(0, Number(document.getElementById('cfgServiceFee')?.value) || 0);
+            await persistCloudPatch({ d2cEnabled, upiId, deliveryFee, serviceFee, menuItems: proMenuItems }, 'Tier 3 D2C settings published live!');
+        }
+
+        function renderProSuite() {
+            const ordEl = document.getElementById('proStatOrders');
+            const revEl = document.getElementById('proStatRevenue');
+            const savEl = document.getElementById('proStatSaved');
+            const rev = Number(latestLedgerStats.d2cRevenue || 0);
+            if (ordEl) ordEl.textContent = latestLedgerStats.d2cOrdersCount || 0;
+            if (revEl) revEl.textContent = `₹${rev.toLocaleString('en-IN')}`;
+            if (savEl) savEl.textContent = `₹${Math.round(rev * 0.30).toLocaleString('en-IN')}`;
+
+            const listEl = document.getElementById('proOrdersList');
+            if (!listEl) return;
+            const list = realOrdersList || [];
+            if (list.length === 0) {
+                listEl.innerHTML = `<div style="text-align:center; padding:18px; color:var(--text-muted); font-size:0.86rem;">No direct orders placed yet. Orders placed via Guest Portal appear live here and on counter.html.</div>`;
+                return;
+            }
+            listEl.innerHTML = list.slice(0, 20).map(o => {
+                const itemsText = Array.isArray(o.items) ? o.items.map(i => `${i.qty}× ${i.name}`).join(', ') : '';
+                const stColor = o.status === 'completed' ? '#10b981' : (o.status === 'ready' ? '#38bdf8' : '#fbbf24');
+                return `
+                    <div style="background:#0d131f; border:1px solid var(--border-subtle); border-radius:10px; padding:10px 14px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+                        <div>
+                            <div style="font-weight:700; color:#fff; font-size:0.9rem;">${escapeHtml(o.id)} · ${escapeHtml(o.guestName || 'Guest')} (${escapeHtml(o.mode || 'dinein').toUpperCase()})</div>
+                            <div style="font-size:0.78rem; color:var(--text-muted);">${escapeHtml(itemsText)} · ${escapeHtml(o.tableOrAddress || '')}</div>
+                        </div>
+                        <div style="text-align:right;">
+                            <div style="font-weight:800; color:#10b981;">₹${Number(o.total) || 0}</div>
+                            <span style="font-size:0.7rem; font-weight:800; text-transform:uppercase; color:${stColor};">${escapeHtml(o.status || 'new')}</span>
+                        </div>
+                    </div>`;
+            }).join('');
         }
 
         function showToast(msg) {

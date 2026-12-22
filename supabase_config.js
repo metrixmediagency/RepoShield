@@ -68,9 +68,11 @@ function packCampaignMeta(c) {
         stampReward: c.stampReward || 'Complimentary Dessert / Coffee',
         stampPin: c.stampPin || '1234',
         // Tier 3 D2C Ready
-        d2cEnabled: Boolean(c.d2cEnabled),
+        d2cEnabled: (c.d2cEnabled !== undefined) ? Boolean(c.d2cEnabled) : ((c.tier || '').toLowerCase() === 'pro'),
         menuItems: Array.isArray(c.menuItems) ? c.menuItems : [],
-        serviceFee: (typeof c.serviceFee === 'number') ? c.serviceFee : 20
+        serviceFee: (typeof c.serviceFee === 'number') ? c.serviceFee : 20,
+        deliveryFee: (typeof c.deliveryFee === 'number') ? c.deliveryFee : 30,
+        upiId: (typeof c.upiId === 'string') ? c.upiId.trim() : ''
     };
     const metaString = encodeURIComponent(JSON.stringify(meta));
     let baseDest = c.gmbUrl || c.destination || c.portalUrl || '';
@@ -143,9 +145,11 @@ function unpackCampaignRow(c) {
         stampGoal: Number(meta.stampGoal) || 8,
         stampReward: meta.stampReward || 'Complimentary Dessert / Coffee',
         stampPin: meta.stampPin || '1234',
-        d2cEnabled: Boolean(meta.d2cEnabled),
+        d2cEnabled: (meta.d2cEnabled !== undefined) ? Boolean(meta.d2cEnabled) : ((meta.tier || c.plan || '').toLowerCase() === 'pro'),
         menuItems: Array.isArray(meta.menuItems) ? meta.menuItems : [],
         serviceFee: (typeof meta.serviceFee === 'number') ? meta.serviceFee : 20,
+        deliveryFee: (typeof meta.deliveryFee === 'number') ? meta.deliveryFee : 30,
+        upiId: (typeof meta.upiId === 'string') ? meta.upiId.trim() : '',
         qrSettings: {
             qrDotStyle: meta.qrDot || 'theme-default',
             qrCornerStyle: meta.qrCorner || 'extra-rounded'
@@ -231,6 +235,7 @@ function parseVenueLedger(rows, cfg = {}) {
     const stampEventsByPhone = new Map();
     const giftRedeemsByPhone = new Map();
     const giftIssuedByPhone = new Map();
+    const d2cOrdersMap = new Map();
 
     // Process oldest -> newest when building state, or collect and sort chronologically
     const chronoRows = [...list].sort((a, b) => {
@@ -246,7 +251,36 @@ function parseVenueLedger(rows, cfg = {}) {
         const pKey = normalizePhoneDigits(cPhone);
         const tsIso = item.created_at || item.submitted_at || '';
 
-        if (cName === '__METRIX_MENU_GALLERY__' || msg.startsWith('[ALERT_RESOLVED:') || msg.includes('[D2C_ORDER]')) {
+        if (cName === '__METRIX_MENU_GALLERY__' || msg.startsWith('[ALERT_RESOLVED:')) {
+            return;
+        }
+
+        if (msg.startsWith('[D2C_ORDER]')) {
+            try {
+                const rawPayload = msg.slice('[D2C_ORDER]'.length).replace(/\s*\[VID:[^\]]+\]\s*$/, '').trim();
+                const parsed = JSON.parse(rawPayload);
+                if (parsed && parsed.id) {
+                    d2cOrdersMap.set(parsed.id, {
+                        ...parsed,
+                        status: parsed.status || 'new',
+                        createdAtIso: tsIso || parsed.createdAtIso || ''
+                    });
+                }
+            } catch (e) {}
+            return;
+        }
+
+        if (msg.startsWith('[D2C_STATUS:')) {
+            const sm = msg.match(/\[D2C_STATUS:([^|\]]+)\|status=([^\]]+)\]/);
+            if (sm) {
+                const oid = sm[1].trim();
+                const stVal = sm[2].trim();
+                const existingOrd = d2cOrdersMap.get(oid);
+                if (existingOrd) {
+                    existingOrd.status = stVal;
+                    existingOrd.updatedAtIso = tsIso;
+                }
+            }
             return;
         }
 
@@ -329,7 +363,7 @@ function parseVenueLedger(rows, cfg = {}) {
         const cPhone = item.client_phone || item.customer_phone || '';
         const alertKey = item.id ? String(item.id) : `${item.created_at || item.submitted_at}_${cName}_${msg}`;
 
-        if (cName === '__METRIX_MENU_GALLERY__' || msg.startsWith('[ALERT_RESOLVED:') || msg.includes('[STAMP_CHECKIN]') || msg.includes('[STAMP_REWARD_CLAIMED]') || msg.includes('[GIFT_REDEEMED:') || msg.includes('[D2C_ORDER]')) {
+        if (cName === '__METRIX_MENU_GALLERY__' || msg.startsWith('[ALERT_RESOLVED:') || msg.includes('[STAMP_CHECKIN]') || msg.includes('[STAMP_REWARD_CLAIMED]') || msg.includes('[GIFT_REDEEMED:') || msg.includes('[D2C_ORDER]') || msg.startsWith('[D2C_STATUS:')) {
             return;
         }
         const isFloorShield = msg.includes('[FLOOR_SHIELD]');
@@ -409,10 +443,15 @@ function parseVenueLedger(rows, cfg = {}) {
     const tableStats = Array.from(tableCaptureMap.entries())
         .map(([table, count]) => ({ table, count }))
         .sort((a, b) => b.count - a.count);
+    const orders = Array.from(d2cOrdersMap.values())
+        .sort((a, b) => new Date(b.createdAtIso || 0).getTime() - new Date(a.createdAtIso || 0).getTime());
+    const activeOrdersCount = orders.filter(o => o.status !== 'completed' && o.status !== 'cancelled').length;
+    const d2cRevenue = orders.filter(o => o.status !== 'cancelled').reduce((s, o) => s + (Number(o.total) || 0), 0);
 
     return {
         alerts: activeAlerts,
         vips,
+        orders,
         stats: {
             vipTotal: vips.length,
             recent7dVips,
@@ -420,7 +459,10 @@ function parseVenueLedger(rows, cfg = {}) {
             giftsRedeemed: giftsRedeemedCount,
             totalStamps: totalStampsCount,
             totalRewardsClaimed,
-            tableStats
+            tableStats,
+            d2cOrdersCount: orders.length,
+            activeOrdersCount,
+            d2cRevenue
         }
     };
 }
