@@ -28,11 +28,14 @@ The 3-tier structure follows a **Capture → Retain → Monetize** progression. 
 ## ✅ PHASE 1 — Live & Deployed (Core MVP)
 Features actively selling to restaurants and cafes today:
 
-- **VIP Guest Capture:** Diner scans QR → enters Name, WhatsApp, Birthday (+ optional Anniversary) → joins VIP Dining Club in <3 seconds, plus VIP-gated Guest Wi-Fi unlock.
-- **3-Second Floor Shield & Table Service:** Diner taps "Water Refill / Call Waiter / Request Bill / Complaint" → triggers Live Floor Radar, `ntfy.sh` push alerts, and `/api/whatsapp-alert` via verified Meta WhatsApp Cloud API (`Metrix` / `+91 83296 28293` configured in Vercel; pending final `metrix_table_alert` template submission).
+- **VIP Guest Capture & DOB Quality Guards (`portal.js?v=6.9`):** Diner scans QR → enters Name, WhatsApp, validated Birthday (`dynamic month days, Day+Month check, & [SAME_DAY_DOB] warning` + optional Anniversary) → joins VIP Dining Club in <3 seconds, plus VIP-gated Guest Wi-Fi unlock.
+- **Digital Gift Card Wallet & Verified Repeat Proof (`portal.html` + `counter.html`):** VIP opt-in issues a 1-time Digital Gift Card (`MTX-XXXX`, owner-customizable offer / `Min ₹500+` / `14-day` expiry / strict `Next Visit Only` same-day lock) to force and measure returning tables during 30-day trials.
+- **Billing & Floor Counter Terminal (`counter.html`, `no-cache`):** Separate Email/Phone + Password staff screen beside POS displaying real-time Floor Bells and privacy-safe 4-digit Guest Gift Card lookup (`dynamic bill brackets` + Tier 2 Loyalty stamp check-in preview) without exposing full VIP lists or owner settings.
+- **3-Second Floor Shield & Table Service:** Diner taps "Water Refill / Call Waiter / Request Bill / Complaint" → triggers Live Floor Radar, `counter.html` bell, `ntfy.sh` push alerts, and `/api/whatsapp-alert` via verified Meta WhatsApp Cloud API (`Metrix` / `+91 83296 28293` configured in Vercel; pending final `metrix_table_alert` template submission).
 - **Direct Google Review Link:** Transparent unconditional "Review on Google" quick action (`#hub-gmb-link`) when configured by the venue.
 - **Dynamic Metallic Flyer Generator:** 3-color customizable 100mm × 155mm standee PDF, print-ready, branded per venue (`flyer.html`).
-- **Client Dashboard (`dashboard.html`):** Venue operator view — deduplicated live VIP Vault (New vs Repeat visit tags, view-only without bulk CSV export), floor alert routing, Visual Menu uploader, Guest Wi-Fi controls, and branded Standee Print launcher.
+- **Client Dashboard (`dashboard.html`):** Venue operator view — deduplicated live VIP Vault (`New` vs `Repeat` + `🎁 Code / Redeemed` tags, live `Gift Cards Redeemed` KPI, view-only without bulk CSV export), Gift Card & Counter Password controls, floor alert routing, Visual Menu uploader, Guest Wi-Fi controls, and branded Standee Print launcher.
+- **Multi-Venue `[VID]` Isolation (`supabase_config.js`):** Embeds `[VID:<venueId>]` across events with shared `MetrixCloud.parseVenueLedger()` so restaurants with identical names or mid-trial renames stay strictly separated.
 - **Field Sales CRM (`team.html`):** City-isolated Goa & Mumbai pipelines separating `Cold Targets` from active `Sales Funnel` talks with `#1 -> Last` visit ordering and 3 separate value-driven follow-up triggers (`FU #1 / #2 / #3`).
 - **Partner Portal (`partner.html`):** Supabase-synced agency partner onboarding and multi-venue portfolio management.
 - **Admin Console (`admin.html`):** Founder impersonation, remote Email / Portal Logo / Wi-Fi / WhatsApp / Tier overrides, and global Supabase telemetry.
@@ -45,8 +48,8 @@ Features actively selling to restaurants and cafes today:
 ### 1. Digital Stamp Card / Punch Card Loyalty
 - **What:** A "Buy 9 coffees, get 1 free" digital stamp card mechanic embedded inside the METRIX portal.
 - **Why:** Directly competes with Stampmate and Apple Wallet loyalty platforms. Powerful for high-frequency venues (specialty coffee roasters, shisha lounges).
-- **How:** Each venue visit, diner opens their QR portal and taps "Stamp My Card". Owner dashboard shows stamp progress per diner. Automated WhatsApp fires when reward is unlocked.
-- **Dev Effort:** ~2 to 3 days.
+- **How:** Cashier stamps `+1 Stamp` / claims reward inside `counter.html` via 4-digit phone lookup (`[STAMP_CHECKIN]` / `[STAMP_REWARD_CLAIMED]`) to eliminate self-stamping fraud; guest sees live stamp dots (`#vip-stamp-box`) inside `portal.html`. Automated WhatsApp reward trigger queues cleanly with Tier 2 unlock.
+- **Status / Dev Effort:** Counter & guest wallet UI already built and Tier-2 gated (`growth` / `pro`); ~1 to 2 days remaining for automated WhatsApp Utility stamp trigger.
 - **Inspiration:** Stampmate, Stamp Me, Apple Wallet passes.
 
 ### 2. WhatsApp D2C Direct Ordering — Manual Bridge (Zero Dev Required)
